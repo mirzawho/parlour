@@ -49,7 +49,10 @@ describe('play again deals immediately', () => {
     clearActiveMultiplayerSession();
   });
 
-  function seatFactory(net: DuelNet, extra: { reconnectGraceMs?: number } = {}) {
+  function seatFactory(
+    net: DuelNet,
+    extra: { reconnectGraceMs?: number; heartbeatTimeoutMs?: number } = {},
+  ) {
     return (label: string, name: string) => {
       const session = new MultiplayerRoomSession(
         { name, avatarId: 'ember', profileId: label },
@@ -208,7 +211,12 @@ describe('play again deals immediately', () => {
   it('lets both seats read their own hand after a veiled Wild rematch', async () => {
     const net = new DuelNet({ seed: 8303 });
     const rng = makeRng(8303);
-    const seat = seatFactory(net);
+    // This room plays a whole Wild match before it ever rematches, and nothing
+    // in it drops. Give the heartbeat room on a loaded runner: this test owns
+    // rematch bookkeeping, not drop recovery (duel.test.ts covers that), and a
+    // false drop only adds unrelated churn. The crash test above keeps the
+    // tight timeout it needs to see a walkover promptly.
+    const seat = seatFactory(net, { heartbeatTimeoutMs: 30_000 });
     const host = seat('again3-host', 'Hosta');
     const guest = seat('again3-guest', 'Guesty');
     const room = await host.create({
@@ -244,11 +252,23 @@ describe('play again deals immediately', () => {
 
     // Play the match out. Wild ends when a seat empties its hand.
     const report: ActorReport = { errors: [], staleTaps: 0, sent: 0 };
+    const tagFor = (peer: MultiplayerRoomSession) => {
+      const snapshot = peer.getSnapshot();
+      const session = snapshot.session;
+      return [
+        `status=${session?.status}`,
+        `phase=${session?.phase.phase}`,
+        `actor=${session?.phase.actor}`,
+        `log=${session?.log.length}`,
+        `paused=${snapshot.security.paused}`,
+        `error=${snapshot.error}`,
+      ].join(' ');
+    };
     await eventually(() => {
       stepActor(host, 'wildpile', rng, report);
       stepActor(guest, 'wildpile', rng, report);
-      expect(host.getSnapshot().session?.status).toBe('ended');
-      expect(guest.getSnapshot().session?.status).toBe('ended');
+      expect(host.getSnapshot().session?.status, `host ${tagFor(host)}`).toBe('ended');
+      expect(guest.getSnapshot().session?.status, `guest ${tagFor(guest)}`).toBe('ended');
     }, 90_000);
 
     await host.rematch();
