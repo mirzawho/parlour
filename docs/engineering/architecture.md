@@ -109,9 +109,10 @@ type-check, packages, web, build), **Browser gate** (build plus Playwright), **F
 `packages/game-*` with `PARLOUR_FULL_SIM=1`, and a real-time duel soak with `PARLOUR_SLOW_LANES=1`.
 Both are deliberately outside the PR lane.
 
-This repository is a fork, and GitHub disables workflows in forks until the owner enables them in
-the Actions tab. If `gh pr checks` reports nothing, CI is not running: local commands are the only
-evidence, and the owner must enable Actions before checks can gate a merge.
+This repository is a fork; Actions are enabled and the three workflows are registered. Branch
+`main` is protected by the `main` ruleset: a pull request is required, force pushes and deletion are
+blocked, and the four CI jobs above are required on an up-to-date branch. If `gh pr checks` reports
+nothing on a PR, do not merge: the workflow did not start.
 
 ## Agent layer
 
