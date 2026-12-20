@@ -218,6 +218,20 @@ test('the offline shell is cached after a first visit', async ({ page, context, 
   await context.setOffline(false);
 });
 
+test('the standalone offline shell follows the saved Persian preference', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'parlour.locale.v1',
+      JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+    );
+  });
+  await page.goto('/offline.html');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { name: 'هنوز سر میز هستید.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'دوباره تلاش کنید' })).toBeVisible();
+});
+
 test('iOS is told how to install, since it has no install prompt', async ({
   page,
   browserName,

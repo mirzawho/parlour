@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Baloo_2, Nunito_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { ComfortSync } from '@/components/ComfortSync';
 import { ColorModeSync } from '@/components/ColorModeSync';
 import { LocaleSync } from '@/components/LocaleSync';
@@ -24,6 +25,21 @@ const body = Nunito_Sans({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
   variable: '--font-body',
+  display: 'swap',
+});
+
+/**
+ * Persian has its own metrics and glyph set; the Latin display face has no
+ * Persian letters at all, so a fallback through it would drop whole words into
+ * a system font mid-sentence. Vazirmatn is bundled locally (OFL, see
+ * `src/fonts/OFL-Vazirmatn.txt`) so the static export and the service worker
+ * carry it offline — no runtime CDN. The variable file covers the weights the
+ * Latin faces use.
+ */
+const persian = localFont({
+  src: '../fonts/Vazirmatn-Variable.woff2',
+  weight: '100 900',
+  variable: '--font-persian',
   display: 'swap',
 });
 
@@ -110,7 +126,11 @@ const developmentPwaReset = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} data-color-mode="richer">
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${persian.variable}`}
+      data-color-mode="richer"
+    >
       <body className="min-h-dvh antialiased">
         {process.env.NODE_ENV === 'development' ? (
           <Script

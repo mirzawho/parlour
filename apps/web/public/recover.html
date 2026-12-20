@@ -55,8 +55,8 @@
   </head>
   <body>
     <main>
-      <p class="eyebrow">Fresh cards needed</p>
-      <h1>Repairing Parlour…</h1>
+      <p class="eyebrow" id="eyebrow">Fresh cards needed</p>
+      <h1 id="title">Repairing Parlour…</h1>
       <p id="status" role="status">
         Clearing the stuck app version. Your profile stays on this phone.
       </p>
@@ -65,6 +65,43 @@
     <script>
       const status = document.querySelector('#status');
       const button = document.querySelector('#repair');
+
+      /*
+       * Standalone fallback, same contract as offline.html: read the persisted
+       * locale and swap the copy, with English when it is absent or invalid.
+       */
+      const PERSIAN =
+        (() => {
+          try {
+            const saved = JSON.parse(localStorage.getItem('parlour.locale.v1') || 'null');
+            return Boolean(saved && saved.state && saved.state.locale === 'fa');
+          } catch {
+            return false;
+          }
+        })();
+
+      const copy = {
+        eyebrow: PERSIAN ? 'کارت‌های تازه لازم است' : 'Fresh cards needed',
+        title: PERSIAN ? 'در حال تعمیر پارلور…' : 'Repairing Parlour…',
+        clearing: PERSIAN
+          ? 'نسخهٔ گیرکردهٔ برنامه پاک می‌شود. پروفایل شما روی همین گوشی می‌ماند.'
+          : 'Clearing the stuck app version. Your profile stays on this phone.',
+        ready: PERSIAN ? 'نسخهٔ تازه آماده است. پارلور باز می‌شود…' : 'Clean copy ready. Reopening Parlour…',
+        blocked: PERSIAN
+          ? 'تعمیر خودکار مسدود شد. پارلور را ببندید، این صفحه را دوباره باز کنید و باز تلاش کنید.'
+          : 'The automatic repair was blocked. Close Parlour, reopen this page, and try again.',
+        repairAgain: PERSIAN ? 'تعمیر دوباره' : 'Repair again',
+      };
+
+      if (PERSIAN) {
+        document.documentElement.lang = 'fa-IR';
+        document.documentElement.dir = 'rtl';
+        document.title = 'تعمیر پارلور';
+        document.getElementById('eyebrow').textContent = copy.eyebrow;
+        document.getElementById('title').textContent = copy.title;
+        status.textContent = copy.clearing;
+        button.textContent = copy.repairAgain;
+      }
 
       function returnPath() {
         const requested = new URLSearchParams(location.search).get('next') || '/';
@@ -79,7 +116,7 @@
 
       async function repair() {
         button.disabled = true;
-        status.textContent = 'Clearing the stuck app version. Your profile stays on this phone.';
+        status.textContent = copy.clearing;
         try {
           const registrations =
             'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistrations() : [];
@@ -96,12 +133,11 @@
           await Promise.allSettled(
             names.filter((name) => name.startsWith('parlour-')).map((name) => caches.delete(name)),
           );
-          status.textContent = 'Clean copy ready. Reopening Parlour…';
+          status.textContent = copy.ready;
           location.replace(returnPath());
         } catch (error) {
           console.error('[parlour] emergency repair failed', error);
-          status.textContent =
-            'The automatic repair was blocked. Close Parlour, reopen this page, and try again.';
+          status.textContent = copy.blocked;
           button.disabled = false;
         }
       }

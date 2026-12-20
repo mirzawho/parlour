@@ -3,12 +3,13 @@ import { interpolate, interpolateParts, translatorFor } from './index';
 import { LOCALES, LOCALE_META, preferredLocale, isLocale, type Locale } from './locales';
 import { en, type MessageKey, type Messages } from './messages/en';
 import { es } from './messages/es';
+import { fa } from './messages/fa';
 import { fr } from './messages/fr';
 import { pt } from './messages/pt';
 import { zh } from './messages/zh';
 import { ALL_ROOM_GAMES } from '@/lib/rooms/gameRegistry';
 
-const CATALOGUES: Readonly<Record<Locale, Messages>> = { en, es, fr, pt, zh };
+const CATALOGUES: Readonly<Record<Locale, Messages>> = { en, es, fa, fr, pt, zh };
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 function placeholdersOf(template: string): string[] {
@@ -38,6 +39,7 @@ describe('catalogue completeness', () => {
    */
   const SHARED_WITH_ENGLISH: Readonly<Record<string, readonly string[]>> = {
     es: ['Casino', 'Blitz', 'Blitzes'],
+    fa: [],
     fr: ['Casino', 'Blitz', 'Profile', 'Options'],
     pt: ['Casino', 'Blitz'],
     zh: [],
@@ -206,6 +208,13 @@ describe('translatorFor', () => {
     expect(t.count('setup.seatCount', 0)).toBe('0 sillas');
   });
 
+  it('uses Persian plural rules for zero, one and many', () => {
+    const t = translatorFor('fa');
+    expect(t.count('setup.seatCount', 0)).toBe('۰ صندلی');
+    expect(t.count('setup.seatCount', 1)).toBe('۱ صندلی');
+    expect(t.count('setup.seatCount', 4)).toBe('۴ صندلی');
+  });
+
   it('falls back to English for a locale it does not carry', () => {
     // Not reachable through the typed API; this is the guard for a persisted
     // locale from a build that offered a language this one no longer does.
@@ -224,6 +233,12 @@ describe('preferredLocale', () => {
     expect(preferredLocale(['sv', 'da', 'fr'])).toBe('fr');
   });
 
+  it('lands a Persian browser on Persian, including regional tags', () => {
+    expect(preferredLocale(['fa-IR'])).toBe('fa');
+    expect(preferredLocale(['fa'])).toBe('fa');
+    expect(preferredLocale(['fa-AF'])).toBe('fa');
+  });
+
   it('falls back when nothing matches', () => {
     expect(preferredLocale(['sv', 'da'])).toBe('en');
     expect(preferredLocale(undefined)).toBe('en');
@@ -233,6 +248,7 @@ describe('preferredLocale', () => {
 describe('isLocale', () => {
   it('accepts what the app offers and nothing else', () => {
     expect(isLocale('es')).toBe(true);
+    expect(isLocale('fa')).toBe(true);
     expect(isLocale('de')).toBe(false);
     expect(isLocale(null)).toBe(false);
   });

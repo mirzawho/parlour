@@ -94,6 +94,26 @@ html[data-color-mode='richer'] {
     text-rendering: optimizeLegibility;
   }
 
+  /*
+   * Persian text uses the bundled Vazirmatn face. The Latin display face has no
+   * Persian glyphs and would otherwise leave the reader with a system font row
+   * by row. Latin technical strings inside the Persian UI (room codes, URLs)
+   * still render correctly because Vazirmatn carries Latin glyphs too.
+   *
+   * Letter-spacing is reset because Latin display tracking breaks the cursive
+   * joins Persian relies on; the class utilities would otherwise keep it.
+   */
+  html[lang='fa-IR'] body,
+  html[lang='fa-IR'] button,
+  html[lang='fa-IR'] .font-display,
+  html[lang='fa-IR'] .font-sans {
+    font-family: var(--font-persian), var(--font-body), sans-serif;
+  }
+
+  html[lang='fa-IR'] * {
+    letter-spacing: normal;
+  }
+
   button {
     font-family: var(--font-display), var(--font-body), sans-serif;
   }

@@ -8,7 +8,7 @@
  * glance cannot afford a settings panel that switches language halfway down.
  */
 
-export const LOCALES = ['en', 'es', 'fr', 'pt', 'zh'] as const;
+export const LOCALES = ['en', 'es', 'fa', 'fr', 'pt', 'zh'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -49,6 +49,16 @@ export const LOCALE_META: Readonly<Record<Locale, LocaleMeta>> = {
     short: 'ES',
     dir: 'ltr',
     tag: 'es',
+  },
+  fa: {
+    id: 'fa',
+    nativeName: 'فارسی',
+    englishName: 'Persian',
+    // Its own script rather than a Latin abbreviation, like Chinese: "FA"
+    // means nothing to the reader it is for.
+    short: 'فا',
+    dir: 'rtl',
+    tag: 'fa-IR',
   },
   fr: {
     id: 'fr',

@@ -83,10 +83,34 @@
   <body>
     <main>
       <img src="/icon-192.png" alt="" />
-      <h1>You’re still at the table.</h1>
-      <p>The network stepped away. Your installed solo games are still ready to play.</p>
-      <p class="aside">Friend rooms will be waiting when you reconnect.</p>
-      <button type="button" onclick="location.reload()">Try again</button>
+      <h1 id="offline-title">You’re still at the table.</h1>
+      <p id="offline-body">The network stepped away. Your installed solo games are still ready to play.</p>
+      <p class="aside" id="offline-aside">Friend rooms will be waiting when you reconnect.</p>
+      <button id="offline-retry" type="button" onclick="location.reload()">Try again</button>
     </main>
+    <script>
+      /*
+       * A standalone fallback, not a second i18n system: the React app may not
+       * have booted, so read the persisted preference and swap this page's
+       * copy. English stays the safe default when the preference is absent or
+       * invalid.
+       */
+      try {
+        const saved = JSON.parse(localStorage.getItem('parlour.locale.v1') || 'null');
+        if (saved && saved.state && saved.state.locale === 'fa') {
+          document.documentElement.lang = 'fa-IR';
+          document.documentElement.dir = 'rtl';
+          document.title = 'پارلور · آفلاین';
+          document.getElementById('offline-title').textContent = 'هنوز سر میز هستید.';
+          document.getElementById('offline-body').textContent =
+            'شبکه رفت. بازی‌های تنهایی نصب‌شده هنوز آمادهٔ بازی‌اند.';
+          document.getElementById('offline-aside').textContent =
+            'اتاق‌های دوستان وقتی برگردید منتظرتان‌اند.';
+          document.getElementById('offline-retry').textContent = 'دوباره تلاش کنید';
+        }
+      } catch {
+        /* A broken or absent preference keeps the English fallback. */
+      }
+    </script>
   </body>
 </html>

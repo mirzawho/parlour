@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameCatalogEntry } from '@parlour/engine';
 import { GAMES } from '@/lib/games/shelf';
 import { ES_GAMES } from './es';
+import { FA_GAMES } from './fa';
 import { FR_GAMES } from './fr';
 import { PT_GAMES } from './pt';
 import { ZH_GAMES } from './zh';
@@ -25,6 +26,7 @@ import type { GameCopy } from './types';
 
 const LOCALES: readonly { id: string; book: Record<string, GameCopy> }[] = [
   { id: 'es', book: ES_GAMES as Record<string, GameCopy> },
+  { id: 'fa', book: FA_GAMES as Record<string, GameCopy> },
   { id: 'fr', book: FR_GAMES as Record<string, GameCopy> },
   { id: 'pt', book: PT_GAMES as Record<string, GameCopy> },
   { id: 'zh', book: ZH_GAMES as Record<string, GameCopy> },

@@ -5,6 +5,7 @@ import { useLocaleStore } from '@/stores/locale';
 import { DEFAULT_LOCALE, LOCALE_META, type Locale } from './locales';
 import { en, type MessageKey, type Messages, type PluralKey } from './messages/en';
 import { es } from './messages/es';
+import { fa } from './messages/fa';
 import { fr } from './messages/fr';
 import { pt } from './messages/pt';
 import { zh } from './messages/zh';
@@ -22,7 +23,7 @@ export type { MessageKey, Messages, PluralKey } from './messages/en';
  * plane. The catalogues are a few kilobytes of strings each; the whole set
  * costs less than one card texture.
  */
-const CATALOGUES: Readonly<Record<Locale, Messages>> = { en, es, fr, pt, zh };
+const CATALOGUES: Readonly<Record<Locale, Messages>> = { en, es, fa, fr, pt, zh };
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 
@@ -89,6 +90,7 @@ export function translatorFor(locale: Locale): Translator {
   const catalogue = CATALOGUES[locale] ?? CATALOGUES[DEFAULT_LOCALE];
   const fallback = CATALOGUES[DEFAULT_LOCALE];
   const plurals = new Intl.PluralRules(LOCALE_META[locale]?.tag ?? 'en');
+  const counts = new Intl.NumberFormat(LOCALE_META[locale]?.tag ?? 'en');
 
   const lookup = (key: string): string =>
     (catalogue as Record<string, string>)[key] ??
@@ -107,7 +109,7 @@ export function translatorFor(locale: Locale): Translator {
       (catalogue as Record<string, string>)[exact] ??
       (catalogue as Record<string, string>)[`${key}_other`] ??
       lookup(key);
-    return interpolate(template, { count, ...values });
+    return interpolate(template, { count: counts.format(count), ...values });
   };
 
   translate.locale = locale;
