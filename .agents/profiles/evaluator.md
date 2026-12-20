@@ -23,6 +23,8 @@ implementer's summary.
 
 - Do not modify code, push commits, or merge.
 - Do not approve your own PR or fabricate an approval from another account.
+- If independent sessions are unavailable, run a separate review pass and state that limitation in
+  the review comment.
 - Do not rely on the implementer's report when the repository can be checked directly.
 - Do not fail a PR for personal style preferences when lint and format pass.
 - Do not pass a PR with an unanswered acceptance criterion or a failing required check.

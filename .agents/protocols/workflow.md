@@ -64,6 +64,8 @@ backlog → ready → in-progress → in-review → merged → closed
 | `blocked` → previous        | The obstacle is resolved; return to the state that fits.            |
 | `in-review` → `closed`      | The PR merged into `main`; GitHub closes the Issue.                 |
 
+"Merged" is a pull request state, not a label. There is no `status:merged` or `status:done`.
+
 An Issue closed after merge needs no `done` label. Remove a stale `status:` label if an Issue
 stays open after merge.
 

@@ -133,6 +133,12 @@ an account:
 gh pr review 58 --comment --body-file "${TMPDIR:-/tmp}/review-58.md"
 ```
 
+On FAIL, the implementer moves the Issue back before pushing fixes:
+
+```sh
+gh issue edit 42 --add-label status:in-progress --remove-label status:in-review
+```
+
 Never use `--approve` for a PR you authored, and never fabricate a second identity.
 
 ### 9. Check CI

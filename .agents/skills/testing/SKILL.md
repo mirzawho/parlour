@@ -95,6 +95,8 @@ PARLOUR_SLOW_LANES=1 pnpm --filter @parlour/web exec vitest run --project duel
   finding or a blocker.
 - On a many-core host the web project runs six jsdom workers and can hit its 5s test timeout under
   load. Rerun the failing file alone before calling it a regression; CI runs one worker.
+- `pnpm --filter @parlour/web build` rewrites `apps/web/next-env.d.ts` between dev and build
+  variants. If it appears in `git status` after a build and the task did not change it, restore it.
 
 ## Output
 
