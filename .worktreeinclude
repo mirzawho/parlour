@@ -1,11 +1,11 @@
 # Untracked files bb copies from the source checkout into every new worktree.
 # gitignore syntax: one pattern per line, # for comments, ! to negate.
 #
-# These are deliberately untracked (see .gitignore) so they stay out of the
-# public repo, but build threads still need them in every worktree.
+# Only ignored, non-secret material is listed here. AGENTS.md and CLAUDE.md
+# are tracked now, so worktrees get them from Git. docs/ stays listed because
+# generated docs/music/ is local. Never add .env.local or any other secret:
+# worktrees are shared with agents.
 
-AGENTS.md
-CLAUDE.md
 BUILD-SPEC.md
 progress.md
 docs/
@@ -13,5 +13,3 @@ research/
 
 packages/*/README.md
 apps/web/public/audio/README.md
-
-.env.local
