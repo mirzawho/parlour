@@ -157,25 +157,22 @@ After merge:
 4. Delete the remote branch; remove the worktree if you created one.
 5. Post a one-line final report with the merge commit.
 
-## Repository settings this workflow assumes
+## Repository settings in force
 
-The owner configures these once; agents do not change them.
+Configured on 2026-12-20. Agents do not change these.
 
-- **Issues enabled.** If `gh issue` reports issues disabled, stop: the task system is unavailable,
-  and a parallel tracker is not a workaround. The owner enables it in Settings → General.
-- **Actions enabled and workflows registered.** This repository is a fork; GitHub disables
-  workflows in forks until the owner opens the Actions tab and enables them. Until then no check
-  runs, so a PR cannot be said to have passed CI. Do not merge on local results alone if the
-  change needs a gate.
-- **`main` protected.** Require a pull request before merging, block force pushes and deletion,
-  and require the CI checks (`Web and engine gates`, `Browser gate`, `Friend room`,
-  `Desktop shell gate`). Squash merge stays enabled.
-- **Formal approvals.** This repository has one human account, so a required approval would block
-  every agent PR unless the owner reviews each one. The default is no required approval; the
-  Evaluator's review comment is the recorded review. If the owner turns on required approvals, do
-  not merge until the owner approves the current head.
-- **Auto-merge.** Optional. If enabled, it must not merge a commit newer than the reviewed one.
-  Otherwise merge directly after checks finish.
+- **Issues** are enabled and are the only task system. If `gh issue` reports them disabled, stop
+  and tell the owner; a parallel tracker is not a workaround.
+- **Actions** are enabled and the CI workflows are registered. If `gh pr checks` reports no checks
+  on a PR, the workflow did not start: investigate before merging rather than assuming a pass.
+- **`main` is protected by the `main` ruleset.** A pull request is required, force pushes and
+  deletion are blocked, and these checks are required on an up-to-date branch:
+  `Web and engine gates`, `Browser gate`, `Friend room`, `Desktop shell gate`. There are no bypass
+  actors.
+- **Approvals.** Zero approving reviews are required. The repository has one human account, so the
+  Evaluator's review comment is the recorded review. If the owner adds a required approval, do not
+  merge until the owner approves the current head.
+- **Auto-merge** is off. Merge directly with the squash command after checks finish.
 
 Branch protection is never bypassed with `--admin`, and CI is never disabled to obtain a merge.
 
