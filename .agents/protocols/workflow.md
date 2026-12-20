@@ -161,6 +161,10 @@ The owner configures these once; agents do not change them.
 
 - **Issues enabled.** If `gh issue` reports issues disabled, stop: the task system is unavailable,
   and a parallel tracker is not a workaround. The owner enables it in Settings → General.
+- **Actions enabled and workflows registered.** This repository is a fork; GitHub disables
+  workflows in forks until the owner opens the Actions tab and enables them. Until then no check
+  runs, so a PR cannot be said to have passed CI. Do not merge on local results alone if the
+  change needs a gate.
 - **`main` protected.** Require a pull request before merging, block force pushes and deletion,
   and require the CI checks (`Web and engine gates`, `Browser gate`, `Friend room`,
   `Desktop shell gate`). Squash merge stays enabled.
