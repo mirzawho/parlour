@@ -201,7 +201,10 @@ function WildTableScreenView(props: WildTableScreenProps) {
         menu={menu}
         hud={
           <>
-            <TableTitlePill eyebrow={game.name} status={view.phaseLabel} />
+            <TableTitlePill
+              eyebrow={game.name}
+              status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+            />
             {props.matchEndsAt !== undefined && <MatchClock endsAt={props.matchEndsAt} />}
           </>
         }

@@ -161,7 +161,12 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow={game.name} status={view.phaseLabel} />}
+        hud={
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          />
+        }
       >
         <TablePlayfield
           label={t('table.playfield', { game: game.name })}

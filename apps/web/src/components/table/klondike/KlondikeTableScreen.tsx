@@ -246,9 +246,11 @@ function ReadyKlondikeTable({
         <TableTitlePill
           eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : `${view.mode} · Draw ${view.drawCount}`
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : `${view.mode} · Draw ${view.drawCount}`
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >

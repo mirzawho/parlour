@@ -216,9 +216,11 @@ function ReadyFreecellTable({
         <TableTitlePill
           eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : `${view.mode} · ${view.freeCells} cells`
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : `${view.mode} · ${view.freeCells} cells`
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >

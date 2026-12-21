@@ -137,7 +137,10 @@ export function PinochleTableScreen(props: PinochleTableScreenProps) {
         menu={menu}
         hud={
           <section className={styles.hudCluster}>
-            <TableTitlePill eyebrow={game.name} status={view.stageLabel} />
+            <TableTitlePill
+              eyebrow={game.name}
+              status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
+            />
             <TeamScores view={view} />
           </section>
         }

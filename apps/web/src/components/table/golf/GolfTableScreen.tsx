@@ -160,11 +160,13 @@ function ReadyGolfTable({
         <TableTitlePill
           eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : view.wrap
-                ? 'Fairway · wraps A–K'
-                : 'Classic · no wrap'
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : view.wrap
+                  ? 'Fairway · wraps A–K'
+                  : 'Classic · no wrap'
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >

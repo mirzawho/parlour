@@ -213,7 +213,11 @@ function ReadySpiderTable({
         <TableTitlePill
           eyebrow={game.name}
           status={
-            view.mode === 'daily' ? `Daily · ${view.dailyKey}` : `${view.mode} · ${suitLabel}`
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : `${view.mode} · ${suitLabel}`
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >

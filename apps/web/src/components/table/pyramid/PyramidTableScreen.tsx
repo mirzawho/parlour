@@ -192,11 +192,13 @@ function ReadyPyramidTable({
         <TableTitlePill
           eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : view.recyclesLimit === -1
-                ? 'Relaxed · unlimited passes'
-                : 'Classic · two recycles'
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : view.recyclesLimit === -1
+                  ? 'Relaxed · unlimited passes'
+                  : 'Classic · two recycles'
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >

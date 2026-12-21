@@ -147,7 +147,10 @@ export function EightsTableScreen(props: EightsTableScreenProps) {
         dealState={dealStateAttr(deal)}
         menu={menu}
         hud={
-          <TableTitlePill eyebrow={game.name} status={view.phaseLabel}>
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          >
             <span className={styles.scoreLine} data-testid="eights-score">
               {t('common.you')} <b>{localScore(view)}</b>
               <small>→ {view.targetScore}</small>

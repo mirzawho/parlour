@@ -127,7 +127,12 @@ export function TableScreen(props: TableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow={t('table.blitzName')} status={view.phaseLabel} />}
+        hud={
+          <TableTitlePill
+            eyebrow={t('table.blitzName')}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          />
+        }
         howToPlay={{
           doc: blitzHowToPlay,
           title: t('table.blitzName'),

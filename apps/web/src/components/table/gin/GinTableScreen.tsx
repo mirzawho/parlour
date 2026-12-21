@@ -137,7 +137,7 @@ export function GinTableScreen(props: GinTableScreenProps) {
         hud={
           <TableTitlePill
             eyebrow={game.name}
-            status={view.phaseLabel}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
             className="flex items-center gap-2"
           >
             <span aria-label={t('table.scores')} className="text-xs font-bold text-dusk-100/80">

@@ -645,6 +645,7 @@ export const fa = {
   'table.secondsLeft': '{seconds} ثانیه مانده',
   'table.cardsCount_one': '{count} کارت',
   'table.cardsCount_other': '{count} کارت',
+  'table.inPlay': 'در جریان',
   'table.currentTrick': 'دست جاری',
   'table.kitty': 'دستهٔ باقی‌مانده',
   'table.biddingDecision': 'تصمیم اعلام',

@@ -655,6 +655,7 @@ export const pt: Messages = {
   'table.secondsLeft': '{seconds} s restantes',
   'table.cardsCount_one': '{count} carta',
   'table.cardsCount_other': '{count} cartas',
+  'table.inPlay': 'Em jogo',
   'table.currentTrick': 'Vaza atual',
   'table.kitty': 'Monte',
   'table.biddingDecision': 'Decisão de lance',

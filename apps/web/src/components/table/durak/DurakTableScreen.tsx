@@ -121,7 +121,10 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
         dealState={dealStateAttr(deal)}
         menu={menu}
         hud={
-          <TableTitlePill eyebrow={game.name} status={view.phaseLabel}>
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          >
             <span className={styles.cardCount} data-testid="durak-stock">
               stock <b>{view.stockCount}</b>
             </span>

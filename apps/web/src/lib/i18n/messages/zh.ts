@@ -628,6 +628,7 @@ export const zh: Messages = {
   'table.secondsLeft': '还剩 {seconds} 秒',
   'table.cardsCount_one': '{count} 张牌',
   'table.cardsCount_other': '{count} 张牌',
+  'table.inPlay': '进行中',
   'table.currentTrick': '当前墩',
   'table.kitty': '底牌',
   'table.biddingDecision': '叫牌决定',

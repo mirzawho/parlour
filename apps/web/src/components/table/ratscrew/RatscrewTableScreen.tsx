@@ -91,7 +91,12 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
     <TableScreenFrame
       rootRef={rootRef}
       menu={menu}
-      hud={<TableTitlePill eyebrow={game.name} status={view.phaseLabel} />}
+      hud={
+        <TableTitlePill
+          eyebrow={game.name}
+          status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+        />
+      }
     >
       <TablePlayfield
         label="Rat Screw table"

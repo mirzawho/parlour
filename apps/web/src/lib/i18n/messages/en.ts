@@ -649,6 +649,7 @@ export const en = {
   'table.secondsLeft': '{seconds}s left',
   'table.cardsCount_one': '{count} card',
   'table.cardsCount_other': '{count} cards',
+  'table.inPlay': 'In play',
   'table.currentTrick': 'Current trick',
   'table.kitty': 'Kitty',
   'table.biddingDecision': 'Bidding decision',

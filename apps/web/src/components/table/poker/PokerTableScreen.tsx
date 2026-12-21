@@ -82,7 +82,10 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
       dealState={dealStateAttr(deal)}
       menu={menu}
       hud={
-        <TableTitlePill eyebrow={game.name} status={view.streetLabel}>
+        <TableTitlePill
+          eyebrow={game.name}
+          status={t.locale === 'en' ? view.streetLabel : t('table.inPlay')}
+        >
           <span className={styles.hudChips}>
             <span className={styles.hudStat} data-you>
               <small>{t('table.yourChips')}</small>

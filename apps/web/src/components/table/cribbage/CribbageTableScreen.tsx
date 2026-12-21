@@ -97,7 +97,12 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
         className={styles.screen}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow={game.name} status={phaseCopy(view)} />}
+        hud={
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? phaseCopy(view) : t('table.inPlay')}
+          />
+        }
         howToPlay={{ doc: cribbageHowToPlay, title: game.name, subtitle: game.subtitle }}
       >
         <TablePlayfield label={t('table.playfield', { game: game.name })}>

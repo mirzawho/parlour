@@ -134,7 +134,10 @@ export function SpiteTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill eyebrow={game.name} status={view.stageLabel}>
+        <TableTitlePill
+          eyebrow={game.name}
+          status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
+        >
           <span className={styles.stock}>
             stock <b>{view.stockCount}</b>
           </span>
