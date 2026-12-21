@@ -249,6 +249,7 @@ function Seat({
   position: number;
   stamp: DurakAnnouncement | null;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
   const active = player.isAttacker || player.isDefender;
@@ -280,16 +281,16 @@ function Seat({
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
       <span className={styles.cardCount} data-low={player.handCount <= 2 && !player.isOut}>
-        {player.isOut ? 'out' : `${player.handCount} card${player.handCount === 1 ? '' : 's'}`}
+        {player.isOut ? t('table.out') : t.count('table.cardsCount', player.handCount)}
       </span>
       {player.isAttacker && (
         <span className={styles.roleTag} data-role="attacker">
-          attack
+          {t('table.attack')}
         </span>
       )}
       {player.isDefender && (
         <span className={styles.roleTag} data-role="defender">
-          defend
+          {t('table.defend')}
         </span>
       )}
       <AnimatePresence>

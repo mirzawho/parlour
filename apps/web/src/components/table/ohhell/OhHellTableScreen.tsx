@@ -7,7 +7,7 @@ import { HandRail, HandRailCard } from '@/components/table/HandRail';
 import { AvatarBadge } from '@/components/AvatarBadge';
 import { OHHELL_SFX_PACK } from '@/lib/audio/sfx';
 import { useTableAudio } from '../fx-animation';
-import { useT } from '@/lib/i18n';
+import { useT, type MessageKey } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import {
   OpponentFan,
@@ -35,6 +35,13 @@ export interface OhHellTableScreenProps {
   onNextRound?: () => void;
   onQuit?: () => void;
 }
+
+const SUIT_KEY: Record<string, MessageKey> = {
+  S: 'solitaire.suit.spades',
+  H: 'solitaire.suit.hearts',
+  D: 'solitaire.suit.diamonds',
+  C: 'solitaire.suit.clubs',
+};
 
 const SUIT_GLYPH: Record<string, string> = {
   spades: '♠',
@@ -158,7 +165,9 @@ export function OhHellTableScreen({
                 </span>
               )}
               <span className={styles.trumpLabel}>
-                {view.trumpSuit ? `${SUIT_GLYPH[view.trumpSuit] ?? ''} trump` : 'no trump'}
+                {view.trumpSuit
+                  ? `${SUIT_GLYPH[view.trumpSuit] ?? ''} ${t('table.trumpLabel')}`
+                  : t('table.noTrump')}
               </span>
             </div>
 
@@ -195,10 +204,12 @@ export function OhHellTableScreen({
                     className={styles.trumpButton}
                     disabled={busy}
                     onClick={() => onChooseTrump?.(suit)}
-                    aria-label={`Name ${suit} trump`}
+                    aria-label={t('table.nameSuitTrump', {
+                      suit: t(SUIT_KEY[suit] ?? 'table.trumpLabel'),
+                    })}
                   >
                     <span aria-hidden="true">{SUIT_GLYPH[suit] ?? ''}</span>
-                    <small>{suit}</small>
+                    <small>{t(SUIT_KEY[suit] ?? 'table.trumpLabel')}</small>
                   </button>
                 ))}
               </div>
@@ -241,10 +252,10 @@ export function OhHellTableScreen({
           <div
             className={styles.roundEnd}
             role="dialog"
-            aria-label={`Round ${view.round} scored`}
+            aria-label={t('table.roundScoredNo', { round: view.round })}
             data-testid="ohhell-round-end"
           >
-            <h2>Round {view.round} scored</h2>
+            <h2>{t('table.roundScoredNo', { round: view.round })}</h2>
             <ul>
               {view.seats.map((seat) => (
                 <li key={seat.seat} data-standing={seat.standing}>
@@ -332,7 +343,7 @@ function BidRail({
             className={styles.bidButton}
             disabled={busy}
             onClick={() => onBid?.(bid)}
-            aria-label={`Bid ${bid}`}
+            aria-label={t('table.bidNumber', { bid })}
             data-testid={`ohhell-bid-${bid}`}
           >
             {bid}

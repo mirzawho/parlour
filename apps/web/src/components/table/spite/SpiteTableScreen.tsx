@@ -139,7 +139,7 @@ export function SpiteTableScreen({
           status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
         >
           <span className={styles.stock}>
-            stock <b>{view.stockCount}</b>
+            {t('table.stock')} <b>{view.stockCount}</b>
           </span>
         </TableTitlePill>
       }
@@ -159,7 +159,7 @@ export function SpiteTableScreen({
                 </div>
                 <div className={styles.seatPiles}>
                   <Pile
-                    label={`${seat.payoffLeft} left`}
+                    label={t('spite.payoffLeft', { count: seat.payoffLeft })}
                     card={seat.payoffTop}
                     testid={`spite-payoff-${seat.seat}`}
                     tone="payoff"
@@ -173,7 +173,12 @@ export function SpiteTableScreen({
                       tone="discard"
                     />
                   ))}
-                  <span className={styles.handCount} aria-label={`${seat.handCount} cards in hand`}>
+                  <span
+                    className={styles.handCount}
+                    aria-label={t('spite.handCount', {
+                      cards: t.count('table.cardsCount', seat.handCount),
+                    })}
+                  >
                     ✋ {seat.handCount}
                   </span>
                 </div>
@@ -196,12 +201,14 @@ export function SpiteTableScreen({
                     onClick={() => drop(target)}
                     aria-label={
                       open
-                        ? `Build onto pile ${pile.pile + 1}, which wants ${pile.needsLabel}`
-                        : `Pile ${pile.pile + 1} wants ${pile.needsLabel}`
+                        ? t('spite.buildOnto', { pile: pile.pile + 1, needs: pile.needsLabel })
+                        : t('spite.pileWants', { pile: pile.pile + 1, needs: pile.needsLabel })
                     }
                   >
                     <SpiteCard card={pile.top} placeholder={pile.needsLabel} />
-                    <span className={styles.needs}>wants {pile.needsLabel}</span>
+                    <span className={styles.needs}>
+                      {t('spite.wants', { needs: pile.needsLabel })}
+                    </span>
                   </button>
                 </li>
               );
@@ -211,7 +218,7 @@ export function SpiteTableScreen({
           {local ? (
             <div className={styles.localArea}>
               <Pile
-                label={`${local.payoffLeft} left`}
+                label={t('spite.payoffLeft', { count: local.payoffLeft })}
                 card={local.payoffTop}
                 testid="spite-payoff-0"
                 tone="payoff"
@@ -237,7 +244,10 @@ export function SpiteTableScreen({
                         aria-label={
                           open
                             ? `Discard here to end your turn (pile ${pile.pile + 1})`
-                            : `Your discard pile ${pile.pile + 1}, ${pile.count} cards`
+                            : t('spite.yourDiscard', {
+                                pile: pile.pile + 1,
+                                cards: t.count('table.cardsCount', pile.count),
+                              })
                         }
                       >
                         <SpiteCard card={top} placeholder="" />
@@ -282,7 +292,7 @@ export function SpiteTableScreen({
                 data-held={selected === card.card ? '' : undefined}
                 disabled={busy || !liftable.has(card.card)}
                 onClick={() => lift(card.card)}
-                aria-label={`${selected === card.card ? 'Put back' : 'Pick up'} ${
+                aria-label={`${selected === card.card ? t('table.putBack') : t('table.pickUp')} ${
                   card.wild ? 'wild' : card.label
                 }`}
               >
@@ -378,6 +388,7 @@ function Pile({
   held?: boolean;
   onLift?: () => void;
 }) {
+  const t = useT();
   const body = (
     <>
       <SpiteCard card={card} placeholder="" />
@@ -406,7 +417,11 @@ function Pile({
       data-testid={testid}
       disabled={!liftable}
       onClick={onLift}
-      aria-label={liftable ? `Play your payoff card ${card?.label ?? ''}` : `Payoff pile, ${label}`}
+      aria-label={
+        liftable
+          ? t('spite.playPayoff', { card: card?.label ?? '' })
+          : t('spite.payoffPile', { label })
+      }
     >
       {body}
     </button>

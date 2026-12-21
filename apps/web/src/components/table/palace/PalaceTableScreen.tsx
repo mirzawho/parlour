@@ -338,7 +338,7 @@ function Seat({ player, active }: { player: PalaceTableView['players'][number]; 
         <span className={styles.scoreChip}>
           {t('table.handWins', {
             hand: t.count('table.cardsCount', player.handCount),
-            wins: `${player.roundsWon} ${t('table.wins')}`,
+            wins: t('table.wins', { count: player.roundsWon }),
           })}
         </span>
         <span className={styles.downChip}>{t('table.downCount', { count: player.downCount })}</span>

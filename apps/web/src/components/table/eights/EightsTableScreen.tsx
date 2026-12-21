@@ -324,7 +324,7 @@ function TableBadges({ view }: { view: EightsTableView }) {
         transition={{ duration: 0.36, ease: [0.34, 1.56, 0.64, 1] }}
       >
         <i aria-hidden="true">{view.direction === 1 ? '↻' : '↺'}</i>
-        {view.direction === 1 ? 'left' : 'right'}
+        {view.direction === 1 ? t('direction.left') : t('direction.right')}
       </motion.span>
       <span
         className={styles.suitChip}

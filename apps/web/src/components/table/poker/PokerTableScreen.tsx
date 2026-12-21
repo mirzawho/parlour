@@ -164,7 +164,7 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
           <HandRail
             count={view.hand.length}
             zone="hand:0"
-            label="Your cards"
+            label={t('table.yourHand')}
             dealState={deal.dealing ? 'dealing' : 'complete'}
             fanPlan={view.hand}
           >
