@@ -117,11 +117,11 @@ export function GinTableScreen(props: GinTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Shuffling up…" />;
+    return <TableLoadingScreen copy={t('setup.busy.shuffling')} />;
   }
 
   const busy = (props.busy ?? false) || deal.dealing;
@@ -226,6 +226,7 @@ function Seat({
   active: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
 
@@ -253,12 +254,12 @@ function Seat({
         name={
           <>
             {player.name}
-            {player.dealer ? ' · dealer' : ''}
+            {player.dealer ? ` · ${t('table.dealer')}` : ''}
           </>
         }
         isBot={player.isBot}
       />
-      <span className={tableScoreStyles()} aria-label={`Score ${player.score}`}>
+      <span className={tableScoreStyles()} aria-label={t('table.score', { score: player.score })}>
         {player.score}
       </span>
     </motion.div>
@@ -355,6 +356,7 @@ function LocalHand({
   onDiscard?: (card: string) => void;
 }) {
   const canChoose = view.legal.discardCards.length > 0 && !busy && view.decision === 'act';
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     ginCatalog.handOrder,
@@ -364,7 +366,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >
@@ -451,11 +453,11 @@ function HandEndSheet({
         <div className={ginStyles.readyRow}>
           <span className={ginStyles.waiting}>
             {readySent
-              ? 'Waiting for the table…'
-              : `Waiting for ${view.handEnd!.waitingFor.length}`}
+              ? t('table.waitingForTable')
+              : t('table.waitingCount', { count: view.handEnd!.waitingFor.length })}
           </span>
           <button type="button" className="btn-fat" disabled={readySent} onClick={onReady}>
-            {readySent ? 'Ready ✓' : 'Deal the next hand'}
+            {readySent ? t('table.readyCheck') : t('table.dealNextHand')}
           </button>
         </div>
       </div>
@@ -464,7 +466,8 @@ function HandEndSheet({
 }
 
 function MeldRow({ melds }: { melds: readonly { kind: string; cards: readonly string[] }[] }) {
-  if (melds.length === 0) return <span className={ginStyles.layoffNote}>no melds</span>;
+  const t = useT();
+  if (melds.length === 0) return <span className={ginStyles.layoffNote}>{t('table.noMelds')}</span>;
   const grouped = new Set(melds.flatMap((meld) => meld.cards));
   return (
     <div className={ginStyles.meldRow}>

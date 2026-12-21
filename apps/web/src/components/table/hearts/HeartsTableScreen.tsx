@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { orderedHand, type FxEvent, type MatchResult } from '@parlour/engine';
 import { heartsCatalog } from '@parlour/game-hearts';
 import { getAvatar } from '@/lib/avatars';
-import { useT } from '@/lib/i18n';
+import { useT, type MessageKey } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { HEARTS_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
@@ -40,6 +40,13 @@ import tableStyles from '@/styles/table.module.css';
 import heartsStyles from '@/styles/hearts.module.css';
 
 const PASS_SIZE = 3;
+
+const PASS_KEY: Record<string, MessageKey> = {
+  left: 'direction.left',
+  right: 'direction.right',
+  across: 'direction.across',
+  hold: 'direction.hold',
+};
 
 export interface HeartsHandEndInfo {
   result: MatchResult;
@@ -115,11 +122,11 @@ export function HeartsTableScreen(props: HeartsTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Shuffling up…" />;
+    return <TableLoadingScreen copy={t('setup.busy.shuffling')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -227,6 +234,7 @@ function Seat({
   choosing: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
 
@@ -255,11 +263,11 @@ function Seat({
       <SeatNameplate name={player.name} isBot={player.isBot} />
       <span className={heartsStyles.scoreChip} data-score-chip={player.seat}>
         {player.score}
-        <small aria-hidden="true">pts</small>
+        <small aria-hidden="true">{t('table.pts')}</small>
       </span>
       {choosing && (
         <span className={heartsStyles.takenChip} aria-hidden="true">
-          choosing…
+          {t('table.choosing')}
         </span>
       )}
     </motion.div>
@@ -267,6 +275,7 @@ function Seat({
 }
 
 function TableBadges({ view }: { view: HeartsTableView }) {
+  const t = useT();
   const directionArrow: Record<string, string> = {
     left: '←',
     right: '→',
@@ -276,11 +285,19 @@ function TableBadges({ view }: { view: HeartsTableView }) {
   return (
     <div className={heartsStyles.tableBadges} data-table-badges>
       {view.passDirection && (
-        <span className={heartsStyles.directionChip} aria-label={`passing ${view.passDirection}`}>
-          {directionArrow[view.passDirection] ?? '·'} {view.passDirection}
+        <span
+          className={heartsStyles.directionChip}
+          aria-label={t('table.passing', {
+            direction: t(PASS_KEY[view.passDirection as keyof typeof PASS_KEY] ?? 'direction.hold'),
+          })}
+        >
+          {directionArrow[view.passDirection] ?? '·'}{' '}
+          {t(PASS_KEY[view.passDirection as keyof typeof PASS_KEY] ?? 'direction.hold')}
         </span>
       )}
-      {view.heartsBroken && <span className={heartsStyles.brokenChip}>hearts broken</span>}
+      {view.heartsBroken && (
+        <span className={heartsStyles.brokenChip}>{t('table.heartsBroken')}</span>
+      )}
     </div>
   );
 }
@@ -335,6 +352,7 @@ function LocalHand({
   onPlayCard?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     heartsCatalog.handOrder,
@@ -348,7 +366,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >

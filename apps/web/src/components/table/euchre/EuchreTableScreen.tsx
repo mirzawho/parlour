@@ -39,6 +39,10 @@ import styles from '@/styles/euchre.module.css';
 
 const { SUIT_GLYPH, SUIT_COLOR } = EUCHRE_SUIT_META;
 
+function teamLabelKey(label: string): MessageKey {
+  return label.startsWith('North') ? 'table.teamNorthSouth' : 'table.teamEastWest';
+}
+
 const SUIT_NAME_KEY: Record<EuchreSuit, MessageKey> = {
   S: 'solitaire.suit.spades',
   H: 'solitaire.suit.hearts',
@@ -103,11 +107,11 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Dealing the first hand…" />;
+    return <TableLoadingScreen copy={t('setup.busy.cuttingDeal')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -203,28 +207,29 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
 }
 
 function TeamScores({ view }: { view: EuchreTableView }) {
+  const t = useT();
   return (
     <section
       className={styles.teamScores}
       data-team-scores
-      aria-label={`Team scores, first to ${view.targetScore}`}
+      aria-label={t('table.teamScoresTo', { target: view.targetScore })}
     >
-      <span className={styles.scoreTarget}>First to {view.targetScore}</span>
+      <span className={styles.scoreTarget}>{t('table.firstTo', { target: view.targetScore })}</span>
       {view.teams.map((team) => (
         <span
           key={team.team}
           className={styles.teamChip}
           data-maker={team.isMaker || undefined}
           style={{ '--team-accent': TEAM_ACCENTS[team.team] } as CSSProperties}
-          aria-label={`${team.label}: ${team.score} points and ${team.tricks} trick${team.tricks === 1 ? '' : 's'}`}
+          aria-label={t('table.teamScoreTricks', {
+            team: t(teamLabelKey(team.label)),
+            points: team.score,
+            tricks: t.count('table.tricksTaken', team.tricks),
+          })}
         >
           <strong>{team.score}</strong>
           <small aria-hidden="true">
-            {team.label
-              .split('–')
-              .map((side) => side.slice(0, 1))
-              .join('/')}{' '}
-            · {team.tricks} trick{team.tricks === 1 ? '' : 's'}
+            {t(teamLabelKey(team.label))} · {team.tricks} trick{team.tricks === 1 ? '' : 's'}
           </small>
         </span>
       ))}
@@ -329,6 +334,7 @@ function LocalHand({
   onDiscard?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     euchreCatalog.handOrder,
@@ -341,7 +347,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >

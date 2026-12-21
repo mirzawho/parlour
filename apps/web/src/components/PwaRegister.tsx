@@ -178,7 +178,7 @@ export function PwaRegister() {
         <div
           role="status"
           data-testid="pwa-offline-status"
-          className="panel-soft flex items-center gap-3 rounded-full px-4 py-2.5 text-left shadow-xl"
+          className="panel-soft flex items-center gap-3 rounded-full px-4 py-2.5 text-start shadow-xl"
         >
           <span aria-hidden="true" className="text-lg text-hearth-200">
             ◌
@@ -194,7 +194,7 @@ export function PwaRegister() {
         <div
           role="status"
           data-testid="pwa-update-status"
-          className="panel-soft flex items-center gap-3 rounded-2xl px-4 py-3 text-left shadow-xl"
+          className="panel-soft flex items-center gap-3 rounded-2xl px-4 py-3 text-start shadow-xl"
         >
           <span aria-hidden="true" className="text-xl text-hearth-200">
             ✦

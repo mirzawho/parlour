@@ -16,10 +16,17 @@ import {
 } from '@/components/table/shell';
 import { useTableAudio } from '../fx-animation';
 import { SCOPA_SFX_PACK } from '@/lib/audio/sfx';
-import { useT } from '@/lib/i18n';
+import { useT, type MessageKey } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { playOptionsFor, type ScopaCardView, type ScopaTableView } from '@/lib/scopa/view';
 import styles from '@/styles/scopa.module.css';
+
+const SUIT_KEY: Record<string, MessageKey> = {
+  coins: 'scopa.suit.coins',
+  cups: 'scopa.suit.cups',
+  swords: 'scopa.suit.swords',
+  clubs: 'scopa.suit.clubs',
+};
 
 export interface ScopaTableScreenProps {
   view: ScopaTableView | null;
@@ -103,9 +110,9 @@ export function ScopaTableScreen({
   });
 
   if (error) {
-    return <TableErrorScreen headline="The Scopa table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Turning four cards onto the felt…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingCards')} />;
 
   const local = view.seats.find((seat) => seat.isLocal) ?? null;
   const others = view.seats.filter((seat) => !seat.isLocal);
@@ -123,7 +130,7 @@ export function ScopaTableScreen({
           status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
         >
           <span className={styles.stock}>
-            stock <b>{view.stockCount}</b>
+            {t('table.stock')} <b>{view.stockCount}</b>
           </span>
         </TableTitlePill>
       }
@@ -146,15 +153,15 @@ export function ScopaTableScreen({
                 <p className={styles.pips} data-testid={`scopa-seat-${seat.seat}`}>
                   <span>
                     {seat.score}
-                    <small>pts</small>
+                    <small>{t('table.pts')}</small>
                   </span>
                   <span>
                     {seat.captured}
-                    <small>taken</small>
+                    <small>{t('table.taken')}</small>
                   </span>
                   <span>
                     {seat.handCount}
-                    <small>hand</small>
+                    <small>{t('table.handLabel')}</small>
                   </span>
                 </p>
               </li>
@@ -193,7 +200,7 @@ export function ScopaTableScreen({
               <p className={styles.chooserPrompt}>
                 {options.length === 1
                   ? options[0]!.pose
-                    ? 'Nothing matches — lay it down.'
+                    ? t('table.nothingMatches')
                     : 'One capture available.'
                   : `${options.length} ways to play it.`}
               </p>
@@ -213,13 +220,13 @@ export function ScopaTableScreen({
                     }}
                   >
                     {option.pose ? (
-                      <span>lay it down</span>
+                      <span>{t('table.layItDown')}</span>
                     ) : (
                       <>
                         <span>
                           take {option.take.map((card) => captureLabel(card)).join(' + ')}
                         </span>
-                        {option.scopa ? <em>scopa!</em> : null}
+                        {option.scopa ? <em>{t('table.scopaBang')}</em> : null}
                       </>
                     )}
                   </button>
@@ -235,22 +242,26 @@ export function ScopaTableScreen({
               <p className={styles.pips} data-testid="scopa-seat-0">
                 <span>
                   {local.score}
-                  <small>pts</small>
+                  <small>{t('table.pts')}</small>
                 </span>
                 <span>
                   {local.captured}
-                  <small>taken</small>
+                  <small>{t('table.taken')}</small>
                 </span>
                 <span>
                   {local.scope}
-                  <small>scope</small>
+                  <small>{t('table.scope')}</small>
                 </span>
               </p>
             </div>
           ) : null}
         </div>
 
-        <HandRail count={view.hand.length} zone={`hand:${view.localSeat}`} label="Your hand">
+        <HandRail
+          count={view.hand.length}
+          zone={`hand:${view.localSeat}`}
+          label={t('table.yourHand')}
+        >
           {view.hand.map((card, index) => (
             <HandRailCard
               key={card.card}
@@ -266,7 +277,7 @@ export function ScopaTableScreen({
                 data-held={selected === card.card ? '' : undefined}
                 disabled={busy || !playable.has(card.card)}
                 onClick={() => setHeld(selected === card.card ? null : card.card)}
-                aria-label={`${selected === card.card ? 'Put back' : 'Choose'} ${captureLabel(card.card)}`}
+                aria-label={`${selected === card.card ? t('table.putBack') : t('table.choose')} ${captureLabel(card.card)}`}
               >
                 <ScopaCard card={card} />
               </button>
@@ -295,6 +306,7 @@ function ScopaCard({
   dim?: boolean;
   testid?: string;
 }) {
+  const t = useT();
   return (
     <span
       className={styles.face}
@@ -302,7 +314,10 @@ function ScopaCard({
       data-dim={dim || undefined}
       data-settebello={card.settebello || undefined}
       data-testid={testid}
-      aria-label={`${card.value} of ${card.suit}`}
+      aria-label={t('table.cardOfSuit', {
+        value: card.value,
+        suit: t((SUIT_KEY[card.suit] ?? 'table.pts') as MessageKey),
+      })}
     >
       <b>{card.label}</b>
       <small aria-hidden="true">{SUIT_GLYPH[card.suit] ?? ''}</small>

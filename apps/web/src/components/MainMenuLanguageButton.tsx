@@ -56,7 +56,7 @@ export function MainMenuLanguageButton() {
         <ul
           role="listbox"
           aria-label={t('language.label')}
-          className="panel-soft absolute left-0 top-14 z-40 min-w-44 overflow-hidden p-1"
+          className="panel-soft absolute start-0 top-14 z-40 min-w-44 overflow-hidden p-1"
         >
           {LOCALES.map((id) => {
             const meta = LOCALE_META[id];
@@ -73,7 +73,7 @@ export function MainMenuLanguageButton() {
                     setLocale(id);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-chunky px-3 py-2 text-left text-sm font-bold transition-colors ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-chunky px-3 py-2 text-start text-sm font-bold transition-colors ${
                     active
                       ? 'bg-hearth-400/20 text-hearth-100'
                       : 'text-dusk-100 hover:text-hearth-200'

@@ -80,11 +80,11 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Shuffling the stacks…" />;
+    return <TableLoadingScreen copy={t('setup.busy.shuffling')} />;
   }
 
   return (
@@ -99,7 +99,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
       }
     >
       <TablePlayfield
-        label="Rat Screw table"
+        label={t('table.playfield', { game: game.name })}
         feltMark="♣"
         className={slapLanded ? styles.tableSlapped : undefined}
       >
@@ -298,7 +298,9 @@ function CenterPile({ view }: { view: RatscrewTableView }) {
             <PlayingCard card={card} rotation={(index - 1) * 7} />
           </span>
         ))}
-        <span className={styles.pileCountChip}>{view.centerCount} on the pile</span>
+        <span className={styles.pileCountChip}>
+          {t('table.onThePile', { count: view.centerCount })}
+        </span>
       </div>
     </div>
   );

@@ -56,6 +56,7 @@ export interface PyramidTableScreenProps {
 }
 
 export function PyramidTableScreen(props: PyramidTableScreenProps) {
+  const t = useT();
   const profileReduced = useProfileStore((state) => state.settings.reducedMotion);
   const reducedMotion = useCalmMotion(profileReduced);
   const deal = usePyramidDealPresentation(props.fx, props.fxKey, reducedMotion);
@@ -112,9 +113,9 @@ export function PyramidTableScreen(props: PyramidTableScreenProps) {
   });
 
   if (props.error) {
-    return <TableErrorScreen headline="The pyramid table lost the thread." message={props.error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={props.error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Laying out the pyramid…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingCards')} />;
   return (
     <ReadyPyramidTable
       {...props}
@@ -203,7 +204,8 @@ function ReadyPyramidTable({
           className={styles.titlePill}
         >
           <span className={styles.metrics}>
-            <b>{view.leftover}</b> left · <b>{view.moves}</b> moves · <b>{formatTime(elapsedMs)}</b>
+            <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
+            <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
@@ -220,7 +222,7 @@ function ReadyPyramidTable({
       >
         <div className={styles.board} data-testid="pyramid-board" aria-busy={deal.dealing}>
           <div className={styles.topRow}>
-            <PileLabel label={`Stock · ${view.stockCount}`}>
+            <PileLabel label={t('table.stockLabel', { count: view.stockCount })}>
               <button
                 type="button"
                 className={styles.pileButton}
@@ -232,9 +234,7 @@ function ReadyPyramidTable({
                 onClick={() => stockMove && onDispatch?.(stockMove.id, stockMove.payload)}
                 disabled={!ready || !stockMove}
                 aria-label={
-                  stockMove?.id === 'stock.recycle'
-                    ? 'Recycle the waste'
-                    : 'Turn the next waste card'
+                  stockMove?.id === 'stock.recycle' ? 'Recycle the waste' : t('table.nextWasteCard')
                 }
               >
                 {view.stockCount > 0 ? (
@@ -245,7 +245,7 @@ function ReadyPyramidTable({
                 <span className={styles.pileCount}>{view.stockCount}</span>
               </button>
             </PileLabel>
-            <PileLabel label="Waste">
+            <PileLabel label={t('table.wasteLabel')}>
               <button
                 type="button"
                 className={styles.pileButton}
@@ -348,7 +348,8 @@ function ReadyPyramidTable({
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
             <h2>{view.stage === 'won' ? 'Pyramid cleared' : 'Pyramid complete'}</h2>
             <p>
-              {view.leftover} left · {view.moves} moves · {formatTime(elapsedMs)}
+              {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
+              {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
             <button type="button" className="btn-fat" onClick={onRestart}>

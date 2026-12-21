@@ -283,6 +283,11 @@ html[lang='fa-IR'] .font-sans {
   font-family: var(--font-persian), var(--font-body), sans-serif;
 }
 
-html[lang='fa-IR'] * {
+/*
+ * Reset inherited tracking on prose only. Utility classes still win where a
+ * technical value deliberately asks for wide tracking (the room-code heading),
+ * which a blanket `* { letter-spacing: normal }` used to strip.
+ */
+html[lang='fa-IR'] body {
   letter-spacing: normal;
 }

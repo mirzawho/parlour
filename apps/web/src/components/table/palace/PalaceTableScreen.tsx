@@ -154,11 +154,11 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
   };
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Dealing the layers…" />;
+    return <TableLoadingScreen copy={t('setup.busy.stackingPiles')} />;
   }
 
   const compactRing = view.players.length > 4;
@@ -306,6 +306,7 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
 }
 
 function Seat({ player, active }: { player: PalaceTableView['players'][number]; active: boolean }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
 
@@ -335,9 +336,12 @@ function Seat({ player, active }: { player: PalaceTableView['players'][number]; 
       )}
       <div className={styles.seatBadges}>
         <span className={styles.scoreChip}>
-          {player.handCount} hand · {player.roundsWon} win{player.roundsWon === 1 ? '' : 's'}
+          {t('table.handWins', {
+            hand: t.count('table.cardsCount', player.handCount),
+            wins: `${player.roundsWon} ${t('table.wins')}`,
+          })}
         </span>
-        <span className={styles.downChip}>{player.downCount} down</span>
+        <span className={styles.downChip}>{t('table.downCount', { count: player.downCount })}</span>
       </div>
     </motion.div>
   );
@@ -350,7 +354,7 @@ function CenterPile({ view, deal }: { view: PalaceTableView; deal: DealPresentat
     <div className={styles.pileArea} data-center-pile>
       <div className={styles.pileStack} data-zone="pile">
         {cards.length === 0 && !deal.dealing && (
-          <span className={styles.emptyPileHint}>lead anything</span>
+          <span className={styles.emptyPileHint}>{t('table.leadAnything')}</span>
         )}
         {cards.map((card, index) => (
           <div key={`${card}-${index}`} className={styles.pileCard}>
@@ -359,7 +363,7 @@ function CenterPile({ view, deal }: { view: PalaceTableView; deal: DealPresentat
         ))}
         {view.floor !== null && (
           <span className={styles.floorChip} data-testid="floor-chip">
-            beat rank {view.floor}
+            {t('table.beatRank', { rank: view.floor })}
           </span>
         )}
       </div>
@@ -470,6 +474,7 @@ function LocalHand({
   onToggle: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     palaceCatalog.handOrder,
@@ -483,7 +488,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >

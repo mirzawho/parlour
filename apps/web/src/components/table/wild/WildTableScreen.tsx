@@ -191,7 +191,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
   });
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
@@ -677,6 +677,7 @@ function Announcer({
 }
 
 function TableBadges({ view }: { view: WildTableView }) {
+  const t = useT();
   return (
     <div className={wildStyles.tableBadges} data-table-badges>
       {/* Keyed on direction so a reverse visibly spins the badge around. */}
@@ -684,13 +685,13 @@ function TableBadges({ view }: { view: WildTableView }) {
         key={view.direction}
         className={wildStyles.directionChip}
         data-direction={view.direction}
-        aria-label={view.direction === 1 ? 'Play moves left' : 'Play moves right'}
+        aria-label={view.direction === 1 ? t('table.playMovesLeft') : t('table.playMovesRight')}
         initial={{ rotate: -180, scale: 0.6 }}
         animate={{ rotate: 0, scale: 1 }}
         transition={{ duration: 0.36, ease: [0.34, 1.56, 0.64, 1] }}
       >
         <i aria-hidden="true">{view.direction === 1 ? '↻' : '↺'}</i>
-        {view.direction === 1 ? 'left' : 'right'}
+        {view.direction === 1 ? t('direction.left') : t('direction.right')}
       </motion.span>
       {view.activeColor && (
         <span
@@ -698,7 +699,7 @@ function TableBadges({ view }: { view: WildTableView }) {
           style={{ '--wild-color': COLOR_SWATCH[view.activeColor] } as CSSProperties}
         >
           <i aria-hidden="true" />
-          {view.activeColor}
+          {t(COLOR_KEY[view.activeColor])}
         </span>
       )}
       {view.pendingDraw > 0 && <span className={wildStyles.drawChip}>+{view.pendingDraw}</span>}
@@ -764,6 +765,7 @@ function LocalHand({
 }) {
   const deal = useDealPhase();
   const revealed = useDealVisibleCards(view.hand, view.localSeat);
+  const t = useT();
   const plannedHand = orderedHand(revealed, wildpileCatalog.handOrder);
   const visibleHand = useAdmittedHand(plannedHand);
   const canChoose = view.legal.playCards.length > 0 && !busy;
@@ -772,7 +774,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
       liftCard={view.drawnCard}

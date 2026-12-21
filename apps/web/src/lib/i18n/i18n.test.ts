@@ -38,8 +38,19 @@ describe('catalogue completeness', () => {
    * catalogue that was stubbed from English being mistaken for a finished one.
    */
   const SHARED_WITH_ENGLISH: Readonly<Record<string, readonly string[]>> = {
-    es: ['Casino', 'Blitz', 'Blitzes', '{action} {card}', 'all in', 'pts', '{points} pts'],
-    fa: ['{action} {card}'],
+    es: [
+      'Casino',
+      'Blitz',
+      'Blitzes',
+      '{action} {card}',
+      'all in',
+      'pts',
+      '{points} pts',
+      '{hand} · {wins}',
+      '{direction}',
+      '{cards} · {points} pts',
+    ],
+    fa: ['{action} {card}', '{hand} · {wins}', '{direction}'],
     fr: [
       'Casino',
       'Blitz',
@@ -53,6 +64,11 @@ describe('catalogue completeness', () => {
       'Tableau',
       '{points} points',
       '+1 point',
+      '−{points} points',
+      '{hand} · {wins}',
+      '{direction}',
+      '{cards} · {points} pts',
+      'Score {score}',
     ],
     pt: [
       'Casino',
@@ -66,8 +82,12 @@ describe('catalogue completeness', () => {
       'Blinds',
       'EUCHRED!',
       'MARCH!',
+      'scopa!',
+      '{hand} · {wins}',
+      '{direction}',
+      '{cards} · {points} pts',
     ],
-    zh: ['{action} {card}'],
+    zh: ['{action} {card}', '{hand} · {wins}', '{direction}'],
   };
 
   it.each(LOCALES.filter((locale) => locale !== 'en'))(

@@ -128,11 +128,11 @@ export function EightsTableScreen(props: EightsTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Shuffling the pack…" />;
+    return <TableLoadingScreen copy={t('setup.busy.shuffling')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -160,7 +160,7 @@ export function EightsTableScreen(props: EightsTableScreenProps) {
         howToPlay={{ doc: eightsHowToPlay, title: game.name, subtitle: view.phaseLabel }}
       >
         <TablePlayfield
-          label="Crazy Eights table"
+          label={t('table.playfield', { game: game.name })}
           feltMark="8"
           className={compactRing ? tableStyles.compactRing : undefined}
           seatCount={view.players.length}
@@ -253,6 +253,7 @@ function Seat({
   displayCount: number;
   stamp: EightsAnnouncement | null;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
 
@@ -283,8 +284,8 @@ function Seat({
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
       <span className={styles.cardCount} data-low={displayCount <= 2}>
-        {displayCount} card{displayCount === 1 ? '' : 's'} · <b>{player.score}</b>
-        {player.dealer && <i className={styles.dealerPip}>deal</i>}
+        {t.count('table.cardsCount', displayCount)} · <b>{player.score}</b>
+        {player.dealer && <i className={styles.dealerPip}>{t('table.dealShort')}</i>}
       </span>
       <AnimatePresence>
         {stamp && (
@@ -525,8 +526,10 @@ function RoundEndSheet({
             >
               <span>{player.isLocal ? t('common.you') : player.name}</span>
               <small>
-                {end.handCounts[player.seat] ?? 0} left · {end.handValues[player.seat] ?? 0} pts
-                held
+                {t('table.cardsHeld', {
+                  cards: `${end.handCounts[player.seat] ?? 0} ${t('table.left')}`,
+                  points: end.handValues[player.seat] ?? 0,
+                })}
               </small>
               <b>{player.score}</b>
             </div>
@@ -537,9 +540,9 @@ function RoundEndSheet({
           <span className={styles.waiting}>
             {readySent
               ? end.waitingFor.length > 0
-                ? `Waiting for ${end.waitingFor.length}`
-                : 'Dealing…'
-              : `First to ${view.targetScore}`}
+                ? t('table.waitingCount', { count: end.waitingFor.length })
+                : t('table.dealing')
+              : t('table.firstTo', { target: view.targetScore })}
           </span>
           <button
             type="button"

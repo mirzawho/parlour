@@ -65,6 +65,7 @@ export interface SpiderTableScreenProps {
 }
 
 export function SpiderTableScreen(props: SpiderTableScreenProps) {
+  const t = useT();
   const profileReduced = useProfileStore((state) => state.settings.reducedMotion);
   const reducedMotion = useCalmMotion(profileReduced);
   const deal = useSpiderDealPresentation(props.fx, props.fxKey, reducedMotion);
@@ -122,11 +123,9 @@ export function SpiderTableScreen(props: SpiderTableScreenProps) {
   });
 
   if (props.error) {
-    return (
-      <TableErrorScreen headline="The solitaire table lost the thread." message={props.error} />
-    );
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={props.error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Laying out ten columns…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingTable')} />;
   return (
     <ReadySpiderTable
       {...props}
@@ -222,7 +221,7 @@ function ReadySpiderTable({
           className={styles.titlePill}
         >
           <span className={styles.metrics}>
-            <b>{view.moves}</b> moves · <b>{formatTime(elapsedMs)}</b>
+            <b>{view.moves}</b> {t('table.moves')} · <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
@@ -245,7 +244,7 @@ function ReadySpiderTable({
         >
           <div className={styles.topRow}>
             <div className={styles.stockRail}>
-              <PileLabel label={`Stock · ${view.stockDeals} deals`}>
+              <PileLabel label={t('table.stockLabel', { count: view.stockDeals })}>
                 <button
                   type="button"
                   className={styles.pileButton}
@@ -255,7 +254,7 @@ function ReadySpiderTable({
                   data-testid="spider-stock"
                   onClick={() => stockMove && onDispatch?.(stockMove.id, stockMove.payload)}
                   disabled={!ready || !stockMove}
-                  aria-label={`Deal a row from the stock, ${view.stockDeals} remaining`}
+                  aria-label={t('table.dealRow', { count: view.stockDeals })}
                 >
                   {view.stockCount > 0 ? (
                     <PlayingCard faceDown />
@@ -285,7 +284,11 @@ function ReadySpiderTable({
                     aria-pressed={
                       selection?.from === `tableau:${run.from}` && selection.card === run.card
                     }
-                    aria-label={`Select ${cardLabel(run.card)} from tableau column ${run.from + 1}, ${run.count} card${run.count === 1 ? '' : 's'}`}
+                    aria-label={t('solitaire.selectTableau', {
+                      card: cardLabel(run.card),
+                      column: run.from + 1,
+                      cards: t.count('table.cardsCount', run.count),
+                    })}
                     onClick={() => selectCard(`tableau:${run.from}`, run.card)}
                     disabled={!ready}
                   >
@@ -304,10 +307,7 @@ function ReadySpiderTable({
                 const pile = view.foundations[slot] ?? [];
                 const top = pile[0];
                 return (
-                  <PileLabel
-                    key={slot}
-                    label={pile.length ? `Suit ${slot + 1}` : `Slot ${slot + 1}`}
-                  >
+                  <PileLabel key={slot} label={t('table.slotLabel', { slot: slot + 1 })}>
                     <div className={styles.pileButton} data-zone={zone} data-zone-face>
                       {top ? (
                         <div data-card={top}>
@@ -316,7 +316,7 @@ function ReadySpiderTable({
                       ) : (
                         <span
                           className={styles.emptyFoundation}
-                          aria-label={`Empty foundation ${slot + 1}`}
+                          aria-label={t('solitaire.emptyFoundationSlot', { slot: slot + 1 })}
                         >
                           {slot + 1}
                         </span>
@@ -366,9 +366,13 @@ function ReadySpiderTable({
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
             <h2>{t('solitaire.tableCleared')}</h2>
             <p>
-              {view.moves} moves · {formatTime(elapsedMs)}
+              {view.moves} {t('table.moves')} · {formatTime(elapsedMs)}
             </p>
-            {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
+            {view.mode === 'daily' ? (
+              <strong>
+                {t('solitaire.daily')} · {view.dailyKey}
+              </strong>
+            ) : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
               {t('solitaire.playDealAgain')}
             </button>
@@ -480,7 +484,7 @@ function TableauColumn({
         className={styles.columnTarget}
         onClick={onTarget}
         disabled={!ready || !legalTarget}
-        aria-label={`Tableau column ${index + 1}${legalTarget ? ', move selected cards here' : ''}`}
+        aria-label={`${t('solitaire.tableauColumn', { column: index + 1 })}${legalTarget ? t('solitaire.moveCardsHere') : ''}`}
       />
       {Array.from({ length: visibleDown }, (_, cardIndex) => (
         <span

@@ -67,8 +67,8 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
     error,
   }));
 
-  if (error) return <TableErrorScreen headline="The table lost the thread." message={error} />;
-  if (!view) return <TableLoadingScreen copy="Setting out the chips…" />;
+  if (error) return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.settingTable')} />;
 
   const seated = view.players.filter((player) => !player.out || player.seat === view.localSeat);
   const others = seated.filter((player) => player.seat !== view.localSeat);
@@ -240,6 +240,7 @@ function OpponentSeat({
   of: number;
   showdown: boolean;
 }) {
+  const t = useT();
   const style = {
     ['--seat-slot' as string]: String(slot),
     ['--seat-of' as string]: String(of),
@@ -270,7 +271,7 @@ function OpponentSeat({
         <span className={styles.showdownLabel}>{player.handLabel}</span>
       )}
       {player.bet > 0 && (
-        <span className={styles.seatBet} aria-label={`${player.name} has bet`}>
+        <span className={styles.seatBet} aria-label={t('table.hasBet', { name: player.name })}>
           {formatChips(player.bet)}
         </span>
       )}

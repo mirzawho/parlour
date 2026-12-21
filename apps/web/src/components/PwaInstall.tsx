@@ -92,7 +92,7 @@ function InstallInstructions({
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-parlour-title"
-        className="panel-soft w-full max-w-md rounded-[1.8rem] p-5 text-left shadow-2xl sm:p-6"
+        className="panel-soft w-full max-w-md rounded-[1.8rem] p-5 text-start shadow-2xl sm:p-6"
       >
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local PWA icon is already optimized */}

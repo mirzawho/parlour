@@ -70,7 +70,7 @@ export function OpenTables({ onPick, browse = browseOpenTables, disabled }: Open
   }, [browse, hermetic]);
 
   return (
-    <section className="w-full max-w-xl text-left" aria-labelledby="open-tables-heading">
+    <section className="w-full max-w-xl text-start" aria-labelledby="open-tables-heading">
       <h2
         id="open-tables-heading"
         className="text-xs font-bold uppercase tracking-[0.25em] text-dusk-200"
@@ -92,7 +92,7 @@ export function OpenTables({ onPick, browse = browseOpenTables, disabled }: Open
                 onClick={() => onPick(table.code, table.hostPubkey)}
                 data-testid="open-table"
                 data-code={table.code}
-                className="panel-soft flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-transform duration-150 ease-pop hover:-translate-y-0.5 disabled:opacity-60"
+                className="panel-soft flex w-full items-center justify-between gap-4 px-4 py-3 text-start transition-transform duration-150 ease-pop hover:-translate-y-0.5 disabled:opacity-60"
               >
                 <span className="min-w-0">
                   <strong className="font-display block truncate text-dusk-50">

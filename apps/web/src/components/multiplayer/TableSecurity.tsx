@@ -38,7 +38,7 @@ export function SecurityBadge({ security }: { security: MultiplayerSecurity }) {
   }).format(security.recoveredSeats.map((seat) => t('security.seat', { seat: seat + 1 })));
 
   return (
-    <div className="panel-soft flex flex-col gap-1 p-3 text-left" data-testid="table-security">
+    <div className="panel-soft flex flex-col gap-1 p-3 text-start" data-testid="table-security">
       <p className="text-sm font-bold text-dusk-50">{t(securityLabelKey(security.audit))}</p>
       {security.recoveredSeats.length > 0 ? (
         <p className="text-xs text-hearth-200" data-testid="table-security-recovered">

@@ -118,11 +118,11 @@ export function PinochleTableScreen(props: PinochleTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Dealing the first hand…" />;
+    return <TableLoadingScreen copy={t('setup.busy.cuttingDeal')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -272,6 +272,7 @@ function Seat({
   showAuctionStatus: boolean;
   showMeldStatus: boolean;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = {
     '--seat-accent': avatar.accent,
@@ -300,16 +301,16 @@ function Seat({
         className={tableStyles.avatar}
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
-      {player.isDealer && <span className={styles.dealerChip}>dealer</span>}
+      {player.isDealer && <span className={styles.dealerChip}>{t('table.dealer')}</span>}
       {showAuctionStatus && (
         <span
           className={styles.auctionBadge}
           data-confirmed={player.hasPassed || player.lastBid !== null || undefined}
         >
           {player.hasPassed
-            ? 'passed'
+            ? t('table.passedLabel')
             : player.lastBid !== null
-              ? `bid ${player.lastBid}`
+              ? t('table.bidOf', { bid: player.lastBid, hand: '' }).trim()
               : player.isInAuction
                 ? '…'
                 : ''}
@@ -317,7 +318,9 @@ function Seat({
       )}
       {showMeldStatus && (
         <span className={styles.auctionBadge} data-confirmed={player.hasConfirmedMeld || undefined}>
-          {player.hasConfirmedMeld ? `meld ${player.meld?.total ?? 0}` : 'melding…'}
+          {player.hasConfirmedMeld
+            ? t('table.meldStatus', { points: player.meld?.total ?? 0 })
+            : t('table.melding')}
         </span>
       )}
     </div>
@@ -348,6 +351,7 @@ function LocalHand({
   onPlay?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     pinochleCatalog.handOrder,
@@ -359,7 +363,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >

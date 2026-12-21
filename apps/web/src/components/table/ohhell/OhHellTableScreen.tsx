@@ -91,9 +91,9 @@ export function OhHellTableScreen({
   });
 
   if (error) {
-    return <TableErrorScreen headline="The Oh Hell table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Turning a card for trump…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.turningTrump')} />;
 
   const local = view.seats.find((seat) => seat.isLocal) ?? null;
   const others = view.seats.filter((seat) => !seat.isLocal);
@@ -110,15 +110,19 @@ export function OhHellTableScreen({
           status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
         >
           <span className={styles.contract} data-testid="ohhell-contract">
-            bid <b>{view.bidTotal}</b> of <b>{view.handSize}</b>
+            {t('table.bidOf', { bid: view.bidTotal, hand: view.handSize })}
             {view.bidTotal === view.handSize ? (
-              <em className={styles.evenWarning}> · nobody is safe</em>
+              <em className={styles.evenWarning}> · {t('table.nobodySafe')}</em>
             ) : null}
           </span>
         </TableTitlePill>
       }
     >
-      <TablePlayfield label="Oh Hell table" feltMark="O" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="O"
+        className={styles.playfield}
+      >
         <div className={styles.board} data-testid="ohhell-board">
           <ol className={styles.seats}>
             {others.map((seat) => (
@@ -210,7 +214,11 @@ export function OhHellTableScreen({
           ) : null}
         </div>
 
-        <HandRail count={view.hand.length} zone={`hand:${view.localSeat}`} label="Your hand">
+        <HandRail
+          count={view.hand.length}
+          zone={`hand:${view.localSeat}`}
+          label={t('table.yourHand')}
+        >
           {view.hand.map((card, index) => (
             <HandRailCard
               key={card}
@@ -271,6 +279,7 @@ function ScorePips({
   seat: OhHellTableView['seats'][number];
   handSize: number;
 }) {
+  const t = useT();
   return (
     <p
       className={styles.pips}
@@ -279,15 +288,15 @@ function ScorePips({
     >
       <span className={styles.bid}>
         {seat.bid === null ? '—' : seat.bid}
-        <small>bid</small>
+        <small>{t('table.bidLabel')}</small>
       </span>
       <span className={styles.tricks}>
         {seat.tricksWon}
-        <small>of {handSize}</small>
+        <small>{t('table.ofCount', { count: handSize })}</small>
       </span>
       <span className={styles.score}>
         {seat.score}
-        <small>pts</small>
+        <small>{t('table.pts')}</small>
       </span>
     </p>
   );

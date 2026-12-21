@@ -107,9 +107,9 @@ export function SpiteTableScreen({
   });
 
   if (error) {
-    return <TableErrorScreen headline="The Spite table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Stacking the payoff piles…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.stackingPiles')} />;
 
   const local = view.seats.find((seat) => seat.isLocal) ?? null;
   const others = view.seats.filter((seat) => !seat.isLocal);

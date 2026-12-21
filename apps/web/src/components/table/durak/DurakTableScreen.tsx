@@ -104,11 +104,11 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Turning up the trump…" />;
+    return <TableLoadingScreen copy={t('setup.busy.turningTrump')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -126,7 +126,7 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
             status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
           >
             <span className={styles.cardCount} data-testid="durak-stock">
-              stock <b>{view.stockCount}</b>
+              {t('table.stockLabel', { count: view.stockCount })}
             </span>
           </TableTitlePill>
         }
@@ -376,6 +376,7 @@ function LocalHand({
   onDefend?: (attack: string, card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     durakCatalog.handOrder,
@@ -410,7 +411,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >

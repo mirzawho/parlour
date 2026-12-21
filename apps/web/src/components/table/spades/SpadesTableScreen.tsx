@@ -13,7 +13,7 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { spadesCatalog } from '@parlour/game-spades';
 import { AnimatePresence } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
-import { useT } from '@/lib/i18n';
+import { useT, type MessageKey } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { SPADES_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
@@ -44,6 +44,10 @@ import { AvatarBadge } from '@/components/AvatarBadge';
 import { SpadesFxLayer, SPADES_TEAM_ACCENTS } from './fx-layer';
 import tableStyles from '@/styles/table.module.css';
 import styles from '@/styles/spades.module.css';
+
+function teamLabelKey(label: string): MessageKey {
+  return label.includes('partner') ? 'table.youAndPartner' : 'table.openers';
+}
 
 const TEAM_ACCENTS = SPADES_TEAM_ACCENTS;
 
@@ -108,11 +112,11 @@ export function SpadesTableScreen(props: SpadesTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Cutting for the first deal…" />;
+    return <TableLoadingScreen copy={t('setup.busy.cuttingDeal')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -135,7 +139,9 @@ export function SpadesTableScreen(props: SpadesTableScreenProps) {
     >
       <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="♠">
         <div className={styles.brokenFlag} data-spades-broken={String(view.spadesBroken)}>
-          {view.spadesBroken ? '♠ broken' : '♠ not yet broken'}
+          {view.spadesBroken
+            ? t('table.broken', { suit: '♠' })
+            : t('table.notBroken', { suit: '♠' })}
         </div>
         {view.players.map((player) => (
           <Seat
@@ -172,13 +178,14 @@ export function SpadesTableScreen(props: SpadesTableScreenProps) {
 }
 
 function TeamScores({ view }: { view: SpadesTableView }) {
+  const t = useT();
   return (
     <section
       className={styles.teamScores}
       data-team-scores
-      aria-label={`Partnership scores, first to ${view.targetScore}`}
+      aria-label={t('table.partnershipScores', { target: view.targetScore })}
     >
-      <span className={styles.scoreTarget}>First to {view.targetScore}</span>
+      <span className={styles.scoreTarget}>{t('table.firstTo', { target: view.targetScore })}</span>
       {view.teams.map((team) => (
         <span
           key={team.team}
@@ -189,13 +196,17 @@ function TeamScores({ view }: { view: SpadesTableView }) {
           data-contract={team.contract}
           data-tricks={team.tricks}
           style={{ '--team-accent': TEAM_ACCENTS[team.team] } as CSSProperties}
-          aria-label={`${team.label}: ${team.score} points, ${team.bags} bag${
-            team.bags === 1 ? '' : 's'
-          }, ${team.tricks} of ${team.contract} tricks`}
+          aria-label={t('table.partnershipLine', {
+            team: t(teamLabelKey(team.label)),
+            points: team.score,
+            bags: t.count('table.bags', team.bags),
+            tricks: team.tricks,
+            contract: team.contract,
+          })}
         >
           <strong>{team.score}</strong>
           <small aria-hidden="true">
-            {team.label} · {team.tricks}/{team.contract}
+            {t(teamLabelKey(team.label))} · {team.tricks}/{team.contract}
           </small>
           <span className={styles.bagRow} aria-hidden="true">
             {view.rules.bags ? (
@@ -208,7 +219,7 @@ function TeamScores({ view }: { view: SpadesTableView }) {
                 <em>{team.bags}</em>
               </>
             ) : (
-              <em>no bags</em>
+              <em>{t('table.noBags')}</em>
             )}
           </span>
           {team.nilSeats.map((nil) => (
@@ -233,6 +244,7 @@ function Seat({
   displayCount: number;
   bidding: boolean;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = {
     '--seat-accent': avatar.accent,
@@ -270,7 +282,7 @@ function Seat({
         data-pending={player.bid === null || undefined}
         aria-label={
           player.bid === null
-            ? `${player.name} has not bid`
+            ? t('table.notBid', { name: player.name })
             : player.bid.nil
               ? `${player.name} bid nil, ${player.tricksWon} taken`
               : `${player.name} bid ${player.bid.tricks}, ${player.tricksWon} taken`
@@ -289,7 +301,7 @@ function Seat({
           </i>
         )}
       </span>
-      {player.isDealer && <span className={styles.dealerChip}>dealer</span>}
+      {player.isDealer && <span className={styles.dealerChip}>{t('table.dealer')}</span>}
     </div>
   );
 }
@@ -305,6 +317,7 @@ function Seat({
  * is a plain live region rather than an animation.
  */
 function LastHandSummary({ view }: { view: SpadesTableView }) {
+  const t = useT();
   const summary = view.lastHand;
   const summaryHandNo = summary?.handNo ?? null;
   const [expanded, setExpanded] = useState(false);
@@ -330,7 +343,7 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
       className={styles.lastHand}
       data-testid="spades-last-hand"
       data-expanded={expanded}
-      aria-label={`Hand ${summary.handNo} scoring`}
+      aria-label={t('table.handScoring', { hand: summary.handNo })}
       role="status"
     >
       <header className={styles.lastHandHead}>
@@ -376,7 +389,7 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
             style={{ '--row-accent': TEAM_ACCENTS[team.team % 2] } as CSSProperties}
           >
             <span className={styles.lastHandVerdict}>
-              {team.made ? 'made' : 'set'} {team.nonNilTricks}/{team.contract}
+              {team.made ? t('table.made') : t('table.set')} {team.nonNilTricks}/{team.contract}
             </span>
             <span className={styles.lastHandDelta}>
               {team.delta >= 0 ? `+${team.delta}` : team.delta}
@@ -384,7 +397,7 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
             <span className={styles.lastHandTotal}>{team.scoreAfter}</span>
             <dl className={styles.lastHandDetail}>
               <div>
-                <dt>contract</dt>
+                <dt>{t('table.contract')}</dt>
                 <dd>{team.contractDelta >= 0 ? `+${team.contractDelta}` : team.contractDelta}</dd>
               </div>
               {(team.nilDelta !== 0 || team.nilTricks > 0) && (
@@ -392,25 +405,24 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
                   <dt>nil</dt>
                   <dd>
                     {team.nilDelta >= 0 ? `+${team.nilDelta}` : team.nilDelta}
-                    {team.nilTricks > 0 &&
-                      ` (${team.nilTricks} trick${team.nilTricks === 1 ? '' : 's'} taken)`}
+                    {team.nilTricks > 0 && ` (${t.count('table.tricksTaken', team.nilTricks)})`}
                   </dd>
                 </div>
               )}
               <div>
-                <dt>overtricks</dt>
+                <dt>{t('table.overtricks')}</dt>
                 <dd>{team.overtricks}</dd>
               </div>
               <div>
-                <dt>bags</dt>
+                <dt>{t('table.bagsLabel')}</dt>
                 <dd>
                   {team.bagsTaken} this hand · {team.bagsAfter} on the card
                 </dd>
               </div>
               {team.bagPenalty > 0 && (
                 <div data-testid="spades-bag-penalty">
-                  <dt>bag penalty</dt>
-                  <dd>−{team.bagPenalty} points</dd>
+                  <dt>{t('table.bagPenalty')}</dt>
+                  <dd>{t('table.bagPenaltyPoints', { points: team.bagPenalty })}</dd>
                 </div>
               )}
             </dl>
@@ -450,6 +462,7 @@ function LocalHand({
   onPlay?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const visibleHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     spadesCatalog.handOrder,
@@ -459,7 +472,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
     >
       <AnimatePresence initial={false} mode="popLayout">
