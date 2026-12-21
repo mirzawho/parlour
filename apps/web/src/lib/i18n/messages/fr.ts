@@ -799,6 +799,8 @@ export const fr: Messages = {
   'spite.winOther': '{name} s’est vidé en premier.',
   'spite.discardToEnd': 'Défausse ici pour finir ton tour (pile {pile})',
   'table.turn': 'Tour',
+  'table.bidTook': 'annonce {bid}, pris {took}',
+  'table.dealRound': 'Distribuer la manche {round}',
   'table.currentTrick': 'Pli en cours',
   'table.kitty': 'Talon',
   'table.biddingDecision': "Décision d'annonce",

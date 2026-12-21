@@ -779,6 +779,8 @@ export const zh: Messages = {
   'spite.winOther': '{name} 先出完。',
   'spite.discardToEnd': '弃在这里结束你的回合（{pile} 堆）',
   'table.turn': '回合',
+  'table.bidTook': '叫 {bid}，拿到 {took}',
+  'table.dealRound': '发第 {round} 局',
   'table.currentTrick': '当前墩',
   'table.kitty': '底牌',
   'table.biddingDecision': '叫牌决定',

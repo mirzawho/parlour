@@ -808,6 +808,8 @@ export const pt: Messages = {
   'spite.winOther': '{name} esvaziou primeiro.',
   'spite.discardToEnd': 'Descarte aqui para encerrar seu turno (pilha {pile})',
   'table.turn': 'Turno',
+  'table.bidTook': 'lance {bid}, pegou {took}',
+  'table.dealRound': 'Distribuir rodada {round}',
   'table.currentTrick': 'Vaza atual',
   'table.kitty': 'Monte',
   'table.biddingDecision': 'Decisão de lance',

@@ -259,13 +259,14 @@ export function OhHellTableScreen({
             <ul>
               {view.seats.map((seat) => (
                 <li key={seat.seat} data-standing={seat.standing}>
-                  <b>{seat.name}</b> bid {seat.bid ?? 0}, took {seat.tricksWon} ·{' '}
+                  <b>{seat.name}</b>{' '}
+                  {t('table.bidTook', { bid: seat.bid ?? 0, took: seat.tricksWon })} ·{' '}
                   <span>{seat.score}</span>
                 </li>
               ))}
             </ul>
             <button type="button" className={styles.nextRound} onClick={() => onNextRound?.()}>
-              Deal round {Math.min(view.round + 1, view.rounds)}
+              {t('table.dealRound', { round: Math.min(view.round + 1, view.rounds) })}
             </button>
           </div>
         ) : null}

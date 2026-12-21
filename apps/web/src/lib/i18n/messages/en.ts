@@ -800,6 +800,8 @@ export const en = {
   'spite.winOther': '{name} cleared out first.',
   'spite.discardToEnd': 'Discard here to end your turn (pile {pile})',
   'table.turn': 'Turn',
+  'table.bidTook': 'bid {bid}, took {took}',
+  'table.dealRound': 'Deal round {round}',
   'table.currentTrick': 'Current trick',
   'table.kitty': 'Kitty',
   'table.biddingDecision': 'Bidding decision',

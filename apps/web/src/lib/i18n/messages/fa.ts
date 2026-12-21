@@ -798,6 +798,8 @@ export const fa: Messages = {
   'spite.winOther': '{name} اول خالی کرد.',
   'spite.discardToEnd': 'اینجا بیندازید تا نوبتتان تمام شود (دستهٔ {pile})',
   'table.turn': 'نوبت',
+  'table.bidTook': 'اعلام {bid}، گرفت {took}',
+  'table.dealRound': 'پخش دور {round}',
   'table.currentTrick': 'دست جاری',
   'table.kitty': 'دستهٔ باقی‌مانده',
   'table.biddingDecision': 'تصمیم اعلام',
