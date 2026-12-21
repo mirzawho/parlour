@@ -22,10 +22,6 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 
 const root = resolve(process.argv[2] ?? 'out');
 const port = Number(process.argv[3] ?? 4321);
-// Loopback unless a fourth argument says otherwise. The e2e suite must not
-// expose the export to the network; a container has to bind 0.0.0.0 to be
-// reachable through its published port.
-const host = process.argv[4] ?? '127.0.0.1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -78,6 +74,6 @@ const server = createServer((request, response) => {
   createReadStream(file).pipe(response);
 });
 
-server.listen(port, host, () => {
-  process.stdout.write(`serving ${root} on http://${host}:${port}\n`);
+server.listen(port, '127.0.0.1', () => {
+  process.stdout.write(`serving ${root} on http://127.0.0.1:${port}\n`);
 });
