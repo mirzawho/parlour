@@ -359,7 +359,7 @@ function ToggleRow({
       role="switch"
       aria-checked={checked}
       onClick={() => onChecked(!checked)}
-      className="mt-3 flex w-full items-center justify-between gap-4 text-left"
+      className="mt-3 flex w-full items-center justify-between gap-4 text-start"
     >
       <span>
         <span className="block font-display font-bold text-hearth-50">{label}</span>

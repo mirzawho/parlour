@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { type FxEvent } from '@parlour/engine';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { RATSCREW_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { RATSCREW_MATCH_PACE_MS } from '@/lib/ratscrew/modes';
@@ -44,6 +46,8 @@ export type RatscrewTableScreenProps = {
 };
 
 export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('ratscrew');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -87,7 +91,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
     <TableScreenFrame
       rootRef={rootRef}
       menu={menu}
-      hud={<TableTitlePill eyebrow="Rat Screw" status={view.phaseLabel} />}
+      hud={<TableTitlePill eyebrow={game.name} status={view.phaseLabel} />}
     >
       <TablePlayfield
         label="Rat Screw table"
@@ -138,7 +142,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
         </AnimatePresence>
 
         {view.window && (
-          <div className={styles.slapBanner} role="alertdialog" aria-label="Slap window open">
+          <div className={styles.slapBanner} role="alertdialog" aria-label={t('table.slapWindow')}>
             <span className={styles.slapReadyRing} aria-hidden="true" />
             <div className={styles.slapCard}>
               <span className={styles.slapWord}>{slapPatternLabel(view.window.pattern)}</span>
@@ -167,7 +171,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
           disabled={deal.dealing || !view.legal.flip || props.busy}
           onClick={props.onFlip}
         >
-          Flip
+          {t('table.flip')}
         </button>
         <button
           type="button"
@@ -176,7 +180,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
           disabled={deal.dealing || !view.legal.slap || props.busy}
           onClick={props.onSlap}
         >
-          SLAP!
+          {t('table.slap')}
         </button>
       </TableActionRail>
     </TableScreenFrame>
@@ -265,6 +269,7 @@ function Seat({
 }
 
 function CenterPile({ view }: { view: RatscrewTableView }) {
+  const t = useT();
   return (
     <div
       data-zone="discard"
@@ -274,7 +279,7 @@ function CenterPile({ view }: { view: RatscrewTableView }) {
       <div className={styles.pileFan}>
         {view.center.length === 0 && (
           <span className={styles.emptyPile} aria-hidden="true">
-            Flip here
+            {t('table.flipHere')}
           </span>
         )}
         {view.center.map((card, index) => (

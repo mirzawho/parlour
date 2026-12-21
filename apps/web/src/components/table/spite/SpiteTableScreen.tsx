@@ -16,6 +16,8 @@ import {
 } from '@/components/table/shell';
 import { useTableAudio } from '../fx-animation';
 import { SPITE_SFX_PACK } from '@/lib/audio/sfx';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import {
   isTarget,
   moveForTarget,
@@ -48,6 +50,8 @@ export function SpiteTableScreen({
   onPlay,
   onQuit,
 }: SpiteTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('spite');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(onQuit ?? (() => undefined));
   useTableAudio(fx, fxKey, SPITE_SFX_PACK.id);
@@ -130,14 +134,18 @@ export function SpiteTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill eyebrow="Spite & Malice" status={view.stageLabel}>
+        <TableTitlePill eyebrow={game.name} status={view.stageLabel}>
           <span className={styles.stock}>
             stock <b>{view.stockCount}</b>
           </span>
         </TableTitlePill>
       }
     >
-      <TablePlayfield label="Spite and Malice table" feltMark="S" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="S"
+        className={styles.playfield}
+      >
         <div className={styles.board} data-testid="spite-board" data-holding={holding || undefined}>
           <ol className={styles.opponents}>
             {others.map((seat) => (
@@ -247,7 +255,7 @@ export function SpiteTableScreen({
         <HandRail
           count={view.hand.length}
           zone={`hand:${view.localSeat}`}
-          label="Your hand"
+          label={t('table.yourHand')}
           fanStepRatio={0.82}
         >
           {view.hand.map((card, index) => (

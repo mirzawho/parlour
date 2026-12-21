@@ -13,6 +13,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { spadesCatalog } from '@parlour/game-spades';
 import { AnimatePresence } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { SPADES_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { SPADES_MATCH_PACE_MS } from '@/lib/spades/modes';
@@ -60,6 +62,8 @@ export type SpadesTableScreenProps = {
 
 export function SpadesTableScreen(props: SpadesTableScreenProps) {
   const { view, error } = props;
+  const t = useT();
+  const game = useLocalizedGame('spades');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
   const reducedMotion = useProfileStore((state) => state.settings.reducedMotion);
@@ -121,12 +125,12 @@ export function SpadesTableScreen(props: SpadesTableScreenProps) {
       menu={menu}
       hud={
         <section className={styles.hudCluster}>
-          <TableTitlePill eyebrow="Spades" status={view.stageLabel} />
+          <TableTitlePill eyebrow={game.name} status={view.stageLabel} />
           <TeamScores view={view} />
         </section>
       }
     >
-      <TablePlayfield label="Spades table" feltMark="♠">
+      <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="♠">
         <div className={styles.brokenFlag} data-spades-broken={String(view.spadesBroken)}>
           {view.spadesBroken ? '♠ broken' : '♠ not yet broken'}
         </div>
@@ -415,8 +419,9 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
 }
 
 function TrickZone({ view }: { view: SpadesTableView }) {
+  const t = useT();
   return (
-    <div className={styles.trickZone} data-zone="trick" aria-label="Current trick">
+    <div className={styles.trickZone} data-zone="trick" aria-label={t('table.currentTrick')}>
       {view.trick.map((play) => (
         <span
           key={play.seat}
@@ -471,7 +476,7 @@ function LocalHand({
               <span data-card={card} className={styles.handCardSlot}>
                 <PlayingCard
                   card={card}
-                  actionLabel="Play"
+                  actionLabel="card.playVerb"
                   disabled={!interactive || !playable}
                   onClick={() => onPlay?.(card)}
                 />
@@ -501,6 +506,7 @@ function BidRail({
   onBid?: (bid: number) => void;
   onBidNil?: () => void;
 }) {
+  const t = useT();
   const options = view.bidOptions;
   const railRef = useRef<HTMLDivElement>(null);
   const pendingDigits = useRef<{ value: string; at: number }>({ value: '', at: 0 });
@@ -589,9 +595,9 @@ function BidRail({
   };
 
   return (
-    <div className={styles.bidRail} role="group" aria-label="Your bid">
+    <div className={styles.bidRail} role="group" aria-label={t('table.yourBid')}>
       <p className={styles.bidPrompt}>
-        How many tricks? {view.canBidNil && <span>Nil scores ±100 — take none at all.</span>}
+        {t('table.tricksToBid')} {view.canBidNil && <span>{t('table.nilHint')}</span>}
       </p>
       {/* A toolbar, not a radiogroup: moving the highlight is not choosing a
           bid, and aria-checked would tell a screen-reader user they had
@@ -602,7 +608,7 @@ function BidRail({
         className={styles.bidOptions}
         data-testid="spades-bid-rail"
         role="toolbar"
-        aria-label="Number of tricks to bid"
+        aria-label={t('table.tricksToBid')}
         aria-orientation="horizontal"
         onKeyDown={onKeyDown}
       >
@@ -629,7 +635,7 @@ function BidRail({
           data-testid="spades-bid-nil"
           onClick={() => onBidNil?.()}
         >
-          Bid Nil
+          {t('table.bidNil')}
         </button>
       )}
     </div>

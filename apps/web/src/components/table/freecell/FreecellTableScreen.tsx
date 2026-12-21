@@ -12,6 +12,8 @@ import {
 import type { FxEvent } from '@parlour/engine';
 import { SUITS, type FreecellSuit } from '@parlour/game-freecell';
 import { PlayingCard } from '@/components/table/PlayingCard';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import {
   TableActionRail,
   TableErrorScreen,
@@ -175,6 +177,8 @@ function ReadyFreecellTable({
   showHint: boolean;
   setShowHint: (visible: boolean) => void;
 }) {
+  const t = useT();
+  const game = useLocalizedGame('freecell');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(onQuit ?? (() => undefined));
   const targets = useMemo(() => targetsForSelection(view, selection), [selection, view]);
@@ -210,7 +214,7 @@ function ReadyFreecellTable({
       menu={menu}
       hud={
         <TableTitlePill
-          eyebrow="FreeCell"
+          eyebrow={game.name}
           status={
             view.mode === 'daily'
               ? `Daily · ${view.dailyKey}`
@@ -231,11 +235,15 @@ function ReadyFreecellTable({
       }
       howToPlay={{
         doc: freecellCatalog.howToPlay,
-        title: 'FreeCell',
-        subtitle: 'the open solitaire',
+        title: game.name,
+        subtitle: game.subtitle,
       }}
     >
-      <TablePlayfield label="FreeCell table" feltMark="F" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="F"
+        className={styles.playfield}
+      >
         <div
           className={styles.board}
           data-testid="freecell-board"
@@ -243,7 +251,7 @@ function ReadyFreecellTable({
           aria-busy={deal.dealing}
         >
           <div className={styles.topRow}>
-            <div className={styles.cells} aria-label="Free cells">
+            <div className={styles.cells} aria-label={t('solitaire.freeCells')}>
               {view.cells.map((card, index) => {
                 const zone = `cell:${index}` as const;
                 const legalTarget = targets.includes(zone);
@@ -266,7 +274,7 @@ function ReadyFreecellTable({
                               if (!actOnTarget(zone)) selectCard(zone, card);
                             }}
                             disabled={!ready}
-                            actionLabel={legalTarget ? 'Move to' : 'Select'}
+                            actionLabel={legalTarget ? 'card.moveTo' : 'card.select'}
                           />
                         </div>
                       ) : (
@@ -291,7 +299,7 @@ function ReadyFreecellTable({
                 className={styles.runPicker}
                 data-testid="freecell-run-picker"
                 role="toolbar"
-                aria-label="Movable tableau runs"
+                aria-label={t('solitaire.movableRuns')}
               >
                 {runHeads.map((run) => (
                   <button
@@ -317,7 +325,7 @@ function ReadyFreecellTable({
               </div>
             ) : null}
 
-            <div className={styles.foundations} aria-label="Foundations">
+            <div className={styles.foundations} aria-label={t('solitaire.foundations')}>
               {SUITS.map((suit) => {
                 const zone = `foundation:${suit}` as const;
                 const top = view.foundations[suit].at(-1);
@@ -340,7 +348,7 @@ function ReadyFreecellTable({
                               if (!actOnTarget(zone)) selectCard(zone, top);
                             }}
                             disabled={!ready}
-                            actionLabel={legalTarget ? 'Move to' : 'Select'}
+                            actionLabel={legalTarget ? 'card.moveTo' : 'card.select'}
                           />
                         </div>
                       ) : (
@@ -362,7 +370,7 @@ function ReadyFreecellTable({
             </div>
           </div>
 
-          <div className={styles.tableau} aria-label="Tableau">
+          <div className={styles.tableau} aria-label={t('solitaire.tableau')}>
             {view.tableau.map((column, columnIndex) => (
               <TableauColumn
                 key={columnIndex}
@@ -395,17 +403,17 @@ function ReadyFreecellTable({
             role="status"
           >
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
-            <h2>Table cleared</h2>
+            <h2>{t('solitaire.tableCleared')}</h2>
             <p>
               {view.moves} moves · {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
-              Play this deal again
+              {t('solitaire.playDealAgain')}
             </button>
             {view.mode !== 'daily' ? (
               <button type="button" className="btn-fat btn-fat--teal" onClick={onNewDeal}>
-                New deal
+                {t('solitaire.newDeal')}
               </button>
             ) : null}
           </section>
@@ -428,7 +436,7 @@ function ReadyFreecellTable({
           onClick={() => setShowHint(true)}
           disabled={!canOfferSolitaireHint(deal.dealing, view)}
         >
-          Hint
+          {t('solitaire.hint')}
         </button>
         <button
           type="button"
@@ -436,7 +444,7 @@ function ReadyFreecellTable({
           data-testid="freecell-restart"
           onClick={onRestart}
         >
-          Restart
+          {t('solitaire.restart')}
         </button>
         {view.mode !== 'daily' ? (
           <button
@@ -445,11 +453,11 @@ function ReadyFreecellTable({
             data-testid="freecell-new-deal"
             onClick={onNewDeal}
           >
-            New deal
+            {t('solitaire.newDeal')}
           </button>
         ) : (
           <span className={styles.dailyChip} data-testid="freecell-daily">
-            Daily
+            {t('solitaire.daily')}
           </span>
         )}
         {view.canFinish ? (
@@ -459,7 +467,7 @@ function ReadyFreecellTable({
             data-testid="freecell-finish"
             onClick={onFinish}
           >
-            Finish
+            {t('solitaire.finish')}
           </button>
         ) : null}
       </TableActionRail>
@@ -520,7 +528,7 @@ function TableauColumn({
             card={card}
             onClick={() => onCard(card)}
             disabled={!ready}
-            actionLabel="Select"
+            actionLabel="card.select"
           />
         </div>
       ))}

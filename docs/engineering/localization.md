@@ -86,6 +86,8 @@ still read RTL.
 
 ## Fonts and offline
 
-Vazirmatn is bundled locally through the existing Next font pipeline (`next/font/local`) and is
-covered by the static export and PWA cache. No runtime CDN is used; the font, its license and the
-Persian catalogue all ship offline.
+Vazirmatn is bundled locally through the existing Next font pipeline (`next/font/local`)
+and is covered by the static export and PWA cache. The file and its OFL license live in
+`apps/web/public/fonts/`, so the standalone offline and recovery shells can also load the same
+face from a stable URL. No runtime CDN is used; the font, its license and the Persian catalogue
+all ship offline.

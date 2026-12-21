@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { orderedHand, type FxEvent, type MatchResult } from '@parlour/engine';
 import { heartsCatalog } from '@parlour/game-hearts';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { HEARTS_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { useMusicMood } from '@/stores/audio';
@@ -60,6 +62,8 @@ export type HeartsTableScreenProps = {
 };
 
 export function HeartsTableScreen(props: HeartsTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('hearts');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -127,9 +131,9 @@ export function HeartsTableScreen(props: HeartsTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow="Hearts" status={view.phaseLabel} />}
+        hud={<TableTitlePill eyebrow={game.name} status={view.phaseLabel} />}
       >
-        <TablePlayfield label="Hearts table" feltMark="♥">
+        <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="♥">
           {view.players.map((player) => (
             <Seat
               key={player.seat}
@@ -159,7 +163,7 @@ export function HeartsTableScreen(props: HeartsTableScreenProps) {
             <div
               className={heartsStyles.passBanner}
               role="group"
-              aria-label="Choose three cards to pass"
+              aria-label={t('table.choosePass')}
             >
               <div className={heartsStyles.passCount} aria-hidden="true">
                 {[0, 1, 2].map((index) => (
@@ -277,8 +281,13 @@ function TableBadges({ view }: { view: HeartsTableView }) {
 }
 
 function TrickArea({ trick }: { trick: HeartsTableView['trick'] }) {
+  const t = useT();
   return (
-    <div className={heartsStyles.trickArea} aria-label="Current trick" data-zone="discard">
+    <div
+      className={heartsStyles.trickArea}
+      aria-label={t('table.currentTrick')}
+      data-zone="discard"
+    >
       <AnimatePresence initial={false}>
         {trick.map((play) => (
           <motion.div
@@ -365,6 +374,7 @@ function LocalHand({
 }
 
 function Cue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
+  const t = useT();
   if (
     cue.type === 'deal' ||
     cue.type === 'flip' ||
@@ -395,7 +405,7 @@ function Cue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
     return (
       <span data-fx-cue={cue.id} data-seat-burst={cue.seat} className={tableStyles.burst}>
         <span className={tableStyles.starburst} />
-        <strong>MOON!</strong>
+        <strong>{t('table.moon')}</strong>
       </span>
     );
   }
@@ -422,16 +432,17 @@ export function HandEndOverlay({
   onNextHand?: () => void;
 }) {
   const ordered = [...info.result.rankings].sort((a, b) => a.rank - b.rank || a.seat - b.seat);
+  const t = useT();
   return (
     <div
       className={heartsStyles.handEnd}
       role="dialog"
-      aria-label="Hand scored"
+      aria-label={t('table.handScored')}
       data-testid="hand-end"
     >
       <div className={`${heartsStyles.handEndPanel} panel-soft`}>
         <strong className="font-display text-lg font-extrabold text-hearth-50">
-          {info.matchOver ? 'Match over' : 'Hand scored'}
+          {info.matchOver ? t('table.matchOver') : t('table.handScored')}
         </strong>
         <div className={heartsStyles.handEndRows}>
           {ordered.map((entry, index) => {
@@ -449,11 +460,11 @@ export function HandEndOverlay({
                 transition={{ delay: index * 0.08, duration: 0.22, ease: [0.2, 0.8, 0.3, 1] }}
               >
                 <AvatarBadge avatarId={player?.avatarId ?? 'slate'} size="1.9rem" />
-                <strong>{player?.name ?? `Seat ${entry.seat}`}</strong>
-                {moon && <span className={heartsStyles.moonStamp}>MOON</span>}
+                <strong>{player?.name ?? t('security.seat', { seat: entry.seat })}</strong>
+                {moon && <span className={heartsStyles.moonStamp}>{t('table.moonShort')}</span>}
                 {disputed && (
-                  <span className={heartsStyles.moonStamp} title="Broke follow suit under audit">
-                    disputed
+                  <span className={heartsStyles.moonStamp} title={t('table.brokeSuitAudit')}>
+                    {t('security.disputed')}
                   </span>
                 )}
                 <span className="font-display font-extrabold">
@@ -465,7 +476,7 @@ export function HandEndOverlay({
         </div>
         {!info.matchOver && (
           <button type="button" className="btn-fat" onClick={onNextHand} data-testid="next-hand">
-            Deal the next hand
+            {t('table.dealNextHand')}
           </button>
         )}
       </div>

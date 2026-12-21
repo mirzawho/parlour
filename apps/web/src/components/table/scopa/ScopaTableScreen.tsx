@@ -16,6 +16,8 @@ import {
 } from '@/components/table/shell';
 import { useTableAudio } from '../fx-animation';
 import { SCOPA_SFX_PACK } from '@/lib/audio/sfx';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { playOptionsFor, type ScopaCardView, type ScopaTableView } from '@/lib/scopa/view';
 import styles from '@/styles/scopa.module.css';
 
@@ -38,6 +40,8 @@ const SUIT_GLYPH: Record<string, string> = {
 };
 
 export function ScopaTableScreen({
+  // hooks
+
   view,
   legal = [],
   fx,
@@ -47,6 +51,8 @@ export function ScopaTableScreen({
   onPlay,
   onQuit,
 }: ScopaTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('scopa');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(onQuit ?? (() => undefined));
   useTableAudio(fx, fxKey, SCOPA_SFX_PACK.id);
@@ -112,14 +118,18 @@ export function ScopaTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill eyebrow="Scopa" status={view.stageLabel}>
+        <TableTitlePill eyebrow={game.name} status={view.stageLabel}>
           <span className={styles.stock}>
             stock <b>{view.stockCount}</b>
           </span>
         </TableTitlePill>
       }
     >
-      <TablePlayfield label="Scopa table" feltMark="S" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="S"
+        className={styles.playfield}
+      >
         <div
           className={styles.board}
           data-testid="scopa-board"
@@ -148,7 +158,11 @@ export function ScopaTableScreen({
             ))}
           </ol>
 
-          <ul className={styles.table} data-testid="scopa-table" aria-label="Cards on the table">
+          <ul
+            className={styles.table}
+            data-testid="scopa-table"
+            aria-label={t('table.cardsOnTable')}
+          >
             {view.table.map((card) => (
               <li key={card.card}>
                 <ScopaCard
@@ -159,14 +173,14 @@ export function ScopaTableScreen({
               </li>
             ))}
             {view.table.length === 0 ? (
-              <li className={styles.tableEmpty} aria-label="The table is empty">
+              <li className={styles.tableEmpty} aria-label={t('table.theTableEmpty')}>
                 felt is clear
               </li>
             ) : null}
           </ul>
 
           {selected !== null && options.length > 0 ? (
-            <div className={styles.chooser} role="group" aria-label="Choose what to take">
+            <div className={styles.chooser} role="group" aria-label={t('table.chooseToTake')}>
               {/*
                 The sum capture is the decision this table exists for. When a
                 card matches several combinations the rules treat each as its

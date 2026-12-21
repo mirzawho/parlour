@@ -1,6 +1,7 @@
 'use client';
 
 import { AvatarBadge } from '@/components/AvatarBadge';
+import { useT, type Translator } from '@/lib/i18n';
 import { scoreline, type Rivalry, type RivalStanding, type Tally } from '@/lib/match/rivalry';
 import styles from '@/styles/rivalry.module.css';
 
@@ -16,24 +17,29 @@ import styles from '@/styles/rivalry.module.css';
  */
 export function MatchRivalry({
   rivalry,
-  youName = 'You',
+  youName,
   youAvatarId,
 }: {
   rivalry: Rivalry;
   youName?: string;
   youAvatarId?: string;
 }) {
-  const heading = rivalry.todayGames > 1 ? `Today · ${rivalry.todayGames} games` : 'Today';
+  const t = useT();
+  const name = youName ?? t('common.you');
+  const heading =
+    rivalry.todayGames > 1
+      ? t('rivalry.todayGames', { count: rivalry.todayGames })
+      : t('rivalry.today');
 
   return (
     <section
       className={styles.panel}
-      aria-label="Head-to-head standings"
+      aria-label={t('rivalry.standingsLabel')}
       data-testid="match-rivalry"
     >
       <p className={styles.overline}>{heading}</p>
       {rivalry.duel ? (
-        <Duel standing={rivalry.standings[0]!} youName={youName} youAvatarId={youAvatarId} />
+        <Duel standing={rivalry.standings[0]!} youName={name} youAvatarId={youAvatarId} />
       ) : (
         <ul
           className={styles.rows}
@@ -57,10 +63,11 @@ function Duel({
   youName: string;
   youAvatarId?: string;
 }) {
+  const t = useT();
   return (
     <>
       <p className={styles.verdict} data-testid="rivalry-verdict">
-        {verdict(standing.today, standing.name)}
+        {verdict(standing.today, standing.name, t)}
       </p>
       <div className={styles.duel}>
         <div className={styles.duelSide}>
@@ -78,32 +85,41 @@ function Duel({
         </div>
       </div>
       <p className={styles.footnote} data-testid="rivalry-alltime">
-        {`All time · ${allTimeLine(standing)}`}
+        {t('rivalry.allTime', { record: allTimeLine(standing, t) })}
       </p>
     </>
   );
 }
 
 function Row({ standing }: { standing: RivalStanding }) {
+  const t = useT();
   return (
     <li className={styles.row} data-testid={`rivalry-row-${standing.key}`}>
       <AvatarBadge avatarId={standing.avatarId} size="var(--rivalry-row-avatar-size, 34px)" />
       <span className={styles.rowName}>{standing.name}</span>
       <span className={styles.rowScore}>{scoreline(standing.today)}</span>
-      <span className={styles.rowNote}>all time {scoreline(standing.allTime)}</span>
+      <span className={styles.rowNote}>
+        {t('rivalry.rowAllTime', { record: scoreline(standing.allTime) })}
+      </span>
     </li>
   );
 }
 
 /** "You lead 3–2" reads better on the winner's screen than a bare scoreline. */
-function verdict(tally: Tally, rivalName: string): string {
-  if (tally.wins > tally.losses) return `You lead ${tally.wins}–${tally.losses}`;
-  if (tally.wins < tally.losses) return `${rivalName} leads ${tally.losses}–${tally.wins}`;
-  return `All square at ${tally.wins}–${tally.losses}`;
+function verdict(tally: Tally, rivalName: string, t: Translator): string {
+  if (tally.wins > tally.losses)
+    return t('rivalry.lead', { wins: tally.wins, losses: tally.losses });
+  if (tally.wins < tally.losses)
+    return t('rivalry.trails', { name: rivalName, wins: tally.wins, losses: tally.losses });
+  return t('rivalry.square', { wins: tally.wins, losses: tally.losses });
 }
 
-function allTimeLine(standing: RivalStanding): string {
+function allTimeLine(standing: RivalStanding, t: Translator): string {
   const { allTime } = standing;
-  const matches = `${allTime.games} ${allTime.games === 1 ? 'match' : 'matches'}`;
-  return `${scoreline(allTime)} vs ${standing.name} · ${matches}`;
+  const matches = t.count('rivalry.matches', allTime.games);
+  return t('rivalry.versus', {
+    record: scoreline(allTime),
+    name: standing.name,
+    matches,
+  });
 }

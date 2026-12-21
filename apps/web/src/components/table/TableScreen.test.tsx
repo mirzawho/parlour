@@ -101,7 +101,7 @@ describe('TableScreen owner hand', () => {
     );
 
     act(() => vi.advanceTimersByTime(70));
-    expect(container.querySelector('[aria-label="1 hidden cards"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="1 hidden card"]')).not.toBeNull();
 
     act(() => vi.advanceTimersByTime(70));
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(2);

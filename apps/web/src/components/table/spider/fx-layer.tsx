@@ -5,6 +5,7 @@ import type { FxEvent } from '@parlour/engine';
 import { gsap } from 'gsap';
 import { PlayingCard } from '@/components/table/PlayingCard';
 import { TableCardFlight, useSolitaireNarration } from '@/components/table/shell';
+import { useT } from '@/lib/i18n';
 import { useTableAudio } from '@/components/table/fx-animation';
 import { prefersCalmMotion } from '@/lib/table/calm-motion';
 import styles from '@/styles/spider.module.css';
@@ -32,6 +33,7 @@ export function SpiderFxLayer({
   reduced: boolean;
 }) {
   const flights = useMemo(() => planFlights(fx), [fx]);
+  const t = useT();
   useTableAudio(fx, fxKey, 'spider');
   useSolitaireNarration('spider', fx, fxKey);
 
@@ -93,7 +95,7 @@ export function SpiderFxLayer({
         <div className={styles.winMoment} data-fx-cue="spider-win" aria-hidden="true">
           <span>♠</span>
           <span>♥</span>
-          <strong>Cleared!</strong>
+          <strong>{t('solitaire.fxCleared')}</strong>
           <span>♦</span>
           <span>♣</span>
         </div>

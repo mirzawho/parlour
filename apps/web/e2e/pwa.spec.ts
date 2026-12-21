@@ -48,6 +48,16 @@ test('the service worker is served and registers', async ({ page, browserName })
   expect(registered).toBe(true);
 });
 
+test('the precache manifest carries the bundled Persian font', async ({ request }) => {
+  const response = await request.get('/precache-manifest.js');
+  expect(response.ok()).toBe(true);
+  const source = await response.text();
+  expect(source).toMatch(/\.woff2/);
+  // The font is a build asset, so it must be precached rather than fetched
+  // from a CDN when the app is opened offline.
+  expect(source).not.toMatch(/fonts\.googleapis/);
+});
+
 test('a fresh service-worker install does not claim that an update is waiting', async ({
   page,
 }) => {

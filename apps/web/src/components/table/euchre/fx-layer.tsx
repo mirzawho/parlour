@@ -9,6 +9,7 @@ import { prefersCalmMotion } from '@/lib/table/calm-motion';
 import { FX_TIMING } from '@/lib/table/fx-motion';
 import { zonePoint } from '../fx-animation';
 import { PlayingCard } from '../PlayingCard';
+import { useT } from '@/lib/i18n';
 import tableStyles from '@/styles/table.module.css';
 import styles from '@/styles/euchre.module.css';
 
@@ -141,6 +142,7 @@ export function EuchreFxLayer({
   localSeat: number;
   rootRef: RefObject<HTMLElement | null>;
 }) {
+  const t = useT();
   const cues = useEuchreFxAnimation(fx, rootRef, fxKey, localSeat);
   return (
     <div className={tableStyles.fxLayer} aria-live="polite">
@@ -203,7 +205,7 @@ export function EuchreFxLayer({
               className={styles.fxSeatPop}
               style={{ '--pop-accent': 'rgba(207,216,224,0.5)' } as CSSProperties}
             >
-              Pass
+              {t('table.pass')}
             </div>
           );
         }

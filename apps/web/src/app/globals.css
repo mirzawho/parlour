@@ -95,24 +95,10 @@ html[data-color-mode='richer'] {
   }
 
   /*
-   * Persian text uses the bundled Vazirmatn face. The Latin display face has no
-   * Persian glyphs and would otherwise leave the reader with a system font row
-   * by row. Latin technical strings inside the Persian UI (room codes, URLs)
-   * still render correctly because Vazirmatn carries Latin glyphs too.
-   *
-   * Letter-spacing is reset because Latin display tracking breaks the cursive
-   * joins Persian relies on; the class utilities would otherwise keep it.
+   * Persian type rules live at the end of this file, unlayered, because they
+   * have to beat the Tailwind utility layer (`font-display`, `tracking-*`),
+   * which a `@layer base` rule cannot do by specificity alone.
    */
-  html[lang='fa-IR'] body,
-  html[lang='fa-IR'] button,
-  html[lang='fa-IR'] .font-display,
-  html[lang='fa-IR'] .font-sans {
-    font-family: var(--font-persian), var(--font-body), sans-serif;
-  }
-
-  html[lang='fa-IR'] * {
-    letter-spacing: normal;
-  }
 
   button {
     font-family: var(--font-display), var(--font-body), sans-serif;
@@ -281,4 +267,22 @@ html.reduce-motion *::after {
 /* Table controls own the scarce mobile edges; playback continues without the global transport pill. */
 body:has([data-table-screen]) [data-testid='music-player'] {
   display: none;
+}
+
+/*
+ * Persian type. Unlayered so it outranks the Tailwind utility layer: the Latin
+ * display face has no Persian glyphs, `font-display` would pull it back in, and
+ * Latin tracking breaks the cursive joins Persian relies on. Vazirmatn also
+ * carries Latin glyphs, so the room codes and URLs inside a Persian UI keep
+ * their conventional shape.
+ */
+html[lang='fa-IR'] body,
+html[lang='fa-IR'] button,
+html[lang='fa-IR'] .font-display,
+html[lang='fa-IR'] .font-sans {
+  font-family: var(--font-persian), var(--font-body), sans-serif;
+}
+
+html[lang='fa-IR'] * {
+  letter-spacing: normal;
 }

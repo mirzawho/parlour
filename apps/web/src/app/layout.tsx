@@ -32,12 +32,13 @@ const body = Nunito_Sans({
  * Persian has its own metrics and glyph set; the Latin display face has no
  * Persian letters at all, so a fallback through it would drop whole words into
  * a system font mid-sentence. Vazirmatn is bundled locally (OFL, see
- * `src/fonts/OFL-Vazirmatn.txt`) so the static export and the service worker
- * carry it offline — no runtime CDN. The variable file covers the weights the
- * Latin faces use.
+ * `public/fonts/OFL-Vazirmatn.txt`) so the static export and the service
+ * worker carry it offline — no runtime CDN. It lives in `public/` so the
+ * standalone offline and recovery shells can point their `@font-face` at a
+ * stable URL as well. The variable file covers the weights the Latin faces use.
  */
 const persian = localFont({
-  src: '../fonts/Vazirmatn-Variable.woff2',
+  src: '../../public/fonts/Vazirmatn-Variable.woff2',
   weight: '100 900',
   variable: '--font-persian',
   display: 'swap',

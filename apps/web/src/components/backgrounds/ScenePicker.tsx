@@ -1,8 +1,8 @@
 'use client';
 
-import { useT } from '@/lib/i18n';
+import { useT, type MessageKey } from '@/lib/i18n';
 
-import { SCENE_IDS, SCENE_LABELS, useSceneStore } from '@/stores/scene';
+import { SCENE_IDS, useSceneStore, type SceneId } from '@/stores/scene';
 import { useHydrated } from './SceneStage';
 
 const SCENE_ICONS: Record<(typeof SCENE_IDS)[number], string> = {
@@ -10,6 +10,13 @@ const SCENE_ICONS: Record<(typeof SCENE_IDS)[number], string> = {
   casino: '🎲',
   snug: '🛋️',
   beach: '🌴',
+};
+
+const SCENE_KEYS: Record<SceneId, MessageKey> = {
+  campfire: 'scene.campfire',
+  casino: 'scene.casino',
+  snug: 'scene.snug',
+  beach: 'scene.beach',
 };
 
 export function ScenePicker() {
@@ -33,7 +40,7 @@ export function ScenePicker() {
             type="button"
             role="radio"
             aria-checked={active}
-            title={SCENE_LABELS[id]}
+            title={t(SCENE_KEYS[id])}
             onClick={() => setScene(id)}
             className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all duration-150 ease-pop ${
               active
@@ -42,7 +49,7 @@ export function ScenePicker() {
             }`}
           >
             <span aria-hidden="true">{SCENE_ICONS[id]}</span>
-            <span className={active ? '' : 'sr-only sm:not-sr-only'}>{SCENE_LABELS[id]}</span>
+            <span className={active ? '' : 'sr-only sm:not-sr-only'}>{t(SCENE_KEYS[id])}</span>
           </button>
         );
       })}

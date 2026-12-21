@@ -38,11 +38,32 @@ describe('catalogue completeness', () => {
    * catalogue that was stubbed from English being mistaken for a finished one.
    */
   const SHARED_WITH_ENGLISH: Readonly<Record<string, readonly string[]>> = {
-    es: ['Casino', 'Blitz', 'Blitzes'],
-    fa: [],
-    fr: ['Casino', 'Blitz', 'Profile', 'Options'],
-    pt: ['Casino', 'Blitz'],
-    zh: [],
+    es: ['Casino', 'Blitz', 'Blitzes', '{action} {card}', 'all in', 'pts', '{points} pts'],
+    fa: ['{action} {card}'],
+    fr: [
+      'Casino',
+      'Blitz',
+      'Profile',
+      'Options',
+      '{action} {card}',
+      'pts',
+      '{points} pts',
+      'Scores',
+      'Blinds',
+      'Tableau',
+    ],
+    pt: [
+      'Casino',
+      'Blitz',
+      'Blitz!',
+      'BLITZ!',
+      '{action} {card}',
+      'pts',
+      '{points} pts',
+      'Muggins!',
+      'Blinds',
+    ],
+    zh: ['{action} {card}'],
   };
 
   it.each(LOCALES.filter((locale) => locale !== 'en'))(
@@ -80,6 +101,7 @@ describe('catalogue completeness', () => {
       const sharedTerms = new Set<MessageKey>(
         locale === 'es' || locale === 'fr' || locale === 'pt' ? ['room.bot'] : [],
       );
+      if (locale === 'fr') sharedTerms.add('solitaire.tableau');
       const untranslated = liveKeys.filter(
         (key) => !sharedTerms.has(key) && catalogue[key] === en[key],
       );

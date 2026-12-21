@@ -238,4 +238,40 @@ test.describe('Persian', () => {
     const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
     expect(family.toLowerCase()).toContain('persian');
   });
+
+  test('reaches representative setup screens in Persian and RTL', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'parlour.locale.v1',
+        JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+      );
+    });
+
+    // One from each family the Issue names, not all 23: the shelf test above
+    // already boots every tile, and these are the setup surfaces with distinct
+    // carousels, seat pickers and daily panels.
+    for (const id of ['spades', 'wild', 'poker', 'gin', 'klondike', 'golf', 'cribbage']) {
+      await page.goto(`/${id}/`);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.locator('section[aria-label="چیدن میز"]')).toBeVisible({ timeout: 15_000 });
+    }
+  });
+
+  test('reaches representative tables in Persian and keeps their physical layout', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'parlour.locale.v1',
+        JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+      );
+    });
+
+    for (const route of ['/hearts/table/', '/wild/table/', '/gin/table/', '/klondike/table/']) {
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.locator('[data-table-screen]')).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('[data-zone]').first()).toBeVisible({ timeout: 15_000 });
+    }
+  });
 });

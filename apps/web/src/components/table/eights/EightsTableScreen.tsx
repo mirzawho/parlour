@@ -10,6 +10,8 @@ import {
 } from '@parlour/game-eights';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT, type MessageKey } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { EIGHTS_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { useMusicMood } from '@/stores/audio';
@@ -19,7 +21,6 @@ import { type FxCue } from '@/lib/table/fx-motion';
 import { EIGHTS_MATCH_PACE_MS } from '@/lib/eights/modes';
 import {
   SUIT_GLYPH,
-  SUIT_NAME,
   eightsAnnouncements,
   type EightsAnnouncement,
   type EightsSeatView,
@@ -52,6 +53,13 @@ import { AvatarBadge } from '@/components/AvatarBadge';
 import tableStyles from '@/styles/table.module.css';
 import styles from '@/styles/eights.module.css';
 
+const SUIT_KEY: Record<EightsSuit, MessageKey> = {
+  S: 'solitaire.suit.spades',
+  H: 'solitaire.suit.hearts',
+  D: 'solitaire.suit.diamonds',
+  C: 'solitaire.suit.clubs',
+};
+
 /** Red suits take the deck's red; black suits take the felt's ink. */
 const SUIT_INK: Record<EightsSuit, string> = {
   S: '#22303a',
@@ -77,6 +85,8 @@ export type EightsTableScreenProps = {
 };
 
 export function EightsTableScreen(props: EightsTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('eights');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -137,14 +147,14 @@ export function EightsTableScreen(props: EightsTableScreenProps) {
         dealState={dealStateAttr(deal)}
         menu={menu}
         hud={
-          <TableTitlePill eyebrow="Crazy Eights" status={view.phaseLabel}>
+          <TableTitlePill eyebrow={game.name} status={view.phaseLabel}>
             <span className={styles.scoreLine} data-testid="eights-score">
-              You <b>{localScore(view)}</b>
+              {t('common.you')} <b>{localScore(view)}</b>
               <small>→ {view.targetScore}</small>
             </span>
           </TableTitlePill>
         }
-        howToPlay={{ doc: eightsHowToPlay, title: 'Crazy Eights', subtitle: view.phaseLabel }}
+        howToPlay={{ doc: eightsHowToPlay, title: game.name, subtitle: view.phaseLabel }}
       >
         <TablePlayfield
           label="Crazy Eights table"
@@ -297,13 +307,14 @@ function Seat({
  * so the suit is stated rather than left to be read off the face.
  */
 function TableBadges({ view }: { view: EightsTableView }) {
+  const t = useT();
   return (
     <div className={styles.tableBadges} data-table-badges>
       <motion.span
         key={view.direction}
         className={styles.directionChip}
         data-direction={view.direction}
-        aria-label={view.direction === 1 ? 'Play moves left' : 'Play moves right'}
+        aria-label={view.direction === 1 ? t('table.playMovesLeft') : t('table.playMovesRight')}
         initial={{ rotate: -180, scale: 0.6 }}
         animate={{ rotate: 0, scale: 1 }}
         transition={{ duration: 0.36, ease: [0.34, 1.56, 0.64, 1] }}
@@ -317,7 +328,7 @@ function TableBadges({ view }: { view: EightsTableView }) {
         style={{ '--eights-suit': SUIT_INK[view.activeSuit] } as CSSProperties}
       >
         <i aria-hidden="true">{SUIT_GLYPH[view.activeSuit]}</i>
-        {SUIT_NAME[view.activeSuit]}
+        {t(SUIT_KEY[view.activeSuit])}
       </span>
       {view.pendingDraw > 0 && <span className={styles.drawChip}>+{view.pendingDraw}</span>}
     </div>
@@ -335,6 +346,7 @@ function Piles({
   onDraw?: () => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const visibleDiscard = [...(deal.discardReady ? view.discard : [])].reverse();
   const stockCount = view.stockCount + deal.pendingStockCards;
   return (
@@ -354,14 +366,14 @@ function Piles({
       >
         {view.legal.draw && !busy && (
           <span className={styles.drawHint} aria-hidden="true">
-            Tap to draw
+            {t('table.tapToDraw')}
           </span>
         )}
       </StockPile>
       <div
         data-zone="discard"
         className={`${tableStyles.pileButton} ${tableStyles.discardPile}`}
-        aria-label="Discard pile"
+        aria-label={t('table.discardPile')}
       >
         {visibleDiscard.map((card, index) => (
           <PlayingCard
@@ -386,6 +398,7 @@ function LocalHand({
   onPlay?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     eightsCatalog.handOrder,
@@ -397,7 +410,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
       liftCard={view.drawnCard}
@@ -416,7 +429,7 @@ function LocalHand({
             >
               <PlayingCard
                 card={card}
-                actionLabel="Play"
+                actionLabel="card.playVerb"
                 disabled={!canChoose || !playable}
                 onClick={() => onPlay?.(card)}
               />
@@ -430,8 +443,9 @@ function LocalHand({
 
 /** The eight is down; the table waits on the suit it is asking for. */
 function SuitChooser({ onChooseSuit }: { onChooseSuit?: (suit: EightsSuit) => void }) {
+  const t = useT();
   return (
-    <div className={styles.chooser} role="dialog" aria-label="Name a suit">
+    <div className={styles.chooser} role="dialog" aria-label={t('table.nameSuit')}>
       <motion.div
         className={`${styles.chooserPanel} panel-soft`}
         data-testid="suit-chooser"
@@ -440,7 +454,7 @@ function SuitChooser({ onChooseSuit }: { onChooseSuit?: (suit: EightsSuit) => vo
         transition={{ duration: 0.28, ease: [0.34, 1.56, 0.64, 1] }}
       >
         <strong className="font-display text-lg font-extrabold text-hearth-50">
-          Your eight — name a suit
+          {t('table.eightSuit')}
         </strong>
         <div className={styles.suitRow}>
           {EIGHTS_SUITS.map((suit) => (
@@ -450,7 +464,7 @@ function SuitChooser({ onChooseSuit }: { onChooseSuit?: (suit: EightsSuit) => vo
               className={styles.suitButton}
               data-suit={suit}
               style={{ '--eights-suit': SUIT_INK[suit] } as CSSProperties}
-              aria-label={`Call ${SUIT_NAME[suit]}`}
+              aria-label={t('table.callSuitOption', { suit: t(SUIT_KEY[suit]) })}
               onClick={() => onChooseSuit?.(suit)}
             >
               <span aria-hidden="true">{SUIT_GLYPH[suit]}</span>
@@ -475,12 +489,13 @@ function RoundEndSheet({
   readySent: boolean;
   onReady?: () => void;
 }) {
+  const t = useT();
   const end = view.roundEnd!;
   return (
     <div
       className={styles.roundEnd}
       role="dialog"
-      aria-label="Round scored"
+      aria-label={t('table.roundScored')}
       data-testid="round-end-sheet"
     >
       <motion.div
@@ -491,7 +506,9 @@ function RoundEndSheet({
       >
         <div className={styles.stampRow}>
           <span className={styles.stamp} data-reason={end.reason}>
-            {end.reason === 'shed' ? `${end.winnerName} went out` : 'Table blocked'}
+            {end.reason === 'shed'
+              ? t('table.wentOut', { name: end.winnerName })
+              : t('table.tableBlocked')}
           </span>
           <span className={styles.points}>+{end.points}</span>
         </div>
@@ -503,7 +520,7 @@ function RoundEndSheet({
               className={styles.scoreRow}
               data-winner={player.seat === end.winner}
             >
-              <span>{player.isLocal ? 'You' : player.name}</span>
+              <span>{player.isLocal ? t('common.you') : player.name}</span>
               <small>
                 {end.handCounts[player.seat] ?? 0} left · {end.handValues[player.seat] ?? 0} pts
                 held

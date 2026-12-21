@@ -35,6 +35,7 @@ import {
   useTableMenu,
 } from './shell';
 import { AvatarBadge } from '@/components/AvatarBadge';
+import { useT } from '@/lib/i18n';
 import styles from '@/styles/table.module.css';
 
 export type TablePlayer = {
@@ -84,6 +85,7 @@ export type TableScreenProps = {
 };
 
 export function TableScreen(props: TableScreenProps) {
+  const t = useT();
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -109,11 +111,11 @@ export function TableScreen(props: TableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Setting the table…" />;
+    return <TableLoadingScreen copy={t('setup.busy.settingTable')} />;
   }
 
   const tableBusy = (props.busy ?? false) || deal.dealing;
@@ -125,10 +127,14 @@ export function TableScreen(props: TableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow="Blitz" status={view.phaseLabel} />}
-        howToPlay={{ doc: blitzHowToPlay, title: 'Blitz', subtitle: 'the 31 game' }}
+        hud={<TableTitlePill eyebrow={t('table.blitzName')} status={view.phaseLabel} />}
+        howToPlay={{
+          doc: blitzHowToPlay,
+          title: t('table.blitzName'),
+          subtitle: t('table.blitzSubtitle'),
+        }}
       >
-        <TablePlayfield label="Blitz table" feltMark="31">
+        <TablePlayfield label={t('table.playfield', { game: t('table.blitzName') })} feltMark="31">
           {view.players.map((player) => (
             <Seat
               key={player.seat}
@@ -150,7 +156,7 @@ export function TableScreen(props: TableScreenProps) {
         <TableActionRail>
           {view.legal.claim && (
             <button type="button" className="btn-fat" onClick={props.onClaim}>
-              Blitz!
+              {t('table.blitz')}
             </button>
           )}
           <button
@@ -159,7 +165,7 @@ export function TableScreen(props: TableScreenProps) {
             disabled={!view.legal.knock || tableBusy}
             onClick={props.onKnock}
           >
-            Knock
+            {t('table.knock')}
           </button>
         </TableActionRail>
       </TableScreenFrame>
@@ -176,6 +182,7 @@ function Seat({
   active: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const count = player.eliminated ? 0 : displayCount;
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
@@ -204,7 +211,7 @@ function Seat({
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
       {!player.isLocal && (
-        <div className={styles.lifeRow} aria-label={`${player.lives} lives`}>
+        <div className={styles.lifeRow} aria-label={t.count('table.lives', player.lives)}>
           {Array.from({ length: player.lives }, (_, index) => (
             <i key={index} />
           ))}
@@ -225,6 +232,7 @@ function Piles({
   onDraw?: TableScreenProps['onDraw'];
   deal: DealPresentation;
 }) {
+  const t = useT();
   const visibleDiscard = (deal.discardReady ? view.discard : []).slice(0, 3).reverse();
   const stockCount = view.stockCount + deal.pendingStockCards;
   return (
@@ -243,7 +251,7 @@ function Piles({
       <DiscardPileButton
         disabled={!view.legal.drawDiscard || busy || visibleDiscard.length === 0}
         onClick={() => onDraw?.('discard')}
-        label="Draw from discard"
+        label={t('table.drawFromDiscard')}
       >
         {visibleDiscard.map((card, index) => (
           <PlayingCard
@@ -258,6 +266,7 @@ function Piles({
 }
 
 function LocalHand(props: TableScreenProps & { view: TableView; deal: DealPresentation }) {
+  const t = useT();
   const player = props.view.players.find(({ isLocal }) => isLocal);
   // The hooks below must run on every render, including the one where a
   // spectator view has no local seat — bailing out first made the hook order
@@ -273,13 +282,19 @@ function LocalHand(props: TableScreenProps & { view: TableView; deal: DealPresen
   const currentCount = ownerCurrentCount([{ hand: plannedHand, isLocal: true }]);
   return (
     <>
-      <div className={styles.ownerStatusRail} aria-label="Your status">
-        <output className={styles.ownerCount} aria-label={`My current count: ${currentCount ?? 0}`}>
-          <span>My count</span>
+      <div className={styles.ownerStatusRail} aria-label={t('table.yourStatus')}>
+        <output
+          className={styles.ownerCount}
+          aria-label={t('table.myCountLabel', { count: currentCount ?? 0 })}
+        >
+          <span>{t('table.myCount')}</span>
           <strong>{currentCount ?? 0}</strong>
         </output>
-        <div className={styles.ownerLives} aria-label={`My lives: ${player.lives}`}>
-          <span aria-hidden="true">My lives</span>
+        <div
+          className={styles.ownerLives}
+          aria-label={t('table.myLivesLabel', { count: player.lives })}
+        >
+          <span aria-hidden="true">{t('table.myLives')}</span>
           <span className={styles.ownerLifePips} aria-hidden="true">
             {Array.from({ length: player.lives }, (_, index) => (
               <i key={index} />
@@ -290,7 +305,7 @@ function LocalHand(props: TableScreenProps & { view: TableView; deal: DealPresen
       <HandRail
         count={visibleHand.length}
         zone={`hand:${player.seat}`}
-        label="Your hand"
+        label={t('table.yourHand')}
         dealState={dealStateAttr(props.deal)}
         fanPlan={plannedHand}
       >
@@ -328,6 +343,7 @@ function Cue({
   players: readonly TablePlayer[];
   localSeat: number;
 }) {
+  const t = useT();
   if (cue.type === 'deal' || cue.type === 'flip' || cue.type === 'draw' || cue.type === 'discard') {
     return (
       <TableCardFlight cueId={cue.id}>
@@ -343,7 +359,7 @@ function Cue({
     return (
       <div data-fx-cue={cue.id} data-burst className={`${styles.burst} ${styles.knockBurst}`}>
         <span className={styles.ripple} />
-        <strong>KNOCKED</strong>
+        <strong>{t('table.knocked')}</strong>
       </div>
     );
   }
@@ -353,7 +369,7 @@ function Cue({
       <div data-fx-cue={cue.id} data-burst className={`${styles.burst} ${styles.blitzBurst}`}>
         <span className={styles.starburst} />
         <b>{cue.handValue}</b>
-        <strong>BLITZ!</strong>
+        <strong>{t('table.blitzBang')}</strong>
       </div>
     );
   }

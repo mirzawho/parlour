@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { getAudioManager } from '@/lib/audio/AudioManager';
 import { PARLOUR_SFX } from '@/lib/audio/sfx';
 import { prefersCalmMotion } from '@/lib/table/calm-motion';
@@ -25,6 +26,7 @@ const RELEASE_MS = 700;
 const VEIL_OUT_MS = 320;
 
 export function TableCountdown() {
+  const t = useT();
   const reducedMotion = useProfileStore((state) => state.settings.reducedMotion);
   const [step, setStep] = useState(0);
   const [skipped] = useState(() => prefersCalmMotion());
@@ -48,7 +50,7 @@ export function TableCountdown() {
 
   if (done) return null;
 
-  const label = STEPS[step] ?? '';
+  const label = step === STEPS.length - 1 ? t('table.deal') : (STEPS[step] ?? '');
   return (
     <div
       className={styles.countdown}

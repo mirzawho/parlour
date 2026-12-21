@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { isVeilHandle } from '@parlour/engine';
 import { wildpileFace, type WildpileFace } from '@parlour/game-wildpile';
+import { useT } from '@/lib/i18n';
 import tableStyles from '@/styles/table.module.css';
 import wildStyles from '@/styles/wild.module.css';
 
@@ -25,6 +26,7 @@ export function WildCard({
   rotation = 0,
   onClick,
 }: WildCardProps) {
+  const t = useT();
   /*
    * A veiled handle is a card this client cannot read yet — most visibly the
    * one flying out of the stock on a draw, which arrives before the peel that
@@ -45,7 +47,8 @@ export function WildCard({
     .filter(Boolean)
     .join(' ');
   const style = { '--card-rotation': `${rotation}deg` } as CSSProperties;
-  const label = faceDown ? 'Face-down card' : (face?.label ?? card ?? 'card');
+  const faceDownLabel = t('card.faceDown');
+  const label = faceDown ? faceDownLabel : (face?.label ?? card ?? '');
 
   if (onClick) {
     return (
@@ -55,7 +58,7 @@ export function WildCard({
         style={style}
         onClick={onClick}
         disabled={disabled}
-        aria-label={`Play ${label}`}
+        aria-label={faceDown ? faceDownLabel : t('card.play', { card: label })}
       >
         <CardContents face={face} faceDown={faceDown} />
       </button>

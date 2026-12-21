@@ -14,6 +14,7 @@ import { getAvatar } from '@/lib/avatars';
 import { getAudioManager } from '@/lib/audio/AudioManager';
 import { BLITZ_SFX, PARLOUR_SFX } from '@/lib/audio/sfx';
 import { AvatarBadge } from '@/components/AvatarBadge';
+import { useT } from '@/lib/i18n';
 import { useProfileStore } from '@/stores/profile';
 import styles from '@/styles/celebrate.module.css';
 
@@ -62,6 +63,7 @@ export function RoundEndOverlay(props: RoundEndOverlayProps) {
 }
 
 function RoundEndChoreography({ fx, seats, livesBySeat, onNextRound }: RoundEndOverlayProps) {
+  const t = useT();
   const plan = useMemo(() => buildRoundEndPlan(fx), [fx]);
   const reducedMotion = useRoundEndReducedMotion();
 
@@ -146,7 +148,7 @@ function RoundEndChoreography({ fx, seats, livesBySeat, onNextRound }: RoundEndO
         className={styles.skipVeil}
         onClick={() => setJumpedToEnd(true)}
         disabled={skipped}
-        aria-label="Skip to final standings"
+        aria-label={t('roundEnd.skip')}
       />
 
       <section className={styles.stage} aria-live="polite">
@@ -190,7 +192,7 @@ function RoundEndChoreography({ fx, seats, livesBySeat, onNextRound }: RoundEndO
               }}
             />
             <span className={styles.countdownLabel}>
-              {ready ? 'Ready ✓ · waiting for table' : 'Ready for next hand'}
+              {ready ? t('roundEnd.waiting') : t('roundEnd.ready')}
             </span>
           </button>
         )}
@@ -208,6 +210,7 @@ function StandingRow({
   livesBySeat: Record<number, number>;
   loss: ChipLossStep | undefined;
 }) {
+  const t = useT();
   const avatar = getAvatar(info.avatarId);
   const name = info.name.trim() || avatar.name;
   const livesBefore = livesBySeat[info.seat];
@@ -222,11 +225,11 @@ function StandingRow({
       <AvatarBadge avatarId={info.avatarId} size={30} />
       <span className={styles.standingName}>{name}</span>
       {lostThisRound && <span className={styles.delta}>−1</span>}
-      <span className={styles.lifePips} aria-label={`${lives} lives left`}>
+      <span className={styles.lifePips} aria-label={t.count('roundEnd.lives', lives)}>
         {Array.from({ length: clampPips(lives) }, (_, i) => (
           <i key={i} />
         ))}
-        {lives <= 0 && <em>out</em>}
+        {lives <= 0 && <em>{t('roundEnd.out')}</em>}
       </span>
     </div>
   );
@@ -237,20 +240,21 @@ function clampPips(lives: number): number {
 }
 
 function ResultBanner({ plan, seats }: { plan: RoundEndPlan; seats: readonly SeatInfo[] }) {
+  const t = useT();
   const actor = seats.find((s) => s.seat === plan.actorSeat);
-  const actorName = actor?.name.trim() || 'Someone';
+  const actorName = actor?.name.trim() || t('roundEnd.someone');
   return (
     <div className={styles.banner} data-kind={plan.kind}>
       {plan.kind === 'blitz' && <span className={styles.blitzNumeral}>31</span>}
       <h2 className={styles.bannerText}>
-        {plan.kind === 'knock' && 'KNOCKED!'}
-        {plan.kind === 'blitz' && 'BLITZ!'}
-        {plan.kind === 'showdown' && 'SHOWDOWN'}
+        {plan.kind === 'knock' && t('roundEnd.knocked')}
+        {plan.kind === 'blitz' && t('roundEnd.blitz')}
+        {plan.kind === 'showdown' && t('roundEnd.showdown')}
       </h2>
       <p className={styles.bannerSub}>
-        {plan.kind === 'knock' && `${actorName} knocked — one last turn each`}
-        {plan.kind === 'blitz' && `${actorName} hit 31 out of nowhere`}
-        {plan.kind === 'showdown' && 'Hands are up — count them'}
+        {plan.kind === 'knock' && t('roundEnd.knockSub', { name: actorName })}
+        {plan.kind === 'blitz' && t('roundEnd.blitzSub', { name: actorName })}
+        {plan.kind === 'showdown' && t('roundEnd.showdownSub')}
       </p>
     </div>
   );

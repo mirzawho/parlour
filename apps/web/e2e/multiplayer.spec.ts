@@ -48,9 +48,10 @@ const ROOM_HEADING = '#room-heading';
 
 /** The join input is the text field on the join page. */
 // Case-insensitive on purpose. The label is localised — English renders "Room
-// code, 0 of 4 entered" — and CSS attribute matching is case-sensitive by
-// default, so the lowercase form silently matched nothing at all.
-const JOIN_INPUT = 'input[aria-label*="room code" i]';
+// code, 0 of 4 entered", Persian renders "کد اتاق…" — and CSS attribute
+// matching is case-sensitive by default, so the lowercase form silently
+// matched nothing at all.
+const JOIN_INPUT = 'input[aria-label*="room code" i], input[aria-label*="کد اتاق"]';
 
 /** A real Nostr pubkey is 64 hex chars, and host-bound invites validate that. */
 function peerKey(label: string): string {
@@ -371,9 +372,21 @@ test.describe('multi-context friend room (hermetic)', () => {
     roomCode = await createRoom(host.page);
   });
 
-  test('D1b — join from a second context by code', async () => {
+  test('D1b — join from a second context by code, in a different locale', async () => {
+    // The room code and the game state are shared; the language is only the
+    // guest's presentation. This is the cross-locale promise: the same room,
+    // the same code, two languages.
+    await guest.page.addInitScript(() => {
+      localStorage.setItem(
+        'parlour.locale.v1',
+        JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+      );
+    });
     await joinRoomByCode(guest.page, roomCode);
+    await expect(guest.page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(guest.page.locator('html')).toHaveAttribute('lang', 'fa-IR');
     await expect(host.page.locator(ROOM_HEADING)).toContainText(roomCode);
+    await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
   });
 
   test('D1c — the collaborative deal reaches both contexts after start', async () => {

@@ -6,6 +6,12 @@
     <meta name="theme-color" content="#152833" />
     <title>parlour · offline</title>
     <style>
+      @font-face {
+        font-family: 'Vazirmatn';
+        src: url('/fonts/Vazirmatn-Variable.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
       :root {
         --app-height: 100dvh;
       }
@@ -78,13 +84,20 @@
         font-size: 13px;
         color: #afdae4;
       }
+      /* The script below sets dir on a Persian preference; the Latin fallback
+         keeps its original system face. */
+      html[dir='rtl'] body {
+        font-family: 'Vazirmatn', ui-rounded, system-ui, sans-serif;
+      }
     </style>
   </head>
   <body>
     <main>
       <img src="/icon-192.png" alt="" />
       <h1 id="offline-title">You’re still at the table.</h1>
-      <p id="offline-body">The network stepped away. Your installed solo games are still ready to play.</p>
+      <p id="offline-body">
+        The network stepped away. Your installed solo games are still ready to play.
+      </p>
       <p class="aside" id="offline-aside">Friend rooms will be waiting when you reconnect.</p>
       <button id="offline-retry" type="button" onclick="location.reload()">Try again</button>
     </main>

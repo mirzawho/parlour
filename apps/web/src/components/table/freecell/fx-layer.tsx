@@ -4,6 +4,7 @@ import { useEffect, useMemo, type RefObject } from 'react';
 import type { FxEvent } from '@parlour/engine';
 import { gsap } from 'gsap';
 import { PlayingCard } from '@/components/table/PlayingCard';
+import { useT } from '@/lib/i18n';
 import { TableCardFlight, useSolitaireNarration } from '@/components/table/shell';
 import { useTableAudio } from '@/components/table/fx-animation';
 import { prefersCalmMotion } from '@/lib/table/calm-motion';
@@ -31,6 +32,7 @@ export function FreecellFxLayer({
   rootRef: RefObject<HTMLElement | null>;
   reduced: boolean;
 }) {
+  const t = useT();
   const flights = useMemo(() => planFlights(fx), [fx]);
   useTableAudio(fx, fxKey, 'freecell');
   useSolitaireNarration('freecell', fx, fxKey);
@@ -93,7 +95,7 @@ export function FreecellFxLayer({
         <div className={styles.winMoment} data-fx-cue="freecell-win" aria-hidden="true">
           <span>♠</span>
           <span>♥</span>
-          <strong>Cleared!</strong>
+          <strong>{t('solitaire.fxCleared')}</strong>
           <span>♦</span>
           <span>♣</span>
         </div>

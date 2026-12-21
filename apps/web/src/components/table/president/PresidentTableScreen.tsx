@@ -6,6 +6,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { type FxCue } from '@/lib/table/fx-motion';
 import { presidentCatalog } from '@parlour/game-president';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { PRESIDENT_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { PRESIDENT_MATCH_PACE_MS } from '@/lib/president/modes';
@@ -65,6 +67,8 @@ interface RoleMoment {
 }
 
 export function PresidentTableScreen(props: PresidentTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('president');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -157,10 +161,10 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow="President" status={view.phaseLabel} />}
+        hud={<TableTitlePill eyebrow={game.name} status={view.phaseLabel} />}
       >
         <TablePlayfield
-          label="President table"
+          label={t('table.playfield', { game: game.name })}
           feltMark="♛"
           className={compactRing ? tableStyles.compactRing : undefined}
           seatCount={view.players.length}
@@ -250,7 +254,7 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
                 disabled={!view.legal.pass || localBusy}
                 onClick={props.onPass}
               >
-                Pass
+                {t('table.pass')}
               </button>
             </>
           )}

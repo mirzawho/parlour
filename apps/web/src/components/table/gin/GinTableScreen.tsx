@@ -5,6 +5,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { AnimatePresence, motion } from 'motion/react';
 import { ginCatalog, ginHowToPlay } from '@parlour/game-gin';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { GIN_SFX_PACK } from '@/lib/audio/sfx';
 import { GIN_MATCH_PACE_MS, type GinModeId } from '@/lib/gin/modes';
 import type { GinSeatView, GinTableView } from '@/lib/gin/view';
@@ -73,6 +75,8 @@ export type GinTableScreenProps = {
 };
 
 export function GinTableScreen(props: GinTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('gin');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -132,19 +136,19 @@ export function GinTableScreen(props: GinTableScreenProps) {
         menu={menu}
         hud={
           <TableTitlePill
-            eyebrow="Gin"
+            eyebrow={game.name}
             status={view.phaseLabel}
             className="flex items-center gap-2"
           >
-            <span aria-label="Scores" className="text-xs font-bold text-dusk-100/80">
+            <span aria-label={t('table.scores')} className="text-xs font-bold text-dusk-100/80">
               {view.players.map((player) => `${player.name} ${player.score}`).join(' · ')}
               <span className="text-dusk-200/70"> → {view.matchTarget}</span>
             </span>
           </TableTitlePill>
         }
-        howToPlay={{ doc: ginHowToPlay, title: 'Gin', subtitle: 'the rummy classic' }}
+        howToPlay={{ doc: ginHowToPlay, title: game.name, subtitle: game.subtitle }}
       >
-        <TablePlayfield label="Gin table" feltMark="♣">
+        <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="♣">
           {opponent && (
             <Seat
               player={opponent}
@@ -167,13 +171,16 @@ export function GinTableScreen(props: GinTableScreenProps) {
             meldedSet={meldedSet}
             onDiscard={props.onDiscard}
           />
-          <div className={styles.ownerStatusRail} aria-label="Your status">
+          <div className={styles.ownerStatusRail} aria-label={t('table.yourStatus')}>
             <output
               className={ginStyles.deadwoodMeter}
               data-low={(view.deadwood ?? 99) <= view.knockCap}
-              aria-label={`Your deadwood: ${view.deadwood ?? '—'}, knock cap ${view.knockCap}`}
+              aria-label={t('table.yourDeadwood', {
+                deadwood: view.deadwood ?? '—',
+                cap: view.knockCap,
+              })}
             >
-              <span>Deadwood</span>
+              <span>{t('table.deadwood')}</span>
               <strong>{view.handEnd ? '—' : (view.deadwood ?? '—')}</strong>
             </output>
           </div>
@@ -193,7 +200,7 @@ export function GinTableScreen(props: GinTableScreenProps) {
               disabled={!view.canKnock || busy || view.decision !== 'act'}
               onClick={props.onKnock}
             >
-              Knock
+              {t('table.knockAction')}
             </button>
           </TableActionRail>
         )}
@@ -278,6 +285,7 @@ function Piles({
   onTakeUpcard?: () => void;
   onPassUpcard?: () => void;
 }) {
+  const t = useT();
   const visibleDiscard = (deal.discardReady ? view.discard : []).slice(0, 3).reverse();
   const stockCount = view.stockCount + deal.pendingStockCards;
   const optionLive = view.decision === 'option' && !busy;
@@ -300,7 +308,11 @@ function Piles({
           optionLive ? false : !view.legal.drawDiscard || busy || visibleDiscard.length === 0
         }
         onClick={() => (optionLive ? onTakeUpcard?.() : onDraw?.('discard'))}
-        label={optionLive ? `Take the ${upcardFace ?? 'upcard'}` : 'Draw from discard'}
+        label={
+          optionLive
+            ? t('table.takeUpcard', { card: upcardFace ?? t('table.upcardOption') })
+            : t('table.drawFromDiscard')
+        }
       >
         {visibleDiscard.map((card, index) => (
           <PlayingCard
@@ -314,14 +326,14 @@ function Piles({
         <div
           className={`${ginStyles.optionBanner} panel-soft`}
           role="group"
-          aria-label="Upcard option"
+          aria-label={t('table.upcardOption')}
         >
           <span className={ginStyles.optionCard}>{upcardFace ?? '?'}</span>
           <button type="button" className="btn-fat" onClick={onTakeUpcard}>
-            Take it
+            {t('table.takeIt')}
           </button>
           <button type="button" className="btn-fat btn-fat--ghost" onClick={onPassUpcard}>
-            Pass
+            {t('table.pass')}
           </button>
         </div>
       )}
@@ -389,11 +401,16 @@ function HandEndSheet({
   onReady?: () => void;
   readySent: boolean;
 }) {
+  const t = useT();
   const end = view.handEnd!;
   const scorerName = view.players.find((player) => player.seat === end.scorer)?.name ?? 'Nobody';
   return (
     <div className={ginStyles.handEnd} data-testid="hand-end-sheet">
-      <div className={`${ginStyles.sheet} panel-soft`} role="dialog" aria-label="Hand result">
+      <div
+        className={`${ginStyles.sheet} panel-soft`}
+        role="dialog"
+        aria-label={t('table.handResult')}
+      >
         <div className={ginStyles.stampRow}>
           <span className={ginStyles.stamp} data-reason={end.reason}>
             {REASON_STAMP[end.reason] ?? end.reason.toUpperCase()}
@@ -473,6 +490,7 @@ function MeldRow({ melds }: { melds: readonly { kind: string; cards: readonly st
 }
 
 function Cue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
+  const t = useT();
   if (cue.type === 'deal' || cue.type === 'flip' || cue.type === 'draw') {
     const faceDown = cue.type === 'deal' && cue.to !== `hand:${localSeat}` && cue.to !== 'discard';
     return (
@@ -511,7 +529,7 @@ function Cue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
     return (
       <div data-fx-cue={cue.id} data-burst className={`${styles.burst} ${styles.knockBurst}`}>
         <span className={styles.ripple} />
-        <strong>KNOCKED</strong>
+        <strong>{t('table.knocked')}</strong>
       </div>
     );
   }

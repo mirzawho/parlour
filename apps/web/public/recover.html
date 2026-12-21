@@ -6,6 +6,12 @@
     <meta name="theme-color" content="#172936" />
     <title>Repair Parlour</title>
     <style>
+      @font-face {
+        font-family: 'Vazirmatn';
+        src: url('/fonts/Vazirmatn-Variable.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
       * {
         box-sizing: border-box;
       }
@@ -51,6 +57,9 @@
       button:disabled {
         opacity: 0.65;
       }
+      html[dir='rtl'] body {
+        font-family: 'Vazirmatn', system-ui, sans-serif;
+      }
     </style>
   </head>
   <body>
@@ -70,15 +79,14 @@
        * Standalone fallback, same contract as offline.html: read the persisted
        * locale and swap the copy, with English when it is absent or invalid.
        */
-      const PERSIAN =
-        (() => {
-          try {
-            const saved = JSON.parse(localStorage.getItem('parlour.locale.v1') || 'null');
-            return Boolean(saved && saved.state && saved.state.locale === 'fa');
-          } catch {
-            return false;
-          }
-        })();
+      const PERSIAN = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem('parlour.locale.v1') || 'null');
+          return Boolean(saved && saved.state && saved.state.locale === 'fa');
+        } catch {
+          return false;
+        }
+      })();
 
       const copy = {
         eyebrow: PERSIAN ? 'کارت‌های تازه لازم است' : 'Fresh cards needed',
@@ -86,7 +94,9 @@
         clearing: PERSIAN
           ? 'نسخهٔ گیرکردهٔ برنامه پاک می‌شود. پروفایل شما روی همین گوشی می‌ماند.'
           : 'Clearing the stuck app version. Your profile stays on this phone.',
-        ready: PERSIAN ? 'نسخهٔ تازه آماده است. پارلور باز می‌شود…' : 'Clean copy ready. Reopening Parlour…',
+        ready: PERSIAN
+          ? 'نسخهٔ تازه آماده است. پارلور باز می‌شود…'
+          : 'Clean copy ready. Reopening Parlour…',
         blocked: PERSIAN
           ? 'تعمیر خودکار مسدود شد. پارلور را ببندید، این صفحه را دوباره باز کنید و باز تلاش کنید.'
           : 'The automatic repair was blocked. Close Parlour, reopen this page, and try again.',

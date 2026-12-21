@@ -13,6 +13,7 @@ import type { FxEvent } from '@parlour/engine';
 import { FOUNDATION_SLOTS, spiderCatalog } from '@parlour/game-spider';
 import { PlayingCard } from '@/components/table/PlayingCard';
 import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import {
   TableActionRail,
   TableErrorScreen,
@@ -168,6 +169,7 @@ function ReadySpiderTable({
 }) {
   const rootRef = useRef<HTMLElement>(null);
   const t = useT();
+  const game = useLocalizedGame('spider');
   const menu = useTableMenu(onQuit ?? (() => undefined));
   const targets = useMemo(() => targetsForSelection(view, selection), [selection, view]);
   // Legal and worth doing are different questions in Spider, because an empty
@@ -209,7 +211,7 @@ function ReadySpiderTable({
       menu={menu}
       hud={
         <TableTitlePill
-          eyebrow="Spider"
+          eyebrow={game.name}
           status={
             view.mode === 'daily' ? `Daily · ${view.dailyKey}` : `${view.mode} · ${suitLabel}`
           }
@@ -222,11 +224,15 @@ function ReadySpiderTable({
       }
       howToPlay={{
         doc: spiderCatalog.howToPlay,
-        title: 'Spider',
-        subtitle: 'the two-deck solitaire',
+        title: game.name,
+        subtitle: game.subtitle,
       }}
     >
-      <TablePlayfield label="Spider table" feltMark="S" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="S"
+        className={styles.playfield}
+      >
         <div
           className={styles.board}
           data-testid="spider-board"
@@ -262,7 +268,7 @@ function ReadySpiderTable({
                 className={styles.runPicker}
                 data-testid="spider-run-picker"
                 role="toolbar"
-                aria-label="Movable tableau runs"
+                aria-label={t('solitaire.movableRuns')}
               >
                 {runHeads.map((run) => (
                   <button
@@ -288,7 +294,7 @@ function ReadySpiderTable({
               </div>
             ) : null}
 
-            <div className={styles.foundations} aria-label="Foundations">
+            <div className={styles.foundations} aria-label={t('solitaire.foundations')}>
               {Array.from({ length: FOUNDATION_SLOTS }, (_, slot) => {
                 const zone = `foundation:${slot}` as const;
                 const pile = view.foundations[slot] ?? [];
@@ -319,7 +325,7 @@ function ReadySpiderTable({
             </div>
           </div>
 
-          <div className={styles.tableau} aria-label="Tableau">
+          <div className={styles.tableau} aria-label={t('solitaire.tableau')}>
             {view.tableau.map((column, columnIndex) => (
               <TableauColumn
                 key={columnIndex}
@@ -354,17 +360,17 @@ function ReadySpiderTable({
             role="status"
           >
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
-            <h2>Table cleared</h2>
+            <h2>{t('solitaire.tableCleared')}</h2>
             <p>
               {view.moves} moves · {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
-              Play this deal again
+              {t('solitaire.playDealAgain')}
             </button>
             {view.mode !== 'daily' ? (
               <button type="button" className="btn-fat btn-fat--teal" onClick={onNewDeal}>
-                New deal
+                {t('solitaire.newDeal')}
               </button>
             ) : null}
           </section>
@@ -387,7 +393,7 @@ function ReadySpiderTable({
           onClick={() => setShowHint(true)}
           disabled={!canOfferSolitaireHint(deal.dealing, view)}
         >
-          Hint
+          {t('solitaire.hint')}
         </button>
         <button
           type="button"
@@ -395,7 +401,7 @@ function ReadySpiderTable({
           data-testid="spider-restart"
           onClick={onRestart}
         >
-          Restart
+          {t('solitaire.restart')}
         </button>
         {view.mode !== 'daily' ? (
           <button
@@ -404,11 +410,11 @@ function ReadySpiderTable({
             data-testid="spider-new-deal"
             onClick={onNewDeal}
           >
-            New deal
+            {t('solitaire.newDeal')}
           </button>
         ) : (
           <span className={styles.dailyChip} data-testid="spider-daily">
-            Daily
+            {t('solitaire.daily')}
           </span>
         )}
       </TableActionRail>
@@ -452,6 +458,7 @@ function TableauColumn({
   onCard: (card: string) => void;
   onTarget: () => void;
 }) {
+  const t = useT();
   const visibleDown = Math.min(down, visible);
   const showUp = visible > down;
   const zone = `tableau:${index}` as const;
@@ -476,7 +483,7 @@ function TableauColumn({
           key={`down:${cardIndex}`}
           className={styles.tableauCard}
           data-face-down
-          aria-label="Face-down card"
+          aria-label={t('card.faceDown')}
           style={{ ['--card-row' as string]: cardIndex, ['--face-row' as string]: 0 }}
         >
           <PlayingCard faceDown />
@@ -499,7 +506,7 @@ function TableauColumn({
                 card={card}
                 onClick={() => onCard(card)}
                 disabled={!ready}
-                actionLabel="Select"
+                actionLabel="card.select"
               />
             </div>
           ))
