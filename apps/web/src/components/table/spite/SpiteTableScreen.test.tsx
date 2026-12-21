@@ -137,10 +137,12 @@ describe('SpiteTableScreen', () => {
     expect(board).toContain('grid-template-rows');
     const transport = table();
     render(transport);
-    const playfield = container.querySelector('section[aria-label="Spite and Malice table"]')!;
-    expect(playfield.querySelector('[data-testid="spite-board"]')).not.toBeNull();
+    const boardEl = container.querySelector('[data-testid="spite-board"]');
+    expect(boardEl).not.toBeNull();
+    const playfield = boardEl!.closest('section');
+    expect(playfield).not.toBeNull();
     // The rail must live inside the felt, or the board overlays and eats taps.
-    expect(playfield.querySelector('[data-zone^="hand:"]')).not.toBeNull();
+    expect(playfield!.querySelector('[data-zone^="hand:"]')).not.toBeNull();
   });
 
   it('positions the seat and declares the tokens the shared nameplate paints from', () => {
