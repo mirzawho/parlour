@@ -10,7 +10,7 @@ import {
 } from '@parlour/game-wildpile';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
-import { useT } from '@/lib/i18n';
+import { useT, type MessageKey } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { getAudioManager } from '@/lib/audio/AudioManager';
 import { getMusicController } from '@/lib/audio/MusicController';
@@ -62,6 +62,13 @@ import { WildCard } from './WildCard';
 import { AvatarBadge } from '@/components/AvatarBadge';
 import tableStyles from '@/styles/table.module.css';
 import wildStyles from '@/styles/wild.module.css';
+
+const COLOR_KEY: Record<WildpileColor, MessageKey> = {
+  red: 'color.red',
+  yellow: 'color.yellow',
+  green: 'color.green',
+  blue: 'color.blue',
+};
 
 const COLOR_SWATCH: Record<WildpileColor, string> = {
   red: '#c94b40',
@@ -819,7 +826,7 @@ function ColorChooser({ onChooseColor }: { onChooseColor?: (color: WildpileColor
             data-wedge={index}
             data-color={color}
             style={{ '--wild-color': COLOR_SWATCH[color] } as CSSProperties}
-            aria-label={`Choose ${color}`}
+            aria-label={t('table.chooseColorName', { color: t(COLOR_KEY[color]) })}
             onClick={() => onChooseColor?.(color)}
           />
         ))}
@@ -845,6 +852,7 @@ function PickupCounter({
   fxKey: string | number;
   players: readonly WildSeatView[];
 }) {
+  const t = useT();
   const count = useWildPickupCount(pickup, fxKey);
   const target = players.find((player) => player.seat === pickup?.seat);
   const mine = target?.isLocal ?? false;
@@ -870,7 +878,7 @@ function PickupCounter({
             transition={{ duration: 0.24, ease: [0.34, 1.56, 0.64, 1] }}
           >
             <span className={wildStyles.pickupWho}>
-              {mine ? 'You pick up' : `${target?.name ?? 'They'} pick up`}
+              {mine ? t('table.youPickUp') : t('table.theyPickUp', { name: target?.name ?? '?' })}
             </span>
             {/* Keyed on the running total so each card that lands punches the
                 number rather than quietly replacing it. */}
@@ -889,7 +897,9 @@ function PickupCounter({
               ))}
             </span>
             <small className={wildStyles.pickupProgress}>
-              {count.left > 0 ? `${count.taken} of ${pickup.amount}` : PICKUP_DONE[pickup.reason]}
+              {count.left > 0
+                ? t('table.pickupProgress', { taken: count.taken, amount: pickup.amount })
+                : t(PICKUP_DONE[pickup.reason])}
             </small>
           </motion.div>
         )}
@@ -898,10 +908,10 @@ function PickupCounter({
   );
 }
 
-const PICKUP_DONE: Record<WildPickup['reason'], string> = {
-  penalty: 'Turn lost',
-  caught: 'No call made',
-  challenge: 'Challenge settled',
+const PICKUP_DONE: Record<WildPickup['reason'], MessageKey> = {
+  penalty: 'table.pickupPenalty',
+  caught: 'table.pickupCaught',
+  challenge: 'table.pickupChallenge',
 };
 
 /**

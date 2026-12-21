@@ -178,8 +178,22 @@ export function EuchreFxLayer({
               className={styles.fxBanner}
               style={{ '--banner-accent': accent } as CSSProperties}
             >
-              <strong>{bannerTitle(cue.reason)}</strong>
-              <span>{bannerSubtitle(cue.reason, cue.points)}</span>
+              <strong>
+                {cue.reason === 'euchred'
+                  ? t('euchre.euchred')
+                  : cue.reason === 'march'
+                    ? t('euchre.march')
+                    : cue.reason === 'march-alone'
+                      ? t('euchre.loneMarch')
+                      : t('euchre.pointTaken')}
+              </strong>
+              <span>
+                {cue.reason === 'euchred'
+                  ? t('table.defendersScore', { points: cue.points })
+                  : cue.reason === 'march' || cue.reason === 'march-alone'
+                    ? t('euchre.points', { points: cue.points })
+                    : t('euchre.point')}
+              </span>
             </div>
           );
         }
@@ -192,8 +206,8 @@ export function EuchreFxLayer({
               className={styles.fxSeatPop}
               style={{ '--pop-accent': cue.alone ? '#f0c04e' : '#5fae7b' } as CSSProperties}
             >
-              {cue.round === 1 ? 'Ordered it up!' : `Trump: ${suitGlyph}`}{' '}
-              {cue.alone && '· going alone!'}
+              {cue.round === 1 ? t('table.orderedItUp') : t('table.trumpIs', { suit: suitGlyph })}{' '}
+              {cue.alone && t('euchre.goingAlone')}
             </div>
           );
         }

@@ -216,6 +216,7 @@ function Seat({
   challenged: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   // Nobody ever sees faces in a stack — not even their own.
   const visibleCards = Math.min(displayCount, 5);
@@ -237,8 +238,13 @@ function Seat({
         className={styles.playerStack}
         aria-label={
           player.isLocal
-            ? `Your face-down stack, ${displayCount} cards. Faces stay hidden until flipped.`
-            : `${player.name}'s face-down stack, ${displayCount} cards.`
+            ? t('table.yourFaceDownStack', {
+                cards: t.count('table.cardsCount', displayCount),
+              })
+            : t('table.faceDownStack', {
+                name: player.name,
+                cards: t.count('table.cardsCount', displayCount),
+              })
         }
       >
         {Array.from({ length: visibleCards }, (_, index) => (
@@ -266,8 +272,8 @@ function Seat({
       <span className={styles.stackChip}>
         {challenged ? '⚡ ' : ''}
         {player.isLocal
-          ? `Your stack · ${displayCount}`
-          : `${displayCount} card${displayCount === 1 ? '' : 's'}`}
+          ? t('table.yourStack', { count: displayCount })
+          : t.count('table.cardsCount', displayCount)}
       </span>
     </motion.div>
   );
@@ -279,7 +285,7 @@ function CenterPile({ view }: { view: RatscrewTableView }) {
     <div
       data-zone="discard"
       className={`${tableStyles.discardPile} ${styles.centerPile}`}
-      aria-label={`Center pile, ${view.centerCount} cards`}
+      aria-label={t('table.centerPile', { cards: t.count('table.cardsCount', view.centerCount) })}
     >
       <div className={styles.pileFan}>
         {view.center.length === 0 && (

@@ -51,6 +51,8 @@ describe('catalogue completeness', () => {
       'Scores',
       'Blinds',
       'Tableau',
+      '{points} points',
+      '+1 point',
     ],
     pt: [
       'Casino',
@@ -62,6 +64,8 @@ describe('catalogue completeness', () => {
       '{points} pts',
       'Muggins!',
       'Blinds',
+      'EUCHRED!',
+      'MARCH!',
     ],
     zh: ['{action} {card}'],
   };
