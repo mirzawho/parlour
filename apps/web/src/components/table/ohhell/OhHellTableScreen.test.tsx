@@ -77,7 +77,7 @@ afterEach(() => {
 describe('OhHellTableScreen', () => {
   it('shows a loading table before the deal', () => {
     render(null);
-    expect(container.textContent).toContain('Turning a card for trump');
+    expect(container.textContent).toContain('Turning up the trump…');
   });
 
   it('surfaces an error instead of a board', () => {
