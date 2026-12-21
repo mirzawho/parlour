@@ -37,10 +37,10 @@ export interface OhHellTableScreenProps {
 }
 
 const SUIT_KEY: Record<string, MessageKey> = {
-  S: 'solitaire.suit.spades',
-  H: 'solitaire.suit.hearts',
-  D: 'solitaire.suit.diamonds',
-  C: 'solitaire.suit.clubs',
+  spades: 'solitaire.suit.spades',
+  hearts: 'solitaire.suit.hearts',
+  diamonds: 'solitaire.suit.diamonds',
+  clubs: 'solitaire.suit.clubs',
 };
 
 const SUIT_GLYPH: Record<string, string> = {

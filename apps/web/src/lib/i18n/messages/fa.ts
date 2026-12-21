@@ -796,6 +796,8 @@ export const fa: Messages = {
   'spite.payoffPile': 'دستهٔ تسویه، {label}',
   'spite.winYou': 'دستهٔ تسویه خالی شد — شما بردید.',
   'spite.winOther': '{name} اول خالی کرد.',
+  'spite.discardToEnd': 'اینجا بیندازید تا نوبتتان تمام شود (دستهٔ {pile})',
+  'table.turn': 'نوبت',
   'table.currentTrick': 'دست جاری',
   'table.kitty': 'دستهٔ باقی‌مانده',
   'table.biddingDecision': 'تصمیم اعلام',

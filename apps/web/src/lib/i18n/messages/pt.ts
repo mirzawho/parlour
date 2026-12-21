@@ -806,6 +806,8 @@ export const pt: Messages = {
   'spite.payoffPile': 'Pilha de pagamento, {label}',
   'spite.winYou': 'Pilha de pagamento limpa — você vence.',
   'spite.winOther': '{name} esvaziou primeiro.',
+  'spite.discardToEnd': 'Descarte aqui para encerrar seu turno (pilha {pile})',
+  'table.turn': 'Turno',
   'table.currentTrick': 'Vaza atual',
   'table.kitty': 'Monte',
   'table.biddingDecision': 'Decisão de lance',

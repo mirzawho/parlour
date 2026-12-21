@@ -243,7 +243,7 @@ export function SpiteTableScreen({
                         onClick={() => (open ? drop(target) : top ? lift(top.card) : undefined)}
                         aria-label={
                           open
-                            ? `Discard here to end your turn (pile ${pile.pile + 1})`
+                            ? t('spite.discardToEnd', { pile: pile.pile + 1 })
                             : t('spite.yourDiscard', {
                                 pile: pile.pile + 1,
                                 cards: t.count('table.cardsCount', pile.count),
@@ -308,7 +308,10 @@ export function SpiteTableScreen({
           <h2>
             {view.winner === view.localSeat
               ? t('spite.winYou')
-              : t('spite.winOther', { name: view.seats.find((seat) => seat.seat === view.winner)?.name ?? t('table.nobody') })}
+              : t('spite.winOther', {
+                  name:
+                    view.seats.find((seat) => seat.seat === view.winner)?.name ?? t('table.nobody'),
+                })}
           </h2>
         </div>
       ) : null}

@@ -464,7 +464,7 @@ function PeggingBoard({ view, fx }: { view: CribbageTableView; fx: readonly FxEv
             key={player.seat}
             style={{ '--peg-color': getAvatar(player.avatarId).accent } as CSSProperties}
           >
-            <i /> {player.isLocal ? 'You' : player.name} <b>{player.score}</b>
+            <i /> {player.isLocal ? t('common.you') : player.name} <b>{player.score}</b>
           </span>
         ))}
       </div>

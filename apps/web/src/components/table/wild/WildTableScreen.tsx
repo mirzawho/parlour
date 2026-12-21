@@ -557,7 +557,7 @@ function TurnClock({ durationMs, mine }: { durationMs: number; mine: boolean }) 
           pathLength="1"
         />
       </svg>
-      <span>{mine ? 'You' : 'Turn'}</span>
+      <span>{mine ? t('common.you') : t('table.turn')}</span>
       <strong>{remainingSeconds}</strong>
     </div>
   );
