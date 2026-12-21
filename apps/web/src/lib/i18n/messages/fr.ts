@@ -795,6 +795,8 @@ export const fr: Messages = {
   'spite.yourDiscard': 'Ta défausse {pile}, {cards}',
   'spite.playPayoff': 'Joue ta carte de paiement {card}',
   'spite.payoffPile': 'Pile de paiement, {label}',
+  'spite.winYou': 'Pile de paiement vidée — tu gagnes.',
+  'spite.winOther': '{name} s’est vidé en premier.',
   'table.currentTrick': 'Pli en cours',
   'table.kitty': 'Talon',
   'table.biddingDecision': "Décision d'annonce",

@@ -775,6 +775,8 @@ export const zh: Messages = {
   'spite.yourDiscard': '你的弃牌堆 {pile}，{cards}',
   'spite.playPayoff': '打出你的结算牌 {card}',
   'spite.payoffPile': '结算堆，{label}',
+  'spite.winYou': '结算堆清空 —— 你赢了。',
+  'spite.winOther': '{name} 先出完。',
   'table.currentTrick': '当前墩',
   'table.kitty': '底牌',
   'table.biddingDecision': '叫牌决定',

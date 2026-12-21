@@ -796,6 +796,8 @@ export const en = {
   'spite.yourDiscard': 'Your discard pile {pile}, {cards}',
   'spite.playPayoff': 'Play your payoff card {card}',
   'spite.payoffPile': 'Payoff pile, {label}',
+  'spite.winYou': 'Payoff pile cleared — you win.',
+  'spite.winOther': '{name} cleared out first.',
   'table.currentTrick': 'Current trick',
   'table.kitty': 'Kitty',
   'table.biddingDecision': 'Bidding decision',

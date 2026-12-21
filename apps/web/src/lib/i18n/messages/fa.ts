@@ -794,6 +794,8 @@ export const fa: Messages = {
   'spite.yourDiscard': 'دستهٔ دورریز شما {pile}، {cards}',
   'spite.playPayoff': 'کارت تسویهٔ خود را بازی کنید {card}',
   'spite.payoffPile': 'دستهٔ تسویه، {label}',
+  'spite.winYou': 'دستهٔ تسویه خالی شد — شما بردید.',
+  'spite.winOther': '{name} اول خالی کرد.',
   'table.currentTrick': 'دست جاری',
   'table.kitty': 'دستهٔ باقی‌مانده',
   'table.biddingDecision': 'تصمیم اعلام',

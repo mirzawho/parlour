@@ -307,8 +307,8 @@ export function SpiteTableScreen({
         <div className={styles.result} data-testid="spite-result" role="status">
           <h2>
             {view.winner === view.localSeat
-              ? 'Payoff pile cleared — you win.'
-              : `${view.seats.find((seat) => seat.seat === view.winner)?.name ?? 'Nobody'} cleared out first.`}
+              ? t('spite.winYou')
+              : t('spite.winOther', { name: view.seats.find((seat) => seat.seat === view.winner)?.name ?? t('table.nobody') })}
           </h2>
         </div>
       ) : null}
