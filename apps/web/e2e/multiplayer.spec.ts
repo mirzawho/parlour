@@ -372,21 +372,20 @@ test.describe('multi-context friend room (hermetic)', () => {
     roomCode = await createRoom(host.page);
   });
 
-  test('D1b — join from a second context by code, in a different locale', async () => {
-    // The room code and the game state are shared; the language is only the
-    // guest's presentation. This is the cross-locale promise: the same room,
-    // the same code, two languages.
-    await guest.page.addInitScript(() => {
-      localStorage.setItem(
-        'parlour.locale.v1',
-        JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
-      );
-    });
+  test('D1b — join from a second context by code, then switch the guest to Persian', async () => {
     await joinRoomByCode(guest.page, roomCode);
-    await expect(guest.page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(guest.page.locator('html')).toHaveAttribute('lang', 'fa-IR');
     await expect(host.page.locator(ROOM_HEADING)).toContainText(roomCode);
     await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
+
+    // The room code and game state are shared; language is the guest's local
+    // presentation. Switching after the seat exists proves the same room
+    // survives it, and the deal/move tests below then run across two locales.
+    await guest.page.getByTestId('language-button').click();
+    await guest.page.getByTestId('language-option-fa').click();
+    await expect(guest.page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(guest.page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+    await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
+    await expect(host.page.locator(ROOM_HEADING)).toContainText(roomCode);
   });
 
   test('D1c — the collaborative deal reaches both contexts after start', async () => {
