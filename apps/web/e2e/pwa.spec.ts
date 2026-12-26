@@ -48,6 +48,16 @@ test('the service worker is served and registers', async ({ page, browserName })
   expect(registered).toBe(true);
 });
 
+test('the precache manifest carries the bundled Persian font', async ({ request }) => {
+  const response = await request.get('/precache-manifest.js');
+  expect(response.ok()).toBe(true);
+  const source = await response.text();
+  expect(source).toMatch(/\.woff2/);
+  // The font is a build asset, so it must be precached rather than fetched
+  // from a CDN when the app is opened offline.
+  expect(source).not.toMatch(/fonts\.googleapis/);
+});
+
 test('a fresh service-worker install does not claim that an update is waiting', async ({
   page,
 }) => {
@@ -77,14 +87,14 @@ test('a real update toast leaves the table menu hit-testable', async ({ page }) 
     const serviceWorker = Object.assign(new EventTarget(), {
       controller: worker,
       register: async () => {
-        window.setTimeout(() => {
+        // The test triggers installation only after the component has attached
+        // its updatefound listener; a zero-delay timer can race hydration.
+        (window as typeof window & { triggerTestUpdate: () => void }).triggerTestUpdate = () => {
           registration.installing = worker;
           registration.dispatchEvent(new Event('updatefound'));
-          window.setTimeout(() => {
-            worker.state = 'installed';
-            worker.dispatchEvent(new Event('statechange'));
-          }, 0);
-        }, 0);
+          worker.state = 'installed';
+          worker.dispatchEvent(new Event('statechange'));
+        };
         return registration;
       },
     });
@@ -95,7 +105,14 @@ test('a real update toast leaves the table menu hit-testable', async ({ page }) 
   });
 
   await page.goto('/hearts/table/');
-  await expect(page.getByTestId('pwa-update-status')).toBeVisible();
+  await expect(page.locator('[data-table-screen]')).toBeVisible({ timeout: 15_000 });
+  await page.waitForFunction(() => 'triggerTestUpdate' in window);
+  // register() resolves before the app's listener is attached. Wait until its
+  // microtask continuation has completed before dispatching the update.
+  await page.evaluate(() =>
+    (window as typeof window & { triggerTestUpdate: () => void }).triggerTestUpdate(),
+  );
+  await expect(page.getByTestId('pwa-update-status')).toBeVisible({ timeout: 15_000 });
   const menu = page.getByRole('button', { name: /table menu/i });
   await expect(menu).toBeVisible();
 
@@ -142,7 +159,9 @@ test('a worker already waiting at startup cannot reload a live table', async ({ 
   });
 
   await page.goto('/wild/table/');
-  await expect(page.locator('[data-table-screen]')).toBeVisible();
+  // A cold WebKit export can take longer than the default five seconds to
+  // hydrate on CI. Wait for the actual table before checking update safety.
+  await expect(page.locator('[data-table-screen]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(500);
 
   expect(await page.evaluate(() => Number(sessionStorage.getItem('pwa-race-boots')))).toBe(1);
@@ -216,6 +235,20 @@ test('the offline shell is cached after a first visit', async ({ page, context, 
   // The point of the worker: the title screen still comes up with no network.
   await expect(page.getByTestId('play')).toBeVisible({ timeout: 15_000 });
   await context.setOffline(false);
+});
+
+test('the standalone offline shell follows the saved Persian preference', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'parlour.locale.v1',
+      JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+    );
+  });
+  await page.goto('/offline.html');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { name: 'هنوز سر میز هستید.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'دوباره تلاش کنید' })).toBeVisible();
 });
 
 test('iOS is told how to install, since it has no install prompt', async ({

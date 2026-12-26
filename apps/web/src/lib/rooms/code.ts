@@ -11,7 +11,16 @@ export const ROOM_HOST_PUBKEY_LENGTH = 64;
 export type NormalizedRoomCode = string;
 
 export function normalizeRoomCode(raw: string): string {
-  return raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return (
+    raw
+      // A Persian or Arabic keyboard can produce ۲..۹ for a code that contains a
+      // digit. Fold those to ASCII before the alphabet filter; the filter and
+      // length check that follow are unchanged, so no invalid code gets in.
+      .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+      .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+  );
 }
 
 export type RoomCodeIssue =

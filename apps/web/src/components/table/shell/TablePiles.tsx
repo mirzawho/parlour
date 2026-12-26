@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import styles from '@/styles/table.module.css';
 
 /** The centre cluster holding a table's stock and discard. */
@@ -44,6 +45,7 @@ export function StockPile({
   card,
   children,
 }: StockPileProps) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -52,7 +54,7 @@ export function StockPile({
       data-can-draw={canDraw}
       disabled={disabled}
       onClick={onClick}
-      aria-label={`Draw from stock, ${count} cards remain`}
+      aria-label={t('table.drawFromStock', { count })}
     >
       {card}
       <span className={styles.pileCount}>{count}</span>

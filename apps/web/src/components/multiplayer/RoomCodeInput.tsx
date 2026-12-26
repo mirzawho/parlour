@@ -44,6 +44,7 @@ export function RoomCodeInput({
         if (!disabled) onConfirm();
       }}
       maxLength={ROOM_CODE_LENGTH}
+      dir="ltr"
       inputMode="text"
       enterKeyHint="go"
       autoCapitalize="characters"

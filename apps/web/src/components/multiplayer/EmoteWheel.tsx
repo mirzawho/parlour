@@ -1,14 +1,15 @@
 'use client';
 
+import { useT, type MessageKey } from '@/lib/i18n';
 import { EMOTES, type Emote } from '@/lib/multiplayer';
 
-const LABELS: Record<Emote, string> = {
-  hello: '👋 Hello!',
-  nice: '✨ Nice!',
-  oops: '🙈 Oops',
-  wow: '🤯 Wow!',
-  hurry: '⏳ Your turn',
-  gg: '🤝 Good game',
+const LABEL_KEYS: Record<Emote, MessageKey> = {
+  hello: 'emote.hello',
+  nice: 'emote.nice',
+  oops: 'emote.oops',
+  wow: 'emote.wow',
+  hurry: 'emote.hurry',
+  gg: 'emote.gg',
 };
 
 export function EmoteWheel({
@@ -18,8 +19,12 @@ export function EmoteWheel({
   onEmote: (emote: Emote) => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
-    <div className="panel-soft grid grid-cols-2 gap-2 p-3 sm:grid-cols-3" aria-label="Quick emotes">
+    <div
+      className="panel-soft grid grid-cols-2 gap-2 p-3 sm:grid-cols-3"
+      aria-label={t('emote.quick')}
+    >
       {EMOTES.map((emote) => (
         <button
           key={emote}
@@ -28,7 +33,7 @@ export function EmoteWheel({
           disabled={disabled}
           onClick={() => onEmote(emote)}
         >
-          {LABELS[emote]}
+          {t(LABEL_KEYS[emote])}
         </button>
       ))}
     </div>

@@ -5,6 +5,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { durakCatalog, durakDeck, durakHowToPlay, DURAK_SUIT_GLYPHS } from '@parlour/game-durak';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { DURAK_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { useMusicMood } from '@/stores/audio';
@@ -64,6 +66,8 @@ export type DurakTableScreenProps = {
 };
 
 export function DurakTableScreen(props: DurakTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('durak');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -100,11 +104,11 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Turning up the trump…" />;
+    return <TableLoadingScreen copy={t('setup.busy.turningTrump')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -117,16 +121,19 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
         dealState={dealStateAttr(deal)}
         menu={menu}
         hud={
-          <TableTitlePill eyebrow="Durak" status={view.phaseLabel}>
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          >
             <span className={styles.cardCount} data-testid="durak-stock">
-              stock <b>{view.stockCount}</b>
+              {t('table.stockLabel', { count: view.stockCount })}
             </span>
           </TableTitlePill>
         }
-        howToPlay={{ doc: durakHowToPlay, title: 'Durak', subtitle: view.phaseLabel }}
+        howToPlay={{ doc: durakHowToPlay, title: game.name, subtitle: view.phaseLabel }}
       >
         <TablePlayfield
-          label="Durak table"
+          label={t('table.playfield', { game: game.name })}
           feltMark="D"
           className={compactRing ? tableStyles.compactRing : undefined}
           seatCount={view.players.length}
@@ -193,7 +200,7 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
                 transition={{ duration: 0.2 }}
                 onClick={props.onTakeCards}
               >
-                Take the table
+                {t('table.takeTable')}
               </motion.button>
             )}
             {view.legal.pass && !localBusy && (
@@ -208,7 +215,7 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
                 transition={{ duration: 0.2 }}
                 onClick={props.onPass}
               >
-                Nothing to throw in
+                {t('table.nothingToThrow')}
               </motion.button>
             )}
           </AnimatePresence>
@@ -242,6 +249,7 @@ function Seat({
   position: number;
   stamp: DurakAnnouncement | null;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
   const active = player.isAttacker || player.isDefender;
@@ -273,16 +281,16 @@ function Seat({
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
       <span className={styles.cardCount} data-low={player.handCount <= 2 && !player.isOut}>
-        {player.isOut ? 'out' : `${player.handCount} card${player.handCount === 1 ? '' : 's'}`}
+        {player.isOut ? t('table.out') : t.count('table.cardsCount', player.handCount)}
       </span>
       {player.isAttacker && (
         <span className={styles.roleTag} data-role="attacker">
-          attack
+          {t('table.attack')}
         </span>
       )}
       {player.isDefender && (
         <span className={styles.roleTag} data-role="defender">
-          defend
+          {t('table.defend')}
         </span>
       )}
       <AnimatePresence>
@@ -338,9 +346,10 @@ function Table({
 }
 
 function TablePairs({ view }: { view: DurakTableView }) {
+  const t = useT();
   if (view.table.length === 0) return null;
   return (
-    <div className={styles.tableArea} data-zone="table" aria-label="The table">
+    <div className={styles.tableArea} data-zone="table" aria-label={t('table.theTable')}>
       {view.table.map((pair, index) => (
         <div key={`${pair.attack}:${index}`} className={styles.pairSlot}>
           <PlayingCard compact card={pair.attack} face={cardFace(pair.attack)} />
@@ -368,6 +377,7 @@ function LocalHand({
   onDefend?: (attack: string, card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     durakCatalog.handOrder,
@@ -402,7 +412,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >
@@ -420,7 +430,7 @@ function LocalHand({
               <PlayingCard
                 card={card}
                 face={cardFace(card)}
-                actionLabel={view.decision === 'attack' ? 'Attack' : 'Beat'}
+                actionLabel={view.decision === 'attack' ? 'card.attack' : 'card.beat'}
                 disabled={!canChoose || !playable}
                 onClick={() => handleTap(card)}
               />

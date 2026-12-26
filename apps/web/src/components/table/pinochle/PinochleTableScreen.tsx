@@ -10,6 +10,8 @@ import {
 } from '@parlour/game-pinochle';
 import { AnimatePresence } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT, type MessageKey } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { PINOCHLE_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { PINOCHLE_MATCH_PACE_MS } from '@/lib/pinochle/modes';
@@ -41,6 +43,13 @@ import tableStyles from '@/styles/table.module.css';
 import styles from '@/styles/pinochle.module.css';
 
 const { SUIT_GLYPH, SUIT_COLOR } = PINOCHLE_SUIT_META;
+
+const SUIT_KEY: Record<PinochleSuit, MessageKey> = {
+  S: 'solitaire.suit.spades',
+  H: 'solitaire.suit.hearts',
+  D: 'solitaire.suit.diamonds',
+  C: 'solitaire.suit.clubs',
+};
 
 const TEAM_ACCENTS: [string, string] = ['#e29349', '#4ba1ba'];
 const ALL_SUITS: readonly PinochleSuit[] = ['S', 'H', 'D', 'C'];
@@ -75,6 +84,8 @@ export type PinochleTableScreenProps = {
 
 export function PinochleTableScreen(props: PinochleTableScreenProps) {
   const { view, error } = props;
+  const t = useT();
+  const game = useLocalizedGame('pinochle');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
   const deal = useDealPresentation(props.fx, props.fxKey);
@@ -107,11 +118,11 @@ export function PinochleTableScreen(props: PinochleTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Dealing the first hand…" />;
+    return <TableLoadingScreen copy={t('setup.busy.cuttingDeal')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -126,12 +137,15 @@ export function PinochleTableScreen(props: PinochleTableScreenProps) {
         menu={menu}
         hud={
           <section className={styles.hudCluster}>
-            <TableTitlePill eyebrow="Pinochle" status={view.stageLabel} />
+            <TableTitlePill
+              eyebrow={game.name}
+              status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
+            />
             <TeamScores view={view} />
           </section>
         }
       >
-        <TablePlayfield label="Pinochle table" feltMark="P">
+        <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="P">
           {view.trump && (
             <div
               className={styles.trumpBadge}
@@ -216,20 +230,21 @@ export function PinochleTableScreen(props: PinochleTableScreenProps) {
 }
 
 function TeamScores({ view }: { view: PinochleTableView }) {
+  const t = useT();
   return (
     <section
       className={styles.teamScores}
       data-team-scores
-      aria-label={`Team scores, first to ${view.targetScore}`}
+      aria-label={t('table.teamScoresTo', { target: view.targetScore })}
     >
-      <span className={styles.scoreTarget}>First to {view.targetScore}</span>
+      <span className={styles.scoreTarget}>{t('table.firstTo', { target: view.targetScore })}</span>
       {view.teams.map((team) => (
         <span
           key={team.team}
           className={styles.teamChip}
           data-maker={team.isBidTeam || undefined}
           style={{ '--team-accent': TEAM_ACCENTS[team.team] } as CSSProperties}
-          aria-label={`${team.label}: ${team.score} points`}
+          aria-label={t('table.teamScoreLine', { team: team.label, score: team.score })}
         >
           <strong>{team.score}</strong>
           <small aria-hidden="true">
@@ -257,6 +272,7 @@ function Seat({
   showAuctionStatus: boolean;
   showMeldStatus: boolean;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = {
     '--seat-accent': avatar.accent,
@@ -285,16 +301,16 @@ function Seat({
         className={tableStyles.avatar}
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
-      {player.isDealer && <span className={styles.dealerChip}>dealer</span>}
+      {player.isDealer && <span className={styles.dealerChip}>{t('table.dealer')}</span>}
       {showAuctionStatus && (
         <span
           className={styles.auctionBadge}
           data-confirmed={player.hasPassed || player.lastBid !== null || undefined}
         >
           {player.hasPassed
-            ? 'passed'
+            ? t('table.passedLabel')
             : player.lastBid !== null
-              ? `bid ${player.lastBid}`
+              ? t('table.bidOf', { bid: player.lastBid, hand: '' }).trim()
               : player.isInAuction
                 ? '…'
                 : ''}
@@ -302,7 +318,9 @@ function Seat({
       )}
       {showMeldStatus && (
         <span className={styles.auctionBadge} data-confirmed={player.hasConfirmedMeld || undefined}>
-          {player.hasConfirmedMeld ? `meld ${player.meld?.total ?? 0}` : 'melding…'}
+          {player.hasConfirmedMeld
+            ? t('table.meldStatus', { points: player.meld?.total ?? 0 })
+            : t('table.melding')}
         </span>
       )}
     </div>
@@ -310,8 +328,9 @@ function Seat({
 }
 
 function CenterTable({ view }: { view: PinochleTableView }) {
+  const t = useT();
   return (
-    <div className={styles.trickZone} data-zone="trick" aria-label="Current trick">
+    <div className={styles.trickZone} data-zone="trick" aria-label={t('table.currentTrick')}>
       {view.trick.map((play) => (
         <span key={play.seat} className={styles.trickCard} data-seat={play.seat}>
           <PlayingCard card={play.card} />
@@ -332,6 +351,7 @@ function LocalHand({
   onPlay?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     pinochleCatalog.handOrder,
@@ -343,7 +363,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >
@@ -377,12 +397,13 @@ function BidRail({
   onBid?: (amount: number) => void;
   onPass?: () => void;
 }) {
+  const t = useT();
   const floor = view.bidOptions[0] ?? view.minBid;
   const ceiling = view.bidOptions[view.bidOptions.length - 1] ?? view.maxBid;
   const [amount, setAmount] = useState(floor);
 
   return (
-    <div className={styles.bidRail} role="group" aria-label="Bidding decision">
+    <div className={styles.bidRail} role="group" aria-label={t('table.biddingDecision')}>
       <p className={styles.bidPrompt}>
         {view.highBid === null ? 'Open the bidding' : `Beat ${view.highBid}`}
       </p>
@@ -390,18 +411,22 @@ function BidRail({
         <button
           type="button"
           className={styles.bidChip}
-          aria-label="Lower the bid"
+          aria-label={t('table.lowerBid')}
           onClick={() => setAmount((value) => Math.max(floor, value - 1))}
         >
           −
         </button>
-        <span className={styles.bidChip} aria-live="polite" aria-label={`Bid ${amount}`}>
+        <span
+          className={styles.bidChip}
+          aria-live="polite"
+          aria-label={t('table.bidAmount', { amount })}
+        >
           {amount}
         </span>
         <button
           type="button"
           className={styles.bidChip}
-          aria-label="Raise the bid"
+          aria-label={t('table.raiseBid')}
           onClick={() => setAmount((value) => Math.min(ceiling, value + 1))}
         >
           +
@@ -412,7 +437,7 @@ function BidRail({
         className={`btn-fat ${styles.bidAction}`}
         onClick={() => onBid?.(amount)}
       >
-        Bid {amount}
+        {t('table.bidAmount', { amount })}
       </button>
       {view.canPass && (
         <button
@@ -420,7 +445,7 @@ function BidRail({
           className={`btn-fat btn-fat--ghost ${styles.bidAction}`}
           onClick={onPass}
         >
-          Pass
+          {t('table.pass')}
         </button>
       )}
     </div>
@@ -434,10 +459,11 @@ function TrumpRail({
   view: PinochleTableView;
   onNameTrump?: (suit: PinochleSuit) => void;
 }) {
+  const t = useT();
   const suits = view.trumpOptions.length > 0 ? view.trumpOptions : ALL_SUITS;
   return (
-    <div className={styles.bidRail} role="group" aria-label="Name trump">
-      <p className={styles.bidPrompt}>You won the bid at {view.highBid} — name trump</p>
+    <div className={styles.bidRail} role="group" aria-label={t('table.nameTrump')}>
+      <p className={styles.bidPrompt}>{t('table.youWonBid', { bid: view.highBid ?? 0 })}</p>
       <div className={styles.suitRow}>
         {suits.map((suit) => (
           <button
@@ -445,7 +471,7 @@ function TrumpRail({
             type="button"
             className={styles.suitPick}
             style={{ '--suit-color': SUIT_COLOR[suit] } as CSSProperties}
-            aria-label={`Name ${suit} trump`}
+            aria-label={t('table.nameSuitTrump', { suit: t(SUIT_KEY[suit]) })}
             onClick={() => onNameTrump?.(suit)}
           >
             {SUIT_GLYPH[suit]}
@@ -465,6 +491,7 @@ function MeldPanel({
   confirming: boolean;
   onConfirmMeld?: () => void;
 }) {
+  const t = useT();
   const trump = view.trump;
   if (!trump) return null;
   const preview = confirming ? computeMeld(view.hand, trump) : view.localMeld;
@@ -473,7 +500,7 @@ function MeldPanel({
   );
 
   return (
-    <div className={styles.meldPanel} role="group" aria-label="Your meld">
+    <div className={styles.meldPanel} role="group" aria-label={t('table.yourMeld')}>
       {preview && (
         <>
           <div className={styles.meldRows}>
@@ -484,7 +511,9 @@ function MeldPanel({
               </div>
             ))}
           </div>
-          <span className={styles.meldTotal}>{preview.total} pts</span>
+          <span className={styles.meldTotal}>
+            {t('table.pointsShort', { points: preview.total })}
+          </span>
         </>
       )}
       {confirming ? (
@@ -494,12 +523,12 @@ function MeldPanel({
           onClick={onConfirmMeld}
           data-testid="confirm-meld"
         >
-          Confirm meld
+          {t('table.confirmMeld')}
         </button>
       ) : (
         waitingOn.length > 0 && (
           <p className={styles.bidPrompt}>
-            Waiting on {waitingOn.map((player) => player.name).join(', ')}
+            {t('table.waitingOn', { names: waitingOn.map((player) => player.name).join(', ') })}
           </p>
         )
       )}

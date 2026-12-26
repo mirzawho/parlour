@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import type { FxEvent, GameSession, RuleValues, TablePacingMode } from '@parlour/engine';
+import { useT } from '@/lib/i18n';
 import { useWipeRouter } from '@/hooks/useWipeRouter';
 import { FxWaitingProvider } from '@/lib/table/arrival-presentation';
 import { holdFxForCountdown } from '@/lib/table/opening-countdown';
@@ -191,6 +192,7 @@ export function GameTablePage<TSnapshot, TDispatch, TTransport, S, C extends Rul
 }: {
   pack: TableGamePack<TSnapshot, TDispatch, TTransport, S, C>;
 }) {
+  const t = useT();
   const room = useActiveRoom(pack.gameId);
   const expectedRoom = useExpectedRoom(pack.gameId);
   const isClient = useIsClient();
@@ -206,7 +208,7 @@ export function GameTablePage<TSnapshot, TDispatch, TTransport, S, C extends Rul
           fx: [],
           fxKey: 'loading',
           error: null,
-          loadingCopy: expectedRoom ? 'Finding the table…' : undefined,
+          loadingCopy: expectedRoom ? t('room.finding') : undefined,
         })}
       </>
     );

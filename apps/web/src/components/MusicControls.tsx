@@ -1,10 +1,12 @@
 'use client';
 
 import { getMusicTrack } from '@/lib/audio/music';
+import { useT } from '@/lib/i18n';
 import { useAudioManager, useMusicController, useMusicStore } from '@/stores/audio';
 
 /** Transport + soundtrack picker shown inside the settings modal. */
 export function MusicControls() {
+  const t = useT();
   useAudioManager();
   const controller = useMusicController();
   const status = useMusicStore((state) => state.status);
@@ -21,8 +23,8 @@ export function MusicControls() {
       <div className="flex items-center justify-center gap-1">
         <button
           type="button"
-          aria-label="Previous song"
-          title="Previous song"
+          aria-label={t('music.previous')}
+          title={t('music.previous')}
           onClick={() => controller.previous()}
           className={iconButtonClass}
         >
@@ -30,8 +32,8 @@ export function MusicControls() {
         </button>
         <button
           type="button"
-          aria-label={playing ? 'Pause music' : 'Play music'}
-          title={playing ? 'Pause' : 'Play'}
+          aria-label={playing ? t('music.pause') : t('music.play')}
+          title={playing ? t('music.pauseShort') : t('music.playShort')}
           aria-pressed={playing}
           data-testid="music-toggle"
           onClick={() => controller.toggle()}
@@ -41,8 +43,8 @@ export function MusicControls() {
         </button>
         <button
           type="button"
-          aria-label="Next song"
-          title="Next song"
+          aria-label={t('music.next')}
+          title={t('music.next')}
           onClick={() => controller.next()}
           className={iconButtonClass}
         >
@@ -50,8 +52,8 @@ export function MusicControls() {
         </button>
         <button
           type="button"
-          aria-label={shuffle ? 'Shuffle on' : 'Shuffle off'}
-          title="Shuffle"
+          aria-label={shuffle ? t('music.shuffleOn') : t('music.shuffleOff')}
+          title={t('music.shuffle')}
           aria-pressed={shuffle}
           onClick={() => controller.toggleShuffle()}
           className={iconButtonClass}
@@ -71,7 +73,7 @@ export function MusicControls() {
       {packs.length > 1 ? (
         <div
           role="radiogroup"
-          aria-label="Soundtrack"
+          aria-label={t('music.soundtrack')}
           className="flex items-center justify-center gap-1"
         >
           {packs.map((pack) => {

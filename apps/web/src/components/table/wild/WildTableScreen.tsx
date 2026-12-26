@@ -10,6 +10,8 @@ import {
 } from '@parlour/game-wildpile';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT, type MessageKey } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { getAudioManager } from '@/lib/audio/AudioManager';
 import { getMusicController } from '@/lib/audio/MusicController';
 import { PARLOUR_SFX, WILDPILE_SFX_PACK } from '@/lib/audio/sfx';
@@ -61,6 +63,13 @@ import { AvatarBadge } from '@/components/AvatarBadge';
 import tableStyles from '@/styles/table.module.css';
 import wildStyles from '@/styles/wild.module.css';
 
+const COLOR_KEY: Record<WildpileColor, MessageKey> = {
+  red: 'color.red',
+  yellow: 'color.yellow',
+  green: 'color.green',
+  blue: 'color.blue',
+};
+
 const COLOR_SWATCH: Record<WildpileColor, string> = {
   red: '#c94b40',
   yellow: '#e5ad3a',
@@ -103,6 +112,8 @@ export function WildTableScreen(props: WildTableScreenProps) {
 }
 
 function WildTableScreenView(props: WildTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('wild');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -180,7 +191,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
   });
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
@@ -197,13 +208,16 @@ function WildTableScreenView(props: WildTableScreenProps) {
         menu={menu}
         hud={
           <>
-            <TableTitlePill eyebrow="Wild" status={view.phaseLabel} />
+            <TableTitlePill
+              eyebrow={game.name}
+              status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+            />
             {props.matchEndsAt !== undefined && <MatchClock endsAt={props.matchEndsAt} />}
           </>
         }
-        howToPlay={{ doc: wildpileHowToPlay, title: 'Wild', subtitle: view.phaseLabel }}
+        howToPlay={{ doc: wildpileHowToPlay, title: game.name, subtitle: view.phaseLabel }}
       >
-        <TablePlayfield label="Wild table" feltMark="W">
+        <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="W">
           {view.players.map((player) => (
             <Seat
               key={player.seat}
@@ -240,13 +254,13 @@ function WildTableScreenView(props: WildTableScreenProps) {
               className={`${wildStyles.jumpBanner} ${wildStyles.urgentPanel}`}
               role="alertdialog"
             >
-              <strong>Exact match — jump in?</strong>
+              <strong>{t('table.exactMatchJump')}</strong>
               <button
                 type="button"
                 className="btn-fat btn-fat--ghost"
                 onClick={props.onDeclineJump}
               >
-                Pass
+                {t('table.pass')}
               </button>
             </div>
           )}
@@ -323,7 +337,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
                 transition={{ duration: 0.2 }}
                 onClick={props.onPass}
               >
-                Keep it
+                {t('table.keepIt')}
               </motion.button>
             )}
             {/* Gated on the deal, not on the turn: saving yourself after an
@@ -340,7 +354,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
                 transition={{ duration: 0.22, ease: [0.34, 1.56, 0.64, 1] }}
                 onClick={props.onCallLastCard}
               >
-                Last card!
+                {t('table.lastCard')}
               </motion.button>
             )}
             {view.lastCardArmed && (
@@ -352,7 +366,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.7 }}
               >
-                Protected
+                {t('table.protected')}
               </motion.span>
             )}
           </AnimatePresence>
@@ -455,19 +469,31 @@ function useFinalMinute(endsAt: number | undefined): boolean {
 }
 
 function LiveStandings({ players, endsAt }: { players: readonly WildSeatView[]; endsAt: number }) {
+  const t = useT();
   const ordered = [...players].sort(
     (left, right) => left.handCount - right.handCount || left.seat - right.seat,
   );
   const seconds = useSecondsLeft(endsAt);
+  const placeLabel = (place: number) =>
+    place === 1
+      ? t('podium.first')
+      : place === 2
+        ? t('podium.second')
+        : place === 3
+          ? t('podium.third')
+          : t('podium.nth', { rank: place });
   return (
-    <aside className={`${wildStyles.liveStandings} panel-soft`} aria-label="Live standings">
-      <strong>{seconds}s left</strong>
+    <aside
+      className={`${wildStyles.liveStandings} panel-soft`}
+      aria-label={t('table.liveStandings')}
+    >
+      <strong>{t('table.secondsLeft', { seconds })}</strong>
       <ol>
         {ordered.map((player, index) => (
           <li key={player.seat} data-local={player.isLocal || undefined}>
-            <span>{ordinal(index + 1)}</span>
-            <b>{player.isLocal ? 'You' : player.name}</b>
-            <small>{player.handCount} cards</small>
+            <span>{placeLabel(index + 1)}</span>
+            <b>{player.isLocal ? t('common.you') : player.name}</b>
+            <small>{t.count('table.cardsCount', player.handCount)}</small>
           </li>
         ))}
       </ol>
@@ -476,12 +502,13 @@ function LiveStandings({ players, endsAt }: { players: readonly WildSeatView[]; 
 }
 
 function MatchClock({ endsAt }: { endsAt: number }) {
+  const t = useT();
   const totalSeconds = useSecondsLeft(endsAt);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return (
-    <div className={`${wildStyles.matchClock} pill-soft`} aria-label="Game clock">
-      <span>Game</span>
+    <div className={`${wildStyles.matchClock} pill-soft`} aria-label={t('table.gameClock')}>
+      <span>{t('table.game')}</span>
       <strong>
         {minutes}:{String(seconds).padStart(2, '0')}
       </strong>
@@ -497,6 +524,7 @@ function MatchClock({ endsAt }: { endsAt: number }) {
  * second, so that is how often it now ticks.
  */
 function TurnClock({ durationMs, mine }: { durationMs: number; mine: boolean }) {
+  const t = useT();
   const [remainingSeconds, setRemainingSeconds] = useState(() =>
     Math.max(0, Math.ceil(durationMs / 1_000)),
   );
@@ -512,7 +540,7 @@ function TurnClock({ durationMs, mine }: { durationMs: number; mine: boolean }) 
   return (
     <div
       className={wildStyles.turnClock}
-      aria-label="Turn clock"
+      aria-label={t('table.turnClock')}
       data-testid="turn-clock"
       data-mine={mine || undefined}
       data-warning={remainingSeconds <= 5 || undefined}
@@ -529,17 +557,10 @@ function TurnClock({ durationMs, mine }: { durationMs: number; mine: boolean }) 
           pathLength="1"
         />
       </svg>
-      <span>{mine ? 'You' : 'Turn'}</span>
+      <span>{mine ? t('common.you') : t('table.turn')}</span>
       <strong>{remainingSeconds}</strong>
     </div>
   );
-}
-
-function ordinal(place: number): string {
-  if (place === 1) return '1st';
-  if (place === 2) return '2nd';
-  if (place === 3) return '3rd';
-  return `${place}th`;
 }
 
 /** The loudest call landing on a seat, for the stamp pinned over their avatar. */
@@ -656,6 +677,7 @@ function Announcer({
 }
 
 function TableBadges({ view }: { view: WildTableView }) {
+  const t = useT();
   return (
     <div className={wildStyles.tableBadges} data-table-badges>
       {/* Keyed on direction so a reverse visibly spins the badge around. */}
@@ -663,13 +685,13 @@ function TableBadges({ view }: { view: WildTableView }) {
         key={view.direction}
         className={wildStyles.directionChip}
         data-direction={view.direction}
-        aria-label={view.direction === 1 ? 'Play moves left' : 'Play moves right'}
+        aria-label={view.direction === 1 ? t('table.playMovesLeft') : t('table.playMovesRight')}
         initial={{ rotate: -180, scale: 0.6 }}
         animate={{ rotate: 0, scale: 1 }}
         transition={{ duration: 0.36, ease: [0.34, 1.56, 0.64, 1] }}
       >
         <i aria-hidden="true">{view.direction === 1 ? '↻' : '↺'}</i>
-        {view.direction === 1 ? 'left' : 'right'}
+        {view.direction === 1 ? t('direction.left') : t('direction.right')}
       </motion.span>
       {view.activeColor && (
         <span
@@ -677,7 +699,7 @@ function TableBadges({ view }: { view: WildTableView }) {
           style={{ '--wild-color': COLOR_SWATCH[view.activeColor] } as CSSProperties}
         >
           <i aria-hidden="true" />
-          {view.activeColor}
+          {t(COLOR_KEY[view.activeColor])}
         </span>
       )}
       {view.pendingDraw > 0 && <span className={wildStyles.drawChip}>+{view.pendingDraw}</span>}
@@ -694,6 +716,7 @@ function Piles({
   busy: boolean;
   onDraw?: () => void;
 }) {
+  const t = useT();
   const deal = useDealPiles();
   const visibleDiscard = [...(deal.discardReady ? view.discard : [])].reverse();
   const stockCount = view.stockCount + deal.pendingStockCards;
@@ -714,14 +737,14 @@ function Piles({
       >
         {view.legal.draw && !busy && (
           <span className={wildStyles.drawHint} aria-hidden="true">
-            Tap to draw
+            {t('table.tapToDraw')}
           </span>
         )}
       </StockPile>
       <div
         data-zone="discard"
         className={`${tableStyles.pileButton} ${tableStyles.discardPile}`}
-        aria-label="Discard pile"
+        aria-label={t('table.discardPile')}
       >
         {visibleDiscard.map((card, index) => (
           <WildCard key={`${card}:${index}`} card={card} rotation={discardRotation(card, index)} />
@@ -742,6 +765,7 @@ function LocalHand({
 }) {
   const deal = useDealPhase();
   const revealed = useDealVisibleCards(view.hand, view.localSeat);
+  const t = useT();
   const plannedHand = orderedHand(revealed, wildpileCatalog.handOrder);
   const visibleHand = useAdmittedHand(plannedHand);
   const canChoose = view.legal.playCards.length > 0 && !busy;
@@ -750,7 +774,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
       liftCard={view.drawnCard}
@@ -786,8 +810,9 @@ function LocalHand({
  * four wedges, so the choice reads as the deck's own color ring.
  */
 function ColorChooser({ onChooseColor }: { onChooseColor?: (color: WildpileColor) => void }) {
+  const t = useT();
   return (
-    <div className={wildStyles.chooser} role="dialog" aria-label="Choose a color">
+    <div className={wildStyles.chooser} role="dialog" aria-label={t('table.chooseColor')}>
       <motion.div
         className={wildStyles.wheel}
         data-testid="color-wheel"
@@ -803,12 +828,12 @@ function ColorChooser({ onChooseColor }: { onChooseColor?: (color: WildpileColor
             data-wedge={index}
             data-color={color}
             style={{ '--wild-color': COLOR_SWATCH[color] } as CSSProperties}
-            aria-label={`Choose ${color}`}
+            aria-label={t('table.chooseColorName', { color: t(COLOR_KEY[color]) })}
             onClick={() => onChooseColor?.(color)}
           />
         ))}
         <span className={wildStyles.wheelHub} aria-hidden="true">
-          Call it
+          {t('table.callIt')}
         </span>
       </motion.div>
     </div>
@@ -829,6 +854,7 @@ function PickupCounter({
   fxKey: string | number;
   players: readonly WildSeatView[];
 }) {
+  const t = useT();
   const count = useWildPickupCount(pickup, fxKey);
   const target = players.find((player) => player.seat === pickup?.seat);
   const mine = target?.isLocal ?? false;
@@ -854,7 +880,7 @@ function PickupCounter({
             transition={{ duration: 0.24, ease: [0.34, 1.56, 0.64, 1] }}
           >
             <span className={wildStyles.pickupWho}>
-              {mine ? 'You pick up' : `${target?.name ?? 'They'} pick up`}
+              {mine ? t('table.youPickUp') : t('table.theyPickUp', { name: target?.name ?? '?' })}
             </span>
             {/* Keyed on the running total so each card that lands punches the
                 number rather than quietly replacing it. */}
@@ -873,7 +899,9 @@ function PickupCounter({
               ))}
             </span>
             <small className={wildStyles.pickupProgress}>
-              {count.left > 0 ? `${count.taken} of ${pickup.amount}` : PICKUP_DONE[pickup.reason]}
+              {count.left > 0
+                ? t('table.pickupProgress', { taken: count.taken, amount: pickup.amount })
+                : t(PICKUP_DONE[pickup.reason])}
             </small>
           </motion.div>
         )}
@@ -882,10 +910,10 @@ function PickupCounter({
   );
 }
 
-const PICKUP_DONE: Record<WildPickup['reason'], string> = {
-  penalty: 'Turn lost',
-  caught: 'No call made',
-  challenge: 'Challenge settled',
+const PICKUP_DONE: Record<WildPickup['reason'], MessageKey> = {
+  penalty: 'table.pickupPenalty',
+  caught: 'table.pickupCaught',
+  challenge: 'table.pickupChallenge',
 };
 
 /**
@@ -917,25 +945,22 @@ function ChallengePrompt({
   onAccept?: () => void;
   onStack?: () => void;
 }) {
+  const t = useT();
   const stackCard = challenge.stackCards[0] ?? null;
   return (
     <motion.div
       className={`${wildStyles.challengePrompt} ${wildStyles.urgentPanel}`}
       role="alertdialog"
-      aria-label="Challenge the Draw Four?"
+      aria-label={t('table.challengeDrawFour')}
       data-testid="challenge-prompt"
       initial={{ opacity: 0, y: 16, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.26, ease: [0.34, 1.56, 0.64, 1] }}
     >
-      <strong>{challenge.accusedName} played a Draw Four</strong>
+      <strong>{t('table.playedDrawFour', { name: challenge.accusedName })}</strong>
       <div className={wildStyles.challengeOdds}>
-        <span data-outcome="win">
-          Right <b>+{challenge.amount}</b> them
-        </span>
-        <span data-outcome="lose">
-          Wrong <b>+{challenge.penalty}</b> you
-        </span>
+        <span data-outcome="win">{t('table.challengeRight', { amount: challenge.amount })}</span>
+        <span data-outcome="lose">{t('table.challengeWrong', { amount: challenge.penalty })}</span>
       </div>
       <div className={wildStyles.challengeActions}>
         {stackCard && (
@@ -945,7 +970,7 @@ function ChallengePrompt({
             data-testid="stack-draw-four"
             onClick={onStack}
           >
-            Stack +{challenge.stackAdds} → {challenge.stackAmount}
+            {t('table.stackDraw', { adds: challenge.stackAdds, amount: challenge.stackAmount })}
           </button>
         )}
         <button
@@ -954,7 +979,7 @@ function ChallengePrompt({
           data-testid="challenge-draw-four"
           onClick={onChallenge}
         >
-          Call the bluff
+          {t('table.callBluff')}
         </button>
         <button
           type="button"
@@ -962,7 +987,7 @@ function ChallengePrompt({
           data-testid="accept-draw-four"
           onClick={onAccept}
         >
-          Take +{challenge.amount}
+          {t('table.takeAmount', { amount: challenge.amount })}
         </button>
       </div>
     </motion.div>
@@ -977,15 +1002,16 @@ function SwapChooser({
   view: WildTableView;
   onChooseTarget?: (seat: number) => void;
 }) {
+  const t = useT();
   const targets = view.players.filter((player) => view.legal.swapTargets.includes(player.seat));
   return (
-    <div className={wildStyles.chooser} role="dialog" aria-label="Choose a hand to take">
+    <div className={wildStyles.chooser} role="dialog" aria-label={t('table.chooseHandToTake')}>
       <div
         className={`${wildStyles.chooserPanel} ${wildStyles.urgentPanel}`}
         data-testid="swap-chooser"
       >
         <strong className="font-display text-lg font-extrabold text-hearth-50">
-          Take whose hand?
+          {t('table.whosHand')}
         </strong>
         <div className={wildStyles.swapRow}>
           {targets.map((player) => (
@@ -993,7 +1019,10 @@ function SwapChooser({
               key={player.seat}
               type="button"
               className={wildStyles.swapTarget}
-              aria-label={`Swap hands with ${player.name}, ${player.handCount} cards`}
+              aria-label={t('table.swapHandsWith', {
+                name: player.name,
+                cards: t.count('table.cardsCount', player.handCount),
+              })}
               onClick={() => onChooseTarget?.(player.seat)}
             >
               <AvatarBadge avatarId={player.avatarId} size="2.8rem" />

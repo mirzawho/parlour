@@ -6,7 +6,7 @@ import { MenuLink } from '@/components/menu/MenuLink';
 import { useMenuRouter } from '@/hooks/useMenuRouter';
 import { GameArt } from '@/components/GameArt';
 import { HowToPlayButton } from '@/components/HowToPlay';
-import { type GameCatalogEntry } from '@/lib/games';
+import { type GameCatalogEntry, getGame } from '@/lib/games';
 import { useLocalizedGames } from '@/lib/i18n/gameContent';
 import { filterGames } from '@/lib/gameSearch';
 import modeStyles from '@/styles/modes.module.css';
@@ -22,8 +22,16 @@ export default function GameSelectPage() {
   }, [nav]);
   // The shelf reads the localized catalog, so tiles, facts and the rules sheet
   // are all in the player's language — and search matches what they can see.
+  // The English shelf name rides along as an alias so it stays searchable.
   const games = useLocalizedGames();
-  const visibleGames = useMemo(() => filterGames(games, query), [games, query]);
+  const searchableGames = useMemo(
+    () => games.map((game) => ({ ...game, searchAliases: [getGame(game.id).name] })),
+    [games],
+  );
+  const visibleGames = useMemo(
+    () => filterGames(searchableGames, query).map(({ searchAliases: _aliases, ...game }) => game),
+    [searchableGames, query],
+  );
   const hasQuery = query.trim().length > 0;
   const resultLabel = hasQuery
     ? t.count('shelf.resultsFound', visibleGames.length)
@@ -64,6 +72,7 @@ export default function GameSelectPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('shelf.search')}
+            dir="auto"
             autoComplete="off"
             spellCheck={false}
             className={gameStyles.searchInput}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { preload } from 'react-dom';
 import { usePathname } from 'next/navigation';
+import { useT } from '@/lib/i18n';
 import s from '@/styles/splash.module.css';
 import { seededRandom } from '@/components/backgrounds/primitives';
 
@@ -58,6 +59,7 @@ const BURST = makeBurst(12);
 let shouldShowThisLoad: boolean | null = null;
 
 export function SplashScreen() {
+  const t = useT();
   preload('/parlour-logo-splash.svg', { as: 'image' });
   const pathname = usePathname();
   const [phase, setPhase] = useState<SplashPhase>('shown');
@@ -140,11 +142,11 @@ export function SplashScreen() {
       {/* eslint-disable-next-line @next/next/no-img-element -- static asset with baked-in SVG animation; next/image would proxy it needlessly */}
       <img className={s.logo} src="/parlour-logo-splash.svg" alt="" draggable={false} />
       <div className={s.vignette} />
-      <span className={s.hint}>click or tap to continue</span>
+      <span className={s.hint}>{t('splash.hint')}</span>
       <button
         type="button"
         className={s.dismissTarget}
-        aria-label="Continue to Parlour"
+        aria-label={t('splash.continue')}
         onPointerDown={dismiss}
         onClick={dismiss}
         data-testid="splash-screen-dismiss"

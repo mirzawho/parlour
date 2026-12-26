@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { prefersCalmMotion } from '@/lib/table/calm-motion';
 import { buildSpadesTimeline, type SpadesCue } from '@/lib/spades/fx';
 import { zonePoint } from '../fx-animation';
+import { useT } from '@/lib/i18n';
 import tableStyles from '@/styles/table.module.css';
 import styles from '@/styles/spades.module.css';
 
@@ -129,6 +130,7 @@ export function SpadesFxLayer({
   rootRef: RefObject<HTMLElement | null>;
   reduced?: boolean;
 }) {
+  const t = useT();
   const cues = useSpadesFxAnimation(fx, rootRef, fxKey, localSeat, reduced);
   return (
     <div className={tableStyles.fxLayer} aria-live="polite">
@@ -147,7 +149,7 @@ export function SpadesFxLayer({
                 } as CSSProperties
               }
             >
-              {cue.nil ? 'Nil!' : `Bids ${cue.bid ?? 0}`}
+              {cue.nil ? t('table.nilBang') : t('table.bidsCount', { bid: cue.bid ?? 0 })}
             </div>
           );
         }
@@ -159,9 +161,12 @@ export function SpadesFxLayer({
               className={styles.fxBanner}
               style={{ '--banner-accent': '#6f7fb0' } as CSSProperties}
             >
-              <strong>BIDS IN</strong>
+              <strong>{t('table.bidsIn')}</strong>
               <span>
-                {cue.contracts[0] ?? 0} vs {cue.contracts[1] ?? 0} · 13 tricks on the table
+                {t('table.contractsLine', {
+                  us: cue.contracts[0] ?? 0,
+                  them: cue.contracts[1] ?? 0,
+                })}
               </span>
             </div>
           );

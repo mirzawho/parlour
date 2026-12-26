@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LobbyChrome } from '@/components/multiplayer/LobbyChrome';
 import { RoomLobby } from '@/components/multiplayer/RoomLobby';
 import { HostRoomMatch } from '@/lib/games/RoomGameTable';
+import { useT } from '@/lib/i18n';
 import { createScreenFor, type CreateScreen } from '@/lib/rooms/createScreens';
 import type { MultiplayerGameId } from '@/lib/rooms/gameIds';
 import { useProfileStore } from '@/stores/profile';
@@ -86,6 +87,7 @@ function ActiveLobby({
   session: MultiplayerRoomSession;
   screen: CreateScreen;
 }) {
+  const t = useT();
   const snapshot = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
@@ -120,7 +122,7 @@ function ActiveLobby({
         onClick={leave}
         className="pill-soft chrome-nw absolute z-30 text-sm font-bold text-dusk-100 hover:text-hearth-200"
       >
-        ← Leave
+        {t('common.leaveArrow')}
       </Link>
       <LobbyChrome />
       <RoomLobby

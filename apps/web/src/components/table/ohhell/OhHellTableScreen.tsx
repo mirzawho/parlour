@@ -7,6 +7,8 @@ import { HandRail, HandRailCard } from '@/components/table/HandRail';
 import { AvatarBadge } from '@/components/AvatarBadge';
 import { OHHELL_SFX_PACK } from '@/lib/audio/sfx';
 import { useTableAudio } from '../fx-animation';
+import { useT, type MessageKey } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import {
   OpponentFan,
   SeatNameplate,
@@ -34,6 +36,13 @@ export interface OhHellTableScreenProps {
   onQuit?: () => void;
 }
 
+const SUIT_KEY: Record<string, MessageKey> = {
+  spades: 'solitaire.suit.spades',
+  hearts: 'solitaire.suit.hearts',
+  diamonds: 'solitaire.suit.diamonds',
+  clubs: 'solitaire.suit.clubs',
+};
+
 const SUIT_GLYPH: Record<string, string> = {
   spades: '♠',
   hearts: '♥',
@@ -53,6 +62,8 @@ export function OhHellTableScreen({
   onNextRound,
   onQuit,
 }: OhHellTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('ohhell');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(onQuit ?? (() => undefined));
   useTableAudio(fx, fxKey, OHHELL_SFX_PACK.id);
@@ -87,9 +98,9 @@ export function OhHellTableScreen({
   });
 
   if (error) {
-    return <TableErrorScreen headline="The Oh Hell table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Turning a card for trump…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.turningTrump')} />;
 
   const local = view.seats.find((seat) => seat.isLocal) ?? null;
   const others = view.seats.filter((seat) => !seat.isLocal);
@@ -101,17 +112,24 @@ export function OhHellTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill eyebrow="Oh Hell!" status={view.stageLabel}>
+        <TableTitlePill
+          eyebrow={game.name}
+          status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
+        >
           <span className={styles.contract} data-testid="ohhell-contract">
-            bid <b>{view.bidTotal}</b> of <b>{view.handSize}</b>
+            {t('table.bidOf', { bid: view.bidTotal, hand: view.handSize })}
             {view.bidTotal === view.handSize ? (
-              <em className={styles.evenWarning}> · nobody is safe</em>
+              <em className={styles.evenWarning}> · {t('table.nobodySafe')}</em>
             ) : null}
           </span>
         </TableTitlePill>
       }
     >
-      <TablePlayfield label="Oh Hell table" feltMark="O" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="O"
+        className={styles.playfield}
+      >
         <div className={styles.board} data-testid="ohhell-board">
           <ol className={styles.seats}>
             {others.map((seat) => (
@@ -140,14 +158,16 @@ export function OhHellTableScreen({
               {view.trumpCard ? (
                 <PlayingCard card={view.trumpCard} compact />
               ) : (
-                <span className={styles.noTrump} aria-label="No trump this round">
+                <span className={styles.noTrump} aria-label={t('table.noTrump')}>
                   no
                   <br />
                   trump
                 </span>
               )}
               <span className={styles.trumpLabel}>
-                {view.trumpSuit ? `${SUIT_GLYPH[view.trumpSuit] ?? ''} trump` : 'no trump'}
+                {view.trumpSuit
+                  ? `${SUIT_GLYPH[view.trumpSuit] ?? ''} ${t('table.trumpLabel')}`
+                  : t('table.noTrump')}
               </span>
             </div>
 
@@ -174,8 +194,8 @@ export function OhHellTableScreen({
           ) : null}
 
           {view.decision === 'trump' ? (
-            <div className={styles.actionRail} role="group" aria-label="Name trump">
-              <p className={styles.railPrompt}>The flip turned a Wizard — name trump.</p>
+            <div className={styles.actionRail} role="group" aria-label={t('table.nameTrump')}>
+              <p className={styles.railPrompt}>{t('table.flipWizard')}</p>
               <div className={styles.railButtons}>
                 {view.trumpChoices.map((suit) => (
                   <button
@@ -184,10 +204,12 @@ export function OhHellTableScreen({
                     className={styles.trumpButton}
                     disabled={busy}
                     onClick={() => onChooseTrump?.(suit)}
-                    aria-label={`Name ${suit} trump`}
+                    aria-label={t('table.nameSuitTrump', {
+                      suit: t(SUIT_KEY[suit] ?? 'table.trumpLabel'),
+                    })}
                   >
                     <span aria-hidden="true">{SUIT_GLYPH[suit] ?? ''}</span>
-                    <small>{suit}</small>
+                    <small>{t(SUIT_KEY[suit] ?? 'table.trumpLabel')}</small>
                   </button>
                 ))}
               </div>
@@ -203,7 +225,11 @@ export function OhHellTableScreen({
           ) : null}
         </div>
 
-        <HandRail count={view.hand.length} zone={`hand:${view.localSeat}`} label="Your hand">
+        <HandRail
+          count={view.hand.length}
+          zone={`hand:${view.localSeat}`}
+          label={t('table.yourHand')}
+        >
           {view.hand.map((card, index) => (
             <HandRailCard
               key={card}
@@ -214,7 +240,7 @@ export function OhHellTableScreen({
             >
               <PlayingCard
                 card={card}
-                actionLabel="Play"
+                actionLabel="card.playVerb"
                 disabled={busy || !playable.has(card)}
                 onClick={playable.has(card) ? () => onPlay?.(card) : undefined}
               />
@@ -226,20 +252,21 @@ export function OhHellTableScreen({
           <div
             className={styles.roundEnd}
             role="dialog"
-            aria-label={`Round ${view.round} scored`}
+            aria-label={t('table.roundScoredNo', { round: view.round })}
             data-testid="ohhell-round-end"
           >
-            <h2>Round {view.round} scored</h2>
+            <h2>{t('table.roundScoredNo', { round: view.round })}</h2>
             <ul>
               {view.seats.map((seat) => (
                 <li key={seat.seat} data-standing={seat.standing}>
-                  <b>{seat.name}</b> bid {seat.bid ?? 0}, took {seat.tricksWon} ·{' '}
+                  <b>{seat.name}</b>{' '}
+                  {t('table.bidTook', { bid: seat.bid ?? 0, took: seat.tricksWon })} ·{' '}
                   <span>{seat.score}</span>
                 </li>
               ))}
             </ul>
             <button type="button" className={styles.nextRound} onClick={() => onNextRound?.()}>
-              Deal round {Math.min(view.round + 1, view.rounds)}
+              {t('table.dealRound', { round: Math.min(view.round + 1, view.rounds) })}
             </button>
           </div>
         ) : null}
@@ -264,6 +291,7 @@ function ScorePips({
   seat: OhHellTableView['seats'][number];
   handSize: number;
 }) {
+  const t = useT();
   return (
     <p
       className={styles.pips}
@@ -272,15 +300,15 @@ function ScorePips({
     >
       <span className={styles.bid}>
         {seat.bid === null ? '—' : seat.bid}
-        <small>bid</small>
+        <small>{t('table.bidLabel')}</small>
       </span>
       <span className={styles.tricks}>
         {seat.tricksWon}
-        <small>of {handSize}</small>
+        <small>{t('table.ofCount', { count: handSize })}</small>
       </span>
       <span className={styles.score}>
         {seat.score}
-        <small>pts</small>
+        <small>{t('table.pts')}</small>
       </span>
     </p>
   );
@@ -299,15 +327,13 @@ function BidRail({
   busy: boolean;
   onBid?: (bid: number) => void;
 }) {
+  const t = useT();
   return (
-    <div className={styles.actionRail} role="group" aria-label="Place your bid">
+    <div className={styles.actionRail} role="group" aria-label={t('table.placeBid')}>
       <p className={styles.railPrompt}>
-        How many of the {handSize} will you take?
+        {t('table.howManyOf', { count: handSize })}
         {forbidden === null ? null : (
-          <em className={styles.hooked}>
-            {' '}
-            {forbidden} is hooked — the dealer cannot make it even.
-          </em>
+          <em className={styles.hooked}> {t('table.bidHooked', { bid: forbidden })}</em>
         )}
       </p>
       <div className={styles.railButtons}>
@@ -318,7 +344,7 @@ function BidRail({
             className={styles.bidButton}
             disabled={busy}
             onClick={() => onBid?.(bid)}
-            aria-label={`Bid ${bid}`}
+            aria-label={t('table.bidNumber', { bid })}
             data-testid={`ohhell-bid-${bid}`}
           >
             {bid}

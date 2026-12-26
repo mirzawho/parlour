@@ -106,6 +106,7 @@ test('offers every language it ships, in that language', async ({ page }) => {
   for (const [id, native] of [
     ['en', 'English'],
     ['es', 'Español'],
+    ['fa', 'فارسی'],
     ['fr', 'Français'],
     ['pt', 'Português'],
     ['zh', '简体中文'],
@@ -165,4 +166,112 @@ test('French and Portuguese reach both the chrome and the games', async ({ page 
   await expect(page.getByTestId('play')).toHaveText('Jogar');
   await page.goto('/games/');
   await expect(page.getByTestId('game-hearts')).toContainText('Copas');
+});
+
+test.describe('Persian', () => {
+  test('is selectable, sets fa-IR and rtl, persists, and switches back to ltr', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByTestId('language-button').click();
+    await page.getByTestId('language-option-fa').click();
+
+    await expect(page.getByTestId('play')).toHaveText('بازی');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    await page.reload();
+    await expect(page.getByTestId('play')).toHaveText('بازی');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    await page.goto('/profile/');
+    await expect(page.getByRole('heading', { name: 'پروفایل' })).toBeVisible();
+    await page.getByTestId('language-choice-en').click();
+    await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  });
+
+  test('a Persian device gets Persian without being asked', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'fa-IR' });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.getByTestId('play')).toHaveText('بازی');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await context.close();
+  });
+
+  test('translates the shelf, searches in Persian, and finds English aliases', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('language-button').click();
+    await page.getByTestId('language-option-fa').click();
+
+    await page.goto('/games/');
+    await expect(page.getByText('قفسهٔ بازی‌ها')).toBeVisible();
+    await expect(page.getByTestId('game-hearts')).toContainText('دل‌ها');
+    await expect(page.getByPlaceholder('جستجوی بازی‌ها…')).toBeVisible();
+
+    const search = page.getByPlaceholder('جستجوی بازی‌ها…');
+    await search.fill('پوکر');
+    await expect(page.getByTestId('game-poker')).toBeVisible();
+    await expect(page.getByTestId('game-hearts')).toBeHidden();
+
+    await search.fill('spades');
+    await expect(page.getByTestId('game-spades')).toBeVisible();
+  });
+
+  test('keeps Persian shelf tiles from overflowing and uses the bundled face', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('language-button').click();
+    await page.getByTestId('language-option-fa').click();
+    await page.goto('/games/');
+
+    const tile = page.getByTestId('game-hearts');
+    await expect(tile).toBeVisible();
+    const overflow = await tile.evaluate((el) => ({
+      x: el.scrollWidth - el.clientWidth,
+      y: el.scrollHeight - el.clientHeight,
+    }));
+    expect(overflow.x, 'shelf tile overflows horizontally in Persian').toBeLessThanOrEqual(1);
+    expect(overflow.y, 'shelf tile overflows vertically in Persian').toBeLessThanOrEqual(1);
+
+    const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    expect(family.toLowerCase()).toContain('persian');
+  });
+
+  test('reaches representative setup screens in Persian and RTL', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'parlour.locale.v1',
+        JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+      );
+    });
+
+    // One from each family the Issue names, not all 23: the shelf test above
+    // already boots every tile, and these are the setup surfaces with distinct
+    // carousels, seat pickers and daily panels.
+    for (const id of ['spades', 'wild', 'poker', 'gin', 'klondike', 'golf', 'cribbage']) {
+      await page.goto(`/${id}/`);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.locator('section[aria-label="چیدن میز"]')).toBeVisible({ timeout: 15_000 });
+    }
+  });
+
+  test('reaches representative tables in Persian and keeps their physical layout', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'parlour.locale.v1',
+        JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+      );
+    });
+
+    for (const route of ['/hearts/table/', '/wild/table/', '/gin/table/', '/klondike/table/']) {
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.locator('[data-table-screen]')).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('[data-zone]').first()).toBeVisible({ timeout: 15_000 });
+    }
+  });
 });

@@ -92,20 +92,20 @@ function InstallInstructions({
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-parlour-title"
-        className="panel-soft w-full max-w-md rounded-[1.8rem] p-5 text-left shadow-2xl sm:p-6"
+        className="panel-soft w-full max-w-md rounded-[1.8rem] p-5 text-start shadow-2xl sm:p-6"
       >
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local PWA icon is already optimized */}
           <img src="/icon-192.png" alt="" className="h-14 w-14 shrink-0 rounded-2xl shadow-lg" />
           <div className="min-w-0 flex-1">
             <p className="font-display text-xs font-bold uppercase tracking-[0.22em] text-hearth-200">
-              Keep a seat ready
+              {t('install.keepSeat')}
             </p>
             <h2
               id="install-parlour-title"
               className="font-display text-2xl font-extrabold text-dusk-50"
             >
-              Add parlour to your home screen
+              {t('install.homeTitle')}
             </h2>
           </div>
           <button
@@ -119,9 +119,7 @@ function InstallInstructions({
           </button>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-dusk-100/85">
-          It opens full-screen, works offline for solo play, and stays right beside your other apps.
-        </p>
+        <p className="mt-4 text-sm leading-relaxed text-dusk-100/85">{t('install.homeBody')}</p>
 
         <ol className="mt-5 space-y-3">
           <li className="flex items-center gap-3 rounded-2xl border border-dusk-200/15 bg-dusk-950/30 p-3">
@@ -138,11 +136,14 @@ function InstallInstructions({
               +
             </span>
             <span className="text-sm text-dusk-50">
-              <strong className="font-display">2.</strong> Choose{' '}
-              <span className="font-bold">
-                {isIos ? t('install.addToHome') : t('install.either')}
-              </span>
-              .
+              <strong className="font-display">2.</strong>{' '}
+              {interpolateParts(t('install.choose'), {
+                target: (
+                  <span key="target" className="font-bold">
+                    {isIos ? t('install.addToHome') : t('install.either')}
+                  </span>
+                ),
+              })}
             </span>
           </li>
           <li className="flex items-center gap-3 rounded-2xl border border-dusk-200/15 bg-dusk-950/30 p-3">
@@ -150,16 +151,22 @@ function InstallInstructions({
               ✓
             </span>
             <span className="text-sm text-dusk-50">
-              <strong className="font-display">3.</strong> Confirm with{' '}
-              {interpolateParts(t('install.tapEither'), {
-                add: (
-                  <span key="add" className="font-bold">
-                    {t('install.add')}
-                  </span>
-                ),
-                install: (
-                  <span key="install" className="font-bold">
-                    {t('install.install')}
+              <strong className="font-display">3.</strong>{' '}
+              {interpolateParts(t('install.confirm'), {
+                target: (
+                  <span key="target">
+                    {interpolateParts(t('install.tapEither'), {
+                      add: (
+                        <span key="add" className="font-bold">
+                          {t('install.add')}
+                        </span>
+                      ),
+                      install: (
+                        <span key="install" className="font-bold">
+                          {t('install.install')}
+                        </span>
+                      ),
+                    })}
                   </span>
                 ),
               })}

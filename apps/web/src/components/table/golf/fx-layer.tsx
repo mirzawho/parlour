@@ -5,6 +5,7 @@ import type { FxEvent } from '@parlour/engine';
 import { gsap } from 'gsap';
 import { PlayingCard } from '@/components/table/PlayingCard';
 import { TableCardFlight, useSolitaireNarration } from '@/components/table/shell';
+import { useT } from '@/lib/i18n';
 import { useTableAudio } from '@/components/table/fx-animation';
 import { prefersCalmMotion } from '@/lib/table/calm-motion';
 import styles from '@/styles/golf.module.css';
@@ -32,6 +33,7 @@ export function GolfFxLayer({
   reduced: boolean;
 }) {
   const flights = useMemo(() => planFlights(fx), [fx]);
+  const t = useT();
   useTableAudio(fx, fxKey, 'golf');
   useSolitaireNarration('golf', fx, fxKey);
 
@@ -93,7 +95,7 @@ export function GolfFxLayer({
         <div className={styles.winMoment} data-fx-cue="golf-win" aria-hidden="true">
           <span>♠</span>
           <span>♥</span>
-          <strong>Clear!</strong>
+          <strong>{t('solitaire.fxClear')}</strong>
           <span>♦</span>
           <span>♣</span>
         </div>

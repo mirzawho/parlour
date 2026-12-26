@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import styles from '@/styles/table.module.css';
 
 export type TablePlayfieldProps = {
@@ -56,12 +57,13 @@ export function TableActionRail({
 
 /** The shared "Your turn" whisper. Decorative: the phase line carries the text. */
 export function TableTurnIndicator({ className }: { className?: string } = {}) {
+  const t = useT();
   return (
     <span
       className={className ? `${styles.turnIndicator} ${className}` : styles.turnIndicator}
       aria-hidden="true"
     >
-      Your turn
+      {t('table.yourTurn')}
     </span>
   );
 }

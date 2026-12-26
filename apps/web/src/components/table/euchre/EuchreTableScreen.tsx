@@ -5,6 +5,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { euchreCatalog, type EuchreSuit } from '@parlour/game-euchre';
 import { AnimatePresence } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT, type MessageKey } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { EUCHRE_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { EUCHRE_MATCH_PACE_MS } from '@/lib/euchre/modes';
@@ -37,6 +39,17 @@ import styles from '@/styles/euchre.module.css';
 
 const { SUIT_GLYPH, SUIT_COLOR } = EUCHRE_SUIT_META;
 
+function teamLabelKey(label: string): MessageKey {
+  return label.startsWith('North') ? 'table.teamNorthSouth' : 'table.teamEastWest';
+}
+
+const SUIT_NAME_KEY: Record<EuchreSuit, MessageKey> = {
+  S: 'solitaire.suit.spades',
+  H: 'solitaire.suit.hearts',
+  D: 'solitaire.suit.diamonds',
+  C: 'solitaire.suit.clubs',
+};
+
 const TEAM_ACCENTS: [string, string] = ['#e29349', '#4ba1ba'];
 const ALL_SUITS: readonly EuchreSuit[] = ['S', 'H', 'D', 'C'];
 
@@ -57,6 +70,8 @@ export type EuchreTableScreenProps = {
 
 export function EuchreTableScreen(props: EuchreTableScreenProps) {
   const { view, error } = props;
+  const t = useT();
+  const game = useLocalizedGame('euchre');
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
   const [alonePending, setAlonePending] = useState(false);
@@ -92,11 +107,11 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Dealing the first hand…" />;
+    return <TableLoadingScreen copy={t('setup.busy.cuttingDeal')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -110,12 +125,15 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
         menu={menu}
         hud={
           <section className={styles.hudCluster}>
-            <TableTitlePill eyebrow="Euchre" status={view.stageLabel} />
+            <TableTitlePill
+              eyebrow={game.name}
+              status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
+            />
             <TeamScores view={view} />
           </section>
         }
       >
-        <TablePlayfield label="Euchre table" feltMark="E">
+        <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="E">
           {view.trump && (
             <div
               className={styles.trumpBadge}
@@ -189,28 +207,29 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
 }
 
 function TeamScores({ view }: { view: EuchreTableView }) {
+  const t = useT();
   return (
     <section
       className={styles.teamScores}
       data-team-scores
-      aria-label={`Team scores, first to ${view.targetScore}`}
+      aria-label={t('table.teamScoresTo', { target: view.targetScore })}
     >
-      <span className={styles.scoreTarget}>First to {view.targetScore}</span>
+      <span className={styles.scoreTarget}>{t('table.firstTo', { target: view.targetScore })}</span>
       {view.teams.map((team) => (
         <span
           key={team.team}
           className={styles.teamChip}
           data-maker={team.isMaker || undefined}
           style={{ '--team-accent': TEAM_ACCENTS[team.team] } as CSSProperties}
-          aria-label={`${team.label}: ${team.score} points and ${team.tricks} trick${team.tricks === 1 ? '' : 's'}`}
+          aria-label={t('table.teamScoreTricks', {
+            team: t(teamLabelKey(team.label)),
+            points: team.score,
+            tricks: t.count('table.tricksTaken', team.tricks),
+          })}
         >
           <strong>{team.score}</strong>
           <small aria-hidden="true">
-            {team.label
-              .split('–')
-              .map((side) => side.slice(0, 1))
-              .join('/')}{' '}
-            · {team.tricks} trick{team.tricks === 1 ? '' : 's'}
+            {t(teamLabelKey(team.label))} · {team.tricks} trick{team.tricks === 1 ? '' : 's'}
           </small>
         </span>
       ))}
@@ -227,6 +246,7 @@ function Seat({
   active: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = {
     '--seat-accent': avatar.accent,
@@ -257,17 +277,18 @@ function Seat({
         className={tableStyles.avatar}
       />
       <SeatNameplate name={player.name} isBot={player.isBot} />
-      {player.isDealer && <span className={styles.dealerChip}>dealer</span>}
-      {player.isSittingOut && <small className="sr-only">sitting out</small>}
+      {player.isDealer && <span className={styles.dealerChip}>{t('table.dealer')}</span>}
+      {player.isSittingOut && <small className="sr-only">{t('table.sittingOut')}</small>}
     </div>
   );
 }
 
 function CenterTable({ view, deal }: { view: EuchreTableView; deal: DealPresentation }) {
+  const t = useT();
   const showKitty = view.biddingRound === 1 && view.upcard !== null;
   return (
     <>
-      <div className={styles.trickZone} data-zone="trick" aria-label="Current trick">
+      <div className={styles.trickZone} data-zone="trick" aria-label={t('table.currentTrick')}>
         {view.trick.map((play) => (
           <span key={play.seat} className={styles.trickCard} data-seat={play.seat}>
             <PlayingCard card={play.card} />
@@ -277,12 +298,12 @@ function CenterTable({ view, deal }: { view: EuchreTableView; deal: DealPresenta
       {showKitty && (
         <>
           <div className={styles.kitty}>
-            <span className={styles.kittyStack} aria-label="Kitty">
+            <span className={styles.kittyStack} aria-label={t('table.kitty')}>
               {[0, 1, 2].map((index) => (
                 <PlayingCard key={index} faceDown compact />
               ))}
             </span>
-            <span className={styles.kittyLabel}>kitty</span>
+            <span className={styles.kittyLabel}>{t('table.kitty')}</span>
           </div>
           <div className={styles.upcard}>
             {!deal.discardReady ? (
@@ -290,7 +311,7 @@ function CenterTable({ view, deal }: { view: EuchreTableView; deal: DealPresenta
             ) : (
               <PlayingCard card={view.upcard ?? undefined} rotation={-4} />
             )}
-            <span className={styles.upcardLabel}>turn it up?</span>
+            <span className={styles.upcardLabel}>{t('table.turnItUp')}</span>
           </div>
         </>
       )}
@@ -313,6 +334,7 @@ function LocalHand({
   onDiscard?: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     euchreCatalog.handOrder,
@@ -325,7 +347,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >
@@ -369,6 +391,7 @@ function BidRail({
   onCallTrump?: (suit: EuchreSuit, alone: boolean) => void;
   onPass?: () => void;
 }) {
+  const t = useT();
   const allowAlone = view.rules.goingAlone;
   const suits = useMemo(
     () =>
@@ -380,14 +403,14 @@ function BidRail({
 
   if (view.decision === 'order-up') {
     return (
-      <div className={styles.bidRail} role="group" aria-label="Bidding decision">
-        <p className={styles.bidPrompt}>The dealer turned up a card — order it up?</p>
+      <div className={styles.bidRail} role="group" aria-label={t('table.biddingDecision')}>
+        <p className={styles.bidPrompt}>{t('table.euchreOrderPrompt')}</p>
         <button
           type="button"
           className={`btn-fat ${styles.bidAction}`}
           onClick={() => onOrderUp?.(false)}
         >
-          Order it up
+          {t('table.orderItUp')}
         </button>
         {allowAlone && (
           <button
@@ -397,7 +420,7 @@ function BidRail({
             onClick={onAloneToggle}
             aria-pressed={alonePending}
           >
-            Go alone?
+            {t('table.goAlone')}
           </button>
         )}
         <button
@@ -405,7 +428,7 @@ function BidRail({
           className={`btn-fat btn-fat--ghost ${styles.bidAction}`}
           onClick={onPass}
         >
-          Pass
+          {t('table.pass')}
         </button>
       </div>
     );
@@ -413,8 +436,8 @@ function BidRail({
 
   if (view.decision === 'call-trump') {
     return (
-      <div className={styles.bidRail} role="group" aria-label="Name trump">
-        <p className={styles.bidPrompt}>Name trump — anything but the turned-down suit</p>
+      <div className={styles.bidRail} role="group" aria-label={t('table.nameTrump')}>
+        <p className={styles.bidPrompt}>{t('table.nameTrumpPrompt')}</p>
         <div className={styles.suitRow}>
           {(view.callSuits.length > 0 ? uniqueSuits(view.callSuits) : suits).map((suit) => (
             <button
@@ -422,7 +445,7 @@ function BidRail({
               type="button"
               className={styles.suitPick}
               style={{ '--suit-color': SUIT_COLOR[suit] } as CSSProperties}
-              aria-label={`Call ${suitLabel(suit)}`}
+              aria-label={t('table.callSuitOption', { suit: t(SUIT_NAME_KEY[suit]) })}
               onClick={() => onCallTrump?.(suit, alonePending)}
             >
               {SUIT_GLYPH[suit]}
@@ -437,17 +460,17 @@ function BidRail({
             onClick={onAloneToggle}
             aria-pressed={alonePending}
           >
-            Go alone?
+            {t('table.goAlone')}
           </button>
         )}
-        {!view.canPass && <p className={styles.bidPrompt}>Stick the dealer — you must call!</p>}
+        {!view.canPass && <p className={styles.bidPrompt}>{t('table.stickDealer')}</p>}
         {view.canPass && (
           <button
             type="button"
             className={`btn-fat btn-fat--ghost ${styles.bidAction}`}
             onClick={onPass}
           >
-            Pass
+            {t('table.pass')}
           </button>
         )}
       </div>
@@ -457,7 +480,7 @@ function BidRail({
   if (view.decision === 'dealer-discard') {
     return (
       <div className={styles.bidRail} role="status">
-        <p className={styles.bidPrompt}>Pick a card from your hand to bury face down</p>
+        <p className={styles.bidPrompt}>{t('table.buryCard')}</p>
       </div>
     );
   }

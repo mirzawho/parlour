@@ -1,15 +1,23 @@
 import type { CSSProperties } from 'react';
 import { isVeilHandle } from '@parlour/engine';
+import { useT, type MessageKey, type Translator } from '@/lib/i18n';
 import styles from '@/styles/table.module.css';
 
-const SUITS: Record<string, { glyph: string; name: string }> = {
-  S: { glyph: '♠', name: 'spades' },
-  H: { glyph: '♥', name: 'hearts' },
-  D: { glyph: '♦', name: 'diamonds' },
-  C: { glyph: '♣', name: 'clubs' },
+const SUITS: Record<string, { glyph: string; key: MessageKey }> = {
+  S: { glyph: '♠', key: 'solitaire.suit.spades' },
+  H: { glyph: '♥', key: 'solitaire.suit.hearts' },
+  D: { glyph: '♦', key: 'solitaire.suit.diamonds' },
+  C: { glyph: '♣', key: 'solitaire.suit.clubs' },
 };
 
 const RANKS = ['?', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+const RANK_KEYS: Readonly<Record<string, MessageKey>> = {
+  A: 'card.rank.ace',
+  J: 'card.rank.jack',
+  Q: 'card.rank.queen',
+  K: 'card.rank.king',
+};
 
 /** Pinochle (and any double-deck) ids: `SQ-1`, `S10-0`, `HA-1`. */
 const COPY_ID = /^([SHDC])(A|K|Q|J|10|[2-9])-\d+$/;
@@ -38,7 +46,7 @@ export type PlayingCardProps = {
   rotation?: number;
   onClick?: () => void;
   /** Verb announced before the card name when this card is interactive. */
-  actionLabel?: string;
+  actionLabel?: MessageKey;
 };
 
 export function PlayingCard({
@@ -49,8 +57,9 @@ export function PlayingCard({
   disabled = false,
   rotation = 0,
   onClick,
-  actionLabel = 'Discard',
+  actionLabel = 'card.discard',
 }: PlayingCardProps) {
+  const t = useT();
   /*
    * A veiled handle names a card this client cannot read yet — the one in the
    * air on a draw, before the peel that opens it lands. There is no face to
@@ -84,6 +93,8 @@ export function PlayingCard({
    * highlight a selected card.
    */
   const chassis = { 'data-card-chassis': '' };
+  const faceDownLabel = t('card.faceDown');
+  const label = parsed ? cardLabel(parsed, t) : (card ?? '');
 
   if (onClick) {
     return (
@@ -95,7 +106,7 @@ export function PlayingCard({
         onClick={onClick}
         disabled={disabled}
         aria-label={
-          faceDown ? 'Face-down card' : `${actionLabel} ${parsed?.label ?? card ?? 'card'}`
+          faceDown ? faceDownLabel : t('card.action', { action: t(actionLabel), card: label })
         }
       >
         <CardContents parsed={parsed} faceDown={faceDown} />
@@ -108,14 +119,29 @@ export function PlayingCard({
       className={className}
       style={style}
       {...chassis}
-      aria-label={faceDown ? 'Face-down card' : parsed?.label}
+      aria-label={faceDown ? faceDownLabel : label}
     >
       <CardContents parsed={parsed} faceDown={faceDown} />
     </span>
   );
 }
 
-type ParsedCard = { rank: string; glyph: string; red: boolean; label: string; ink?: string };
+type ParsedCard = {
+  rank: string;
+  glyph: string;
+  red: boolean;
+  label?: string;
+  suit?: MessageKey;
+  ink?: string;
+};
+
+/** A standard card reads in the catalogue's own order; a pack face keeps its label. */
+function cardLabel(parsed: ParsedCard, t: Translator): string {
+  if (parsed.label !== undefined) return parsed.label;
+  if (!parsed.suit) return parsed.rank;
+  const rank = RANK_KEYS[parsed.rank] ? t(RANK_KEYS[parsed.rank]!) : parsed.rank;
+  return t('card.label', { rank, suit: t(parsed.suit) });
+}
 
 /**
  * Ink for a pack's own colour names. A four-colour deck has no suits to lean
@@ -152,7 +178,7 @@ function parseCard(card: string): ParsedCard {
       rank,
       glyph: suit.glyph,
       red: suitLetter === 'H' || suitLetter === 'D',
-      label: `${rank} of ${suit.name}`,
+      suit: suit.key,
     };
   }
 
@@ -164,7 +190,7 @@ function parseCard(card: string): ParsedCard {
     rank,
     glyph: suit.glyph,
     red: card[0] === 'H' || card[0] === 'D',
-    label: `${rank} of ${suit.name}`,
+    suit: suit.key,
   };
 }
 

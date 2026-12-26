@@ -24,6 +24,8 @@ import {
   useGameTextSurface,
   useTableMenu,
 } from '@/components/table/shell';
+import { useT, type MessageKey } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useProfileStore } from '@/stores/profile';
 import { klondikeCatalog } from '@parlour/game-klondike';
 import {
@@ -45,6 +47,13 @@ import {
 import type { KlondikeDailyResult } from '@/stores/klondikeStats';
 import { KlondikeFxLayer } from './fx-layer';
 import styles from '@/styles/klondike.module.css';
+
+const SUIT_KEY: Record<KlondikeSuit, MessageKey> = {
+  spades: 'solitaire.suit.spades',
+  hearts: 'solitaire.suit.hearts',
+  diamonds: 'solitaire.suit.diamonds',
+  clubs: 'solitaire.suit.clubs',
+};
 
 const SUIT_GLYPHS: Record<KlondikeSuit, string> = {
   spades: '♠',
@@ -71,6 +80,7 @@ export interface KlondikeTableScreenProps {
 }
 
 export function KlondikeTableScreen(props: KlondikeTableScreenProps) {
+  const t = useT();
   const profileReduced = useProfileStore((state) => state.settings.reducedMotion);
   const reducedMotion = useCalmMotion(profileReduced);
   const deal = useKlondikeDealPresentation(props.fx, props.fxKey, reducedMotion);
@@ -151,11 +161,9 @@ export function KlondikeTableScreen(props: KlondikeTableScreenProps) {
   });
 
   if (props.error) {
-    return (
-      <TableErrorScreen headline="The solitaire table lost the thread." message={props.error} />
-    );
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={props.error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Laying out seven columns…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingTable')} />;
   return (
     <ReadyKlondikeTable
       {...props}
@@ -202,6 +210,8 @@ function ReadyKlondikeTable({
   setShowHint: (visible: boolean) => void;
 }) {
   const rootRef = useRef<HTMLElement>(null);
+  const t = useT();
+  const game = useLocalizedGame('klondike');
   const menu = useTableMenu(onQuit ?? (() => undefined));
   const targets = useMemo(() => targetsForSelection(view, selection), [selection, view]);
   const hintText = showHint ? describeHint(view.hint, view) : null;
@@ -240,26 +250,32 @@ function ReadyKlondikeTable({
       menu={menu}
       hud={
         <TableTitlePill
-          eyebrow="Klondike"
+          eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : `${view.mode} · Draw ${view.drawCount}`
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : `${view.mode} · Draw ${view.drawCount}`
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >
           <span className={styles.metrics}>
-            <b>{view.moves}</b> moves · <b>{formatTime(elapsedMs)}</b>
+            <b>{view.moves}</b> {t('table.moves')} · <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
       howToPlay={{
         doc: klondikeCatalog.howToPlay,
-        title: 'Klondike',
-        subtitle: 'the solitaire classic',
+        title: game.name,
+        subtitle: game.subtitle,
       }}
     >
-      <TablePlayfield label="Klondike table" feltMark="K" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="K"
+        className={styles.playfield}
+      >
         <div
           className={styles.board}
           data-testid="klondike-board"
@@ -268,7 +284,7 @@ function ReadyKlondikeTable({
         >
           <div className={styles.topRow}>
             <div className={styles.stockWaste}>
-              <PileLabel label={`Stock · ${view.stockCount}`}>
+              <PileLabel label={t('table.stockLabel', { count: view.stockCount })}>
                 <button
                   type="button"
                   className={styles.pileButton}
@@ -281,7 +297,7 @@ function ReadyKlondikeTable({
                   aria-label={
                     stockMove?.id === 'stock.recycle'
                       ? 'Recycle waste to stock'
-                      : `Draw ${view.drawCount} from stock`
+                      : t('table.drawFromStock', { count: view.drawCount })
                   }
                 >
                   {view.stockCount > 0 ? (
@@ -292,7 +308,7 @@ function ReadyKlondikeTable({
                   <span className={styles.pileCount}>{view.stockCount}</span>
                 </button>
               </PileLabel>
-              <PileLabel label={`Waste · ${view.waste.length}`}>
+              <PileLabel label={`${t('table.wasteLabel')} · ${view.waste.length}`}>
                 <div
                   className={styles.pileButton}
                   data-zone="waste"
@@ -313,11 +329,11 @@ function ReadyKlondikeTable({
                         card={view.waste.at(-1)}
                         onClick={() => selectCard('waste', view.waste.at(-1)!)}
                         disabled={!ready}
-                        actionLabel="Select"
+                        actionLabel="card.select"
                       />
                     </div>
                   ) : (
-                    <span className={styles.emptyPile} aria-label="Empty waste">
+                    <span className={styles.emptyPile} aria-label={t('solitaire.emptyWaste')}>
                       ·
                     </span>
                   )}
@@ -331,7 +347,7 @@ function ReadyKlondikeTable({
                 className={styles.runPicker}
                 data-testid="klondike-run-picker"
                 role="toolbar"
-                aria-label="Movable tableau runs"
+                aria-label={t('solitaire.movableRuns')}
               >
                 {runHeads.map((run) => (
                   <button
@@ -344,7 +360,11 @@ function ReadyKlondikeTable({
                     aria-pressed={
                       selection?.from === `tableau:${run.from}` && selection.card === run.card
                     }
-                    aria-label={`Select ${cardLabel(run.card)} from tableau column ${run.from + 1}, ${run.count} card${run.count === 1 ? '' : 's'}`}
+                    aria-label={t('solitaire.selectTableau', {
+                      card: cardLabel(run.card),
+                      column: run.from + 1,
+                      cards: t.count('table.cardsCount', run.count),
+                    })}
                     onClick={() => selectCard(`tableau:${run.from}`, run.card)}
                     disabled={!ready}
                   >
@@ -357,13 +377,16 @@ function ReadyKlondikeTable({
               </div>
             ) : null}
 
-            <div className={styles.foundations} aria-label="Foundations">
+            <div className={styles.foundations} aria-label={t('solitaire.foundations')}>
               {SUITS.map((suit) => {
                 const zone = `foundation:${suit}` as const;
                 const top = view.foundations[suit].at(-1);
                 const legalTarget = targets.includes(zone);
                 return (
-                  <PileLabel key={suit} label={`${suit} · ${view.foundations[suit].length}`}>
+                  <PileLabel
+                    key={suit}
+                    label={`${t(SUIT_KEY[suit])} · ${view.foundations[suit].length}`}
+                  >
                     <div
                       className={styles.pileButton}
                       data-zone={zone}
@@ -380,7 +403,7 @@ function ReadyKlondikeTable({
                               if (!actOnTarget(zone)) selectCard(zone, top);
                             }}
                             disabled={!ready}
-                            actionLabel={legalTarget ? 'Move to' : 'Select'}
+                            actionLabel={legalTarget ? 'card.moveTo' : 'card.select'}
                           />
                         </div>
                       ) : (
@@ -389,7 +412,7 @@ function ReadyKlondikeTable({
                           className={styles.emptyFoundation}
                           onClick={() => actOnTarget(zone)}
                           disabled={!ready || !legalTarget}
-                          aria-label={`Empty ${suit} foundation${legalTarget ? ', move selected card here' : ''}`}
+                          aria-label={`${t('solitaire.emptyFoundation', { suit: t(SUIT_KEY[suit]) })}${legalTarget ? t('solitaire.moveCardHere') : ''}`}
                         >
                           {SUIT_GLYPHS[suit]}
                         </button>
@@ -402,7 +425,7 @@ function ReadyKlondikeTable({
             </div>
           </div>
 
-          <div className={styles.tableau} aria-label="Tableau">
+          <div className={styles.tableau} aria-label={t('solitaire.tableau')}>
             {view.tableau.map((column, columnIndex) => (
               <TableauColumn
                 key={columnIndex}
@@ -436,17 +459,21 @@ function ReadyKlondikeTable({
             role="status"
           >
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
-            <h2>Table cleared</h2>
+            <h2>{t('solitaire.tableCleared')}</h2>
             <p>
               {view.moves} moves · {formatTime(elapsedMs)}
             </p>
-            {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
+            {view.mode === 'daily' ? (
+              <strong>
+                {t('solitaire.daily')} · {view.dailyKey}
+              </strong>
+            ) : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
-              Play this deal again
+              {t('solitaire.playDealAgain')}
             </button>
             {view.mode !== 'daily' ? (
               <button type="button" className="btn-fat btn-fat--teal" onClick={onNewDeal}>
-                New deal
+                {t('solitaire.newDeal')}
               </button>
             ) : null}
           </section>
@@ -469,7 +496,7 @@ function ReadyKlondikeTable({
           onClick={() => setShowHint(true)}
           disabled={!canOfferSolitaireHint(deal.dealing, view)}
         >
-          Hint
+          {t('solitaire.hint')}
         </button>
         <button
           type="button"
@@ -477,7 +504,7 @@ function ReadyKlondikeTable({
           data-testid="klondike-restart"
           onClick={onRestart}
         >
-          Restart
+          {t('solitaire.restart')}
         </button>
         {view.mode !== 'daily' ? (
           <button
@@ -486,11 +513,11 @@ function ReadyKlondikeTable({
             data-testid="klondike-new-deal"
             onClick={onNewDeal}
           >
-            New deal
+            {t('solitaire.newDeal')}
           </button>
         ) : (
           <span className={styles.dailyChip} data-testid="klondike-daily">
-            Daily
+            {t('solitaire.daily')}
           </span>
         )}
         {view.canFinish ? (
@@ -500,7 +527,7 @@ function ReadyKlondikeTable({
             data-testid="klondike-finish"
             onClick={onFinish}
           >
-            Finish
+            {t('solitaire.finish')}
           </button>
         ) : null}
       </TableActionRail>
@@ -531,6 +558,7 @@ function TableauColumn({
   onCard: (card: string) => void;
   onTarget: () => void;
 }) {
+  const t = useT();
   const visibleDown = Math.min(down, visible);
   const showUp = visible > down;
   const zone = `tableau:${index}` as const;
@@ -547,14 +575,14 @@ function TableauColumn({
         className={styles.columnTarget}
         onClick={onTarget}
         disabled={!ready || !legalTarget}
-        aria-label={`Tableau column ${index + 1}${legalTarget ? ', move selected cards here' : ''}`}
+        aria-label={`${t('solitaire.tableauColumn', { column: index + 1 })}${legalTarget ? t('solitaire.moveCardsHere') : ''}`}
       />
       {Array.from({ length: visibleDown }, (_, cardIndex) => (
         <span
           key={`down:${cardIndex}`}
           className={styles.tableauCard}
           data-face-down
-          aria-label="Face-down card"
+          aria-label={t('card.faceDown')}
           style={{ ['--card-row' as string]: cardIndex, ['--face-row' as string]: 0 }}
         >
           <PlayingCard faceDown />
@@ -577,7 +605,7 @@ function TableauColumn({
                 card={card}
                 onClick={() => onCard(card)}
                 disabled={!ready}
-                actionLabel="Select"
+                actionLabel="card.select"
               />
             </div>
           ))

@@ -132,7 +132,7 @@ function WinnableToggle({
         disabled={disabled}
         data-testid="klondike-winnable-only"
         onClick={() => onChange(!checked)}
-        className="pill-soft flex items-center gap-2.5 py-1.5 pl-2 pr-4 text-sm font-bold text-dusk-100 transition-transform duration-150 ease-pop hover:-translate-y-0.5 hover:text-hearth-200 disabled:pointer-events-none disabled:opacity-60"
+        className="pill-soft flex items-center gap-2.5 py-1.5 ps-2 pe-4 text-sm font-bold text-dusk-100 transition-transform duration-150 ease-pop hover:-translate-y-0.5 hover:text-hearth-200 disabled:pointer-events-none disabled:opacity-60"
       >
         <span
           aria-hidden="true"

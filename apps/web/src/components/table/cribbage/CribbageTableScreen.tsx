@@ -12,6 +12,8 @@ import { ArrivalProvider, useAdmittedHand } from '@/lib/table/arrival-presentati
 import { type DealPresentation, useDealPresentation } from '@/lib/table/deal-presentation';
 import { type FxCue } from '@/lib/table/fx-motion';
 import { useTableAudio } from '../fx-animation';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { HandRail, HandRailCard } from '../HandRail';
 import { PlayingCard } from '../PlayingCard';
 import { StockStack } from '../StockStack';
@@ -46,6 +48,8 @@ export interface CribbageTableScreenProps {
 }
 
 export function CribbageTableScreen(props: CribbageTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('cribbage');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -78,11 +82,11 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The cribbage table lost the count." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Drilling the peg holes…" />;
+    return <TableLoadingScreen copy={t('setup.busy.settingPegs')} />;
   }
 
   const tableBusy = (props.busy ?? false) || deal.dealing;
@@ -93,10 +97,15 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
         className={styles.screen}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow="Cribbage" status={phaseCopy(view)} />}
-        howToPlay={{ doc: cribbageHowToPlay, title: 'Cribbage', subtitle: 'the pegging race' }}
+        hud={
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? phaseCopy(view) : t('table.inPlay')}
+          />
+        }
+        howToPlay={{ doc: cribbageHowToPlay, title: game.name, subtitle: game.subtitle }}
       >
-        <TablePlayfield label="Cribbage table">
+        <TablePlayfield label={t('table.playfield', { game: game.name })}>
           <div className={styles.feltMonogram} aria-hidden="true">
             121
           </div>
@@ -121,12 +130,12 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
         <TableActionRail className={styles.actionRail}>
           {view.legal.cut && (
             <button type="button" className="btn-fat" disabled={tableBusy} onClick={props.onCut}>
-              Cut the starter
+              {t('table.cutStarter')}
             </button>
           )}
           {view.legal.claim && (
             <button type="button" className="btn-fat" disabled={tableBusy} onClick={props.onClaim}>
-              Claim points
+              {t('table.claimPoints')}
             </button>
           )}
           {view.legal.steal && (
@@ -136,7 +145,7 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
               disabled={tableBusy}
               onClick={props.onSteal}
             >
-              Muggins!
+              {t('table.muggins')}
             </button>
           )}
         </TableActionRail>
@@ -155,6 +164,7 @@ function phaseCopy(view: CribbageTableView): string {
 }
 
 function OpponentSeat({ view, deal }: { view: CribbageTableView; deal: DealPresentation }) {
+  const t = useT();
   const opponent = view.players.find((player) => !player.isLocal);
   if (!opponent) return null;
   const avatar = getAvatar(opponent.avatarId);
@@ -167,7 +177,7 @@ function OpponentSeat({ view, deal }: { view: CribbageTableView; deal: DealPrese
       animate={view.activeSeat === opponent.seat ? { scale: [1, 1.04, 1.015] } : { scale: 1 }}
       transition={{ duration: 0.24, ease: [0.34, 1.56, 0.64, 1] }}
     >
-      <div className={styles.opponentCards} aria-label={`${count} hidden cards`}>
+      <div className={styles.opponentCards} aria-label={t.count('table.hiddenCards', count)}>
         {Array.from({ length: Math.min(count, 6) }, (_, index) => (
           <PlayingCard
             key={index}
@@ -210,43 +220,46 @@ function ScoreLozenge({
 }
 
 function TableCards({ view, deal }: { view: CribbageTableView; deal: DealPresentation }) {
+  const t = useT();
   const pile = view.pile.slice(-5);
   return (
     <div className={styles.tableCards}>
       <div
         className={styles.stock}
         data-zone="stock"
-        aria-label={`${view.stockCount} cards in stock`}
+        aria-label={t('table.cardsInStock', {
+          cards: t.count('table.cardsCount', view.stockCount),
+        })}
       >
         <StockStack count={view.stockCount + deal.pendingStockCards} compact>
           <PlayingCard compact faceDown />
         </StockStack>
         <span className={styles.stockCount}>{view.stockCount + deal.pendingStockCards}</span>
       </div>
-      <div className={styles.starter} data-zone="discard" aria-label="Starter card">
+      <div className={styles.starter} data-zone="discard" aria-label={t('table.starterCard')}>
         {view.starter ? (
           <PlayingCard compact card={view.starter} />
         ) : (
-          <span className={styles.emptyCard}>cut</span>
+          <span className={styles.emptyCard}>{t('table.cut')}</span>
         )}
-        <small>starter</small>
+        <small>{t('table.starter')}</small>
       </div>
       <div
         className={styles.crib}
         data-zone="crib"
-        aria-label={`${view.cribCount} cards in the crib`}
+        aria-label={t('table.cardsInCrib', { cards: t.count('table.cardsCount', view.cribCount) })}
       >
         {view.cribCount > 0 ? (
           <PlayingCard compact faceDown />
         ) : (
-          <span className={styles.emptyCard}>crib</span>
+          <span className={styles.emptyCard}>{t('table.crib')}</span>
         )}
-        <small>{view.dealer === view.localSeat ? 'your crib' : 'their crib'}</small>
+        <small>{view.dealer === view.localSeat ? t('table.yourCrib') : t('table.theirCrib')}</small>
       </div>
       <div
         className={styles.pegPile}
         data-zone="peg"
-        aria-label={`Running count ${view.runningCount}`}
+        aria-label={t('table.runningCount', { count: view.runningCount })}
       >
         <output>{view.runningCount}</output>
         <div>
@@ -254,7 +267,7 @@ function TableCards({ view, deal }: { view: CribbageTableView; deal: DealPresent
             <PlayingCard key={`${card}:${index}`} compact card={card} rotation={(index - 2) * 4} />
           ))}
         </div>
-        <small>running count</small>
+        <small>{t('table.runningCountLabel')}</small>
       </div>
     </div>
   );
@@ -270,6 +283,7 @@ function LocalHand(
   const { view } = props;
   const local = view.players.find((player) => player.isLocal);
   const [selected, setSelected] = useState<readonly string[]>([]);
+  const t = useT();
   const plannedHand = orderedHand(
     props.deal.visibleCards(view.hand, view.localSeat),
     cribbageCatalog.handOrder,
@@ -307,7 +321,7 @@ function LocalHand(
       <HandRail
         count={visibleHand.length}
         zone={`hand:${view.localSeat}`}
-        label="Your cribbage hand"
+        label={t('table.yourHand')}
         dealState={dealStateAttr(props.deal)}
         fanPlan={plannedHand}
       >
@@ -335,7 +349,7 @@ function LocalHand(
                   <PlayingCard
                     card={card}
                     disabled={!interactive}
-                    actionLabel={discarding ? 'Discard' : 'Play'}
+                    actionLabel={discarding ? 'card.discard' : 'card.playVerb'}
                     onClick={() => (playable ? props.onPlay?.(card) : toggle(card))}
                   />
                 </span>
@@ -346,14 +360,16 @@ function LocalHand(
       </HandRail>
       {discarding && (
         <div className={styles.discardCommit}>
-          <span>{selectedVisible.length}/2 chosen</span>
+          <span>{t('table.chosenOf', { chosen: selectedVisible.length })}</span>
           <button
             type="button"
             className="btn-fat"
             disabled={!pairLegal || props.busy}
             onClick={() => pair && props.onDiscard?.(pair)}
           >
-            Slide to {view.dealer === view.localSeat ? 'your' : 'their'} crib
+            {t('table.slideToCrib', {
+              owner: view.dealer === view.localSeat ? t('table.ownerYour') : t('table.ownerTheir'),
+            })}
           </button>
         </div>
       )}
@@ -373,6 +389,7 @@ function boardPoint(score: number): Point {
 }
 
 function PeggingBoard({ view, fx }: { view: CribbageTableView; fx: readonly FxEvent[] }) {
+  const t = useT();
   const moves = new Map<number, { from: number; to: number }>();
   for (const event of fx) {
     if (event.kind !== 'cribbage.peg' || !isPayload(event.payload)) continue;
@@ -388,16 +405,16 @@ function PeggingBoard({ view, fx }: { view: CribbageTableView; fx: readonly FxEv
   );
   const skunk = boardPoint(90);
   return (
-    <div className={styles.boardWrap} aria-label="Cribbage pegging board">
+    <div className={styles.boardWrap} aria-label={t('table.peggingBoard')}>
       <svg className={styles.board} viewBox="0 0 750 188" role="img" aria-labelledby="board-title">
-        <title id="board-title">Pegging board, race to 121</title>
+        <title id="board-title">{t('table.peggingRace')}</title>
         <path
           className={styles.street}
           d="M54 34 H696 Q726 34 726 54 Q726 74 696 74 H54 Q24 74 24 94 Q24 114 54 114 H696 Q726 114 726 134 Q726 154 696 154 H34"
         />
         <line className={styles.skunkLine} x1={skunk.x} y1="96" x2={skunk.x} y2="172" />
         <text className={styles.skunkLabel} x={skunk.x - 4} y="181">
-          90 · skunk
+          90 · {t('table.skunk')}
         </text>
         {holes.map((hole) => (
           <g key={hole.score}>
@@ -447,7 +464,7 @@ function PeggingBoard({ view, fx }: { view: CribbageTableView; fx: readonly FxEv
             key={player.seat}
             style={{ '--peg-color': getAvatar(player.avatarId).accent } as CSSProperties}
           >
-            <i /> {player.isLocal ? 'You' : player.name} <b>{player.score}</b>
+            <i /> {player.isLocal ? t('common.you') : player.name} <b>{player.score}</b>
           </span>
         ))}
       </div>
@@ -522,6 +539,7 @@ function CribbageFxLayer({
 }
 
 function CribCue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
+  const t = useT();
   if (
     cue.type === 'deal' ||
     cue.type === 'flip' ||
@@ -543,7 +561,7 @@ function CribCue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
   if (cue.type === 'showdown') {
     return (
       <div data-fx-cue={cue.id} data-seat-burst={cue.seat} className={styles.showBurst}>
-        <small>The show</small>
+        <small>{t('table.theShow')}</small>
         <strong>{cue.handValue}</strong>
       </div>
     );

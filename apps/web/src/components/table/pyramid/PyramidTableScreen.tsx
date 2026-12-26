@@ -16,6 +16,8 @@ import {
   useGameTextSurface,
   useTableMenu,
 } from '@/components/table/shell';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useProfileStore } from '@/stores/profile';
 import {
   usePyramidDealPresentation,
@@ -54,6 +56,7 @@ export interface PyramidTableScreenProps {
 }
 
 export function PyramidTableScreen(props: PyramidTableScreenProps) {
+  const t = useT();
   const profileReduced = useProfileStore((state) => state.settings.reducedMotion);
   const reducedMotion = useCalmMotion(profileReduced);
   const deal = usePyramidDealPresentation(props.fx, props.fxKey, reducedMotion);
@@ -110,9 +113,9 @@ export function PyramidTableScreen(props: PyramidTableScreenProps) {
   });
 
   if (props.error) {
-    return <TableErrorScreen headline="The pyramid table lost the thread." message={props.error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={props.error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Laying out the pyramid…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingCards')} />;
   return (
     <ReadyPyramidTable
       {...props}
@@ -157,6 +160,8 @@ function ReadyPyramidTable({
   setShowHint: (visible: boolean) => void;
 }) {
   const rootRef = useRef<HTMLElement>(null);
+  const t = useT();
+  const game = useLocalizedGame('pyramid');
   const menu = useTableMenu(onQuit ?? (() => undefined));
   const hintText = showHint ? describeHint(view.hint) : null;
   const hintSource = showHint && view.hint ? sourceOfMove(view.hint.move) : null;
@@ -186,31 +191,38 @@ function ReadyPyramidTable({
       menu={menu}
       hud={
         <TableTitlePill
-          eyebrow="Pyramid"
+          eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : view.recyclesLimit === -1
-                ? 'Relaxed · unlimited passes'
-                : 'Classic · two recycles'
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : view.recyclesLimit === -1
+                  ? 'Relaxed · unlimited passes'
+                  : 'Classic · two recycles'
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >
           <span className={styles.metrics}>
-            <b>{view.leftover}</b> left · <b>{view.moves}</b> moves · <b>{formatTime(elapsedMs)}</b>
+            <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
+            <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
       howToPlay={{
         doc: pyramidCatalog.howToPlay,
-        title: 'Pyramid',
-        subtitle: 'pair to thirteen',
+        title: game.name,
+        subtitle: game.subtitle,
       }}
     >
-      <TablePlayfield label="Pyramid table" feltMark="P" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="P"
+        className={styles.playfield}
+      >
         <div className={styles.board} data-testid="pyramid-board" aria-busy={deal.dealing}>
           <div className={styles.topRow}>
-            <PileLabel label={`Stock · ${view.stockCount}`}>
+            <PileLabel label={t('table.stockLabel', { count: view.stockCount })}>
               <button
                 type="button"
                 className={styles.pileButton}
@@ -222,9 +234,7 @@ function ReadyPyramidTable({
                 onClick={() => stockMove && onDispatch?.(stockMove.id, stockMove.payload)}
                 disabled={!ready || !stockMove}
                 aria-label={
-                  stockMove?.id === 'stock.recycle'
-                    ? 'Recycle the waste'
-                    : 'Turn the next waste card'
+                  stockMove?.id === 'stock.recycle' ? 'Recycle the waste' : t('table.nextWasteCard')
                 }
               >
                 {view.stockCount > 0 ? (
@@ -235,7 +245,7 @@ function ReadyPyramidTable({
                 <span className={styles.pileCount}>{view.stockCount}</span>
               </button>
             </PileLabel>
-            <PileLabel label="Waste">
+            <PileLabel label={t('table.wasteLabel')}>
               <button
                 type="button"
                 className={styles.pileButton}
@@ -247,7 +257,7 @@ function ReadyPyramidTable({
                 data-testid="pyramid-waste"
                 onClick={() => choose('waste')}
                 disabled={!ready || view.waste.length === 0}
-                aria-label="Waste card"
+                aria-label={t('solitaire.wasteCard')}
               >
                 {view.waste.at(-1) ? (
                   <div
@@ -259,7 +269,7 @@ function ReadyPyramidTable({
                     <PlayingCard card={view.waste.at(-1)} compact />
                   </div>
                 ) : (
-                  <span className={styles.emptyPile} aria-label="Empty waste">
+                  <span className={styles.emptyPile} aria-label={t('solitaire.emptyWaste')}>
                     ·
                   </span>
                 )}
@@ -268,7 +278,7 @@ function ReadyPyramidTable({
             </PileLabel>
           </div>
 
-          <div className={styles.pyramid} aria-label="Pyramid">
+          <div className={styles.pyramid} aria-label={t('solitaire.pyramid')}>
             {view.pyramid.map((row, rowIndex) => (
               <div
                 key={rowIndex}
@@ -313,7 +323,7 @@ function ReadyPyramidTable({
                         compact
                         onClick={ready && free ? () => choose(source) : undefined}
                         disabled={!ready || !free}
-                        actionLabel="Pair"
+                        actionLabel="card.pair"
                       />
                     </div>
                   );
@@ -338,15 +348,16 @@ function ReadyPyramidTable({
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
             <h2>{view.stage === 'won' ? 'Pyramid cleared' : 'Pyramid complete'}</h2>
             <p>
-              {view.leftover} left · {view.moves} moves · {formatTime(elapsedMs)}
+              {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
+              {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
-              Play this pyramid again
+              {t('solitaire.playPyramidAgain')}
             </button>
             {view.mode !== 'daily' ? (
               <button type="button" className="btn-fat btn-fat--teal" onClick={onNewDeal}>
-                New pyramid
+                {t('solitaire.newPyramid')}
               </button>
             ) : null}
           </section>
@@ -369,7 +380,7 @@ function ReadyPyramidTable({
           onClick={() => setShowHint(true)}
           disabled={!canOfferSolitaireHint(deal.dealing, view)}
         >
-          Hint
+          {t('solitaire.hint')}
         </button>
         <button
           type="button"
@@ -377,7 +388,7 @@ function ReadyPyramidTable({
           data-testid="pyramid-restart"
           onClick={onRestart}
         >
-          Restart
+          {t('solitaire.restart')}
         </button>
         {view.mode !== 'daily' ? (
           <button
@@ -386,11 +397,11 @@ function ReadyPyramidTable({
             data-testid="pyramid-new-deal"
             onClick={onNewDeal}
           >
-            New pyramid
+            {t('solitaire.newPyramid')}
           </button>
         ) : (
           <span className={styles.dailyChip} data-testid="pyramid-daily">
-            Daily
+            {t('solitaire.daily')}
           </span>
         )}
       </TableActionRail>

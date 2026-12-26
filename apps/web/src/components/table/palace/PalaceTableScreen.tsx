@@ -6,6 +6,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { orderOf, palaceCatalog } from '@parlour/game-palace';
 import { type FxCue } from '@/lib/table/fx-motion';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { PALACE_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { PALACE_MATCH_PACE_MS } from '@/lib/palace/modes';
@@ -64,6 +66,8 @@ function isSameRank(cards: readonly string[]): boolean {
 }
 
 export function PalaceTableScreen(props: PalaceTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('palace');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -150,11 +154,11 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
   };
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Dealing the layers…" />;
+    return <TableLoadingScreen copy={t('setup.busy.stackingPiles')} />;
   }
 
   const compactRing = view.players.length > 4;
@@ -170,10 +174,15 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow="Palace" status={view.phaseLabel} />}
+        hud={
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          />
+        }
       >
         <TablePlayfield
-          label="Palace table"
+          label={t('table.playfield', { game: game.name })}
           feltMark="♜"
           className={compactRing ? tableStyles.compactRing : undefined}
           seatCount={view.players.length}
@@ -217,7 +226,7 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
 
           {swapping && !localBusy && (
             <div className={`${styles.swapBanner} panel-soft`} data-testid="swap-banner">
-              <strong>Swap &amp; ready</strong>
+              <strong>{t('table.swapReady')}</strong>
               <span className={styles.swapHint}>
                 {pendingSwaps.length > 0
                   ? `${pendingSwaps.length} swap${pendingSwaps.length === 1 ? '' : 's'} planned`
@@ -268,26 +277,26 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
                 disabled={!view.legal.pickup || localBusy}
                 onClick={props.onPickup}
               >
-                Pick up
+                {t('table.pickUp')}
               </button>
             </>
           )}
           {playingDown && (
             <>
-              <span className={styles.swapHint}>Flip a face-down card to play blind.</span>
+              <span className={styles.swapHint}>{t('table.flipBlindHint')}</span>
               <button
                 type="button"
                 className="btn-fat btn-fat--ghost"
                 disabled={!view.legal.pickup || localBusy}
                 onClick={props.onPickup}
               >
-                Pick up instead
+                {t('table.pickUpInstead')}
               </button>
             </>
           )}
           {swapping && (
             <button type="button" className="btn-fat" disabled={localBusy} onClick={confirmReady}>
-              Ready
+              {t('table.ready')}
             </button>
           )}
         </TableActionRail>
@@ -297,6 +306,7 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
 }
 
 function Seat({ player, active }: { player: PalaceTableView['players'][number]; active: boolean }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
 
@@ -326,21 +336,25 @@ function Seat({ player, active }: { player: PalaceTableView['players'][number]; 
       )}
       <div className={styles.seatBadges}>
         <span className={styles.scoreChip}>
-          {player.handCount} hand · {player.roundsWon} win{player.roundsWon === 1 ? '' : 's'}
+          {t('table.handWins', {
+            hand: t.count('table.cardsCount', player.handCount),
+            wins: t('table.wins', { count: player.roundsWon }),
+          })}
         </span>
-        <span className={styles.downChip}>{player.downCount} down</span>
+        <span className={styles.downChip}>{t('table.downCount', { count: player.downCount })}</span>
       </div>
     </motion.div>
   );
 }
 
 function CenterPile({ view, deal }: { view: PalaceTableView; deal: DealPresentation }) {
+  const t = useT();
   const cards = deal.discardReady ? view.pile.slice(-3) : [];
   return (
     <div className={styles.pileArea} data-center-pile>
       <div className={styles.pileStack} data-zone="pile">
         {cards.length === 0 && !deal.dealing && (
-          <span className={styles.emptyPileHint}>lead anything</span>
+          <span className={styles.emptyPileHint}>{t('table.leadAnything')}</span>
         )}
         {cards.map((card, index) => (
           <div key={`${card}-${index}`} className={styles.pileCard}>
@@ -349,7 +363,7 @@ function CenterPile({ view, deal }: { view: PalaceTableView; deal: DealPresentat
         ))}
         {view.floor !== null && (
           <span className={styles.floorChip} data-testid="floor-chip">
-            beat rank {view.floor}
+            {t('table.beatRank', { rank: view.floor })}
           </span>
         )}
       </div>
@@ -357,9 +371,9 @@ function CenterPile({ view, deal }: { view: PalaceTableView; deal: DealPresentat
         <div
           className={styles.burnTray}
           data-testid="burn-tray"
-          title="Cards burned out of the game"
+          title={t('table.cardsBurnedTitle')}
         >
-          <span>Burned</span>
+          <span>{t('table.burned')}</span>
           <span className={styles.burnTrayCount}>{view.burnCount}</span>
         </div>
       )}
@@ -390,6 +404,7 @@ function PersonalFurniture({
   onToggleUp: (card: string) => void;
   onFlipDown: (slot: number) => void;
 }) {
+  const t = useT();
   const local = view.players.find((player) => player.isLocal);
   const up = local?.up ?? [];
   const downCount = local?.downCount ?? 0;
@@ -398,7 +413,7 @@ function PersonalFurniture({
   return (
     <div className={styles.personalRow} data-zone="furniture">
       <div className={styles.furnitureGroup}>
-        <span className={styles.furnitureLabel}>Face-down</span>
+        <span className={styles.furnitureLabel}>{t('table.faceDown')}</span>
         <div className={styles.furnitureRow} data-zone={`down:${view.localSeat}`}>
           {Array.from({ length: downCount }, (_, slot) => (
             <div
@@ -409,14 +424,14 @@ function PersonalFurniture({
                 faceDown
                 disabled={!playingDown || busy}
                 onClick={() => playingDown && !busy && onFlipDown(slot)}
-                actionLabel="Flip"
+                actionLabel="card.flip"
               />
             </div>
           ))}
         </div>
       </div>
       <div className={styles.furnitureGroup}>
-        <span className={styles.furnitureLabel}>Face-up</span>
+        <span className={styles.furnitureLabel}>{t('table.faceUp')}</span>
         <div className={styles.furnitureRow} data-zone={`up:${view.localSeat}`}>
           {up.map((card) => {
             const canSelect =
@@ -430,7 +445,7 @@ function PersonalFurniture({
                 disabled={!canSelect || busy || isPlannedOut}
                 rotation={isSelected || armedHand ? -4 : 0}
                 onClick={() => canSelect && !busy && onToggleUp(card)}
-                actionLabel={swapping ? 'Swap' : 'Play'}
+                actionLabel={swapping ? 'card.swap' : 'card.playVerb'}
               />
             );
           })}
@@ -459,6 +474,7 @@ function LocalHand({
   onToggle: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     palaceCatalog.handOrder,
@@ -472,7 +488,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >
@@ -494,7 +510,7 @@ function LocalHand({
                 disabled={!canPick || isPlannedOut}
                 rotation={isSelected ? -4 : 0}
                 onClick={() => canPick && onToggle(card)}
-                actionLabel={swapping ? 'Swap' : 'Play'}
+                actionLabel={swapping ? 'card.swap' : 'card.playVerb'}
               />
             </HandRailCard>
           );

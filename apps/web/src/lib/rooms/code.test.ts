@@ -23,6 +23,15 @@ describe('room codes', () => {
     expect(normalizeRoomCode(' k7 p9 ')).toBe('K7P9');
   });
 
+  it('folds Persian and Arabic-Indic digits without widening the alphabet', () => {
+    expect(validateRoomCode('k۷p۹')).toEqual({ ok: true, code: 'K7P9' });
+    expect(validateRoomCode('k٧p٩')).toEqual({ ok: true, code: 'K7P9' });
+    // A zero is still outside the alphabet, even as a Persian digit.
+    expect(validateRoomCode('A۲B۰')).toMatchObject({ ok: false, issue: { reason: 'charset' } });
+    expect(validateRoomCode('AB۲').ok).toBe(false);
+    expect(validateRoomCode('AB۲3').ok).toBe(true);
+  });
+
   it('accepts a well-formed code', () => {
     const verdict = validateRoomCode('k7p9');
     expect(verdict).toEqual({ ok: true, code: 'K7P9' });

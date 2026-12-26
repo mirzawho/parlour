@@ -6,6 +6,8 @@ import { orderedHand, type FxEvent } from '@parlour/engine';
 import { type FxCue } from '@/lib/table/fx-motion';
 import { presidentCatalog } from '@parlour/game-president';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { PRESIDENT_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { PRESIDENT_MATCH_PACE_MS } from '@/lib/president/modes';
@@ -65,6 +67,8 @@ interface RoleMoment {
 }
 
 export function PresidentTableScreen(props: PresidentTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('president');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -141,11 +145,11 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
   };
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Cutting the deck…" />;
+    return <TableLoadingScreen copy={t('setup.busy.cuttingDeck')} />;
   }
 
   const compactRing = view.players.length > 4;
@@ -157,10 +161,15 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={<TableTitlePill eyebrow="President" status={view.phaseLabel} />}
+        hud={
+          <TableTitlePill
+            eyebrow={game.name}
+            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+          />
+        }
       >
         <TablePlayfield
-          label="President table"
+          label={t('table.playfield', { game: game.name })}
           feltMark="♛"
           className={compactRing ? tableStyles.compactRing : undefined}
           seatCount={view.players.length}
@@ -191,14 +200,12 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
           {(view.decision === 'give' || view.decision === 'return') && !localBusy && (
             <div className={`${styles.exchangeBanner} panel-soft`} data-testid="exchange-banner">
               <strong>
-                {view.decision === 'give'
-                  ? 'The exchange — pay tribute'
-                  : 'The exchange — send back your pick'}
+                {view.decision === 'give' ? t('table.exchangePay') : t('table.exchangeSend')}
               </strong>
               <span className={styles.exchangeHint}>
                 {view.decision === 'give'
-                  ? 'The low seats hand their best cards up before the deal.'
-                  : 'Choose what the low seats get back.'}
+                  ? t('table.exchangeGiveHint')
+                  : t('table.exchangeGetHint')}
               </span>
             </div>
           )}
@@ -250,7 +257,7 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
                 disabled={!view.legal.pass || localBusy}
                 onClick={props.onPass}
               >
-                Pass
+                {t('table.pass')}
               </button>
             </>
           )}
@@ -291,6 +298,7 @@ function Seat({
   finished: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   const style = { '--seat-accent': avatar.accent, '--seat-shade': avatar.shade } as CSSProperties;
 
@@ -333,8 +341,10 @@ function Seat({
         </span>
       )}
       <span className={styles.scoreChip} data-testid={`score-${player.seat}`}>
-        {player.handCount} card{player.handCount === 1 ? '' : 's'} · {player.score} pt
-        {player.score === 1 ? '' : 's'}
+        {t('table.cardsPts', {
+          cards: t.count('table.cardsCount', player.handCount),
+          points: player.score,
+        })}
         {finished ? ' · out' : ''}
       </span>
     </motion.div>
@@ -342,13 +352,14 @@ function Seat({
 }
 
 function CenterPile({ view, deal }: { view: PresidentTableView; deal: DealPresentation }) {
+  const t = useT();
   const sets = deal.discardReady ? view.pile : [];
   const standing = view.standing;
   return (
     <div className={styles.pileArea} data-center-pile>
       <div className={styles.pileStack} data-zone="pile">
         {sets.length === 0 && !deal.dealing && (
-          <span className={styles.emptyPileHint}>lead anything</span>
+          <span className={styles.emptyPileHint}>{t('table.leadAnything')}</span>
         )}
         {sets.map((set, index) => (
           <div
@@ -371,7 +382,7 @@ function CenterPile({ view, deal }: { view: PresidentTableView; deal: DealPresen
       </div>
       {standing && (
         <span className={styles.rankChip} data-testid="standing-chip">
-          beat rank {standing.rank} · {standing.cards.length}
+          {t('table.beatRankCards', { rank: standing.rank, cards: standing.cards.length })}
         </span>
       )}
     </div>
@@ -391,6 +402,7 @@ function LocalHand({
   onToggle: (card: string) => void;
   deal: DealPresentation;
 }) {
+  const t = useT();
   const plannedHand = orderedHand(
     deal.visibleCards(view.hand, view.localSeat),
     presidentCatalog.handOrder,
@@ -404,7 +416,7 @@ function LocalHand({
     <HandRail
       count={visibleHand.length}
       zone={`hand:${view.localSeat}`}
-      label="Your hand"
+      label={t('table.yourHand')}
       dealState={dealStateAttr(deal)}
       fanPlan={plannedHand}
     >

@@ -15,6 +15,8 @@ import {
   useGameTextSurface,
   useTableMenu,
 } from '@/components/table/shell';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useProfileStore } from '@/stores/profile';
 import { tripeaksCatalog } from '@parlour/game-tripeaks';
 import {
@@ -72,6 +74,7 @@ export interface TripeaksTableScreenProps {
 }
 
 export function TripeaksTableScreen(props: TripeaksTableScreenProps) {
+  const t = useT();
   const profileReduced = useProfileStore((state) => state.settings.reducedMotion);
   const reducedMotion = useCalmMotion(profileReduced);
   const deal = useTripeaksDealPresentation(props.fx, props.fxKey, reducedMotion);
@@ -122,9 +125,9 @@ export function TripeaksTableScreen(props: TripeaksTableScreenProps) {
   });
 
   if (props.error) {
-    return <TableErrorScreen headline="The peaks lost the thread." message={props.error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={props.error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Laying out the three peaks…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingCards')} />;
   return (
     <ReadyTripeaksTable
       {...props}
@@ -163,6 +166,8 @@ function ReadyTripeaksTable({
   setShowHint: (visible: boolean) => void;
 }) {
   const rootRef = useRef<HTMLElement>(null);
+  const t = useT();
+  const game = useLocalizedGame('tripeaks');
   const menu = useTableMenu(onQuit ?? (() => undefined));
   const hintText = showHint ? describeHint(view.hint, view) : null;
   const hintSource = showHint && view.hint ? sourceOfMove(view.hint.move) : null;
@@ -181,31 +186,38 @@ function ReadyTripeaksTable({
       menu={menu}
       hud={
         <TableTitlePill
-          eyebrow="TriPeaks"
+          eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : view.wrap
-                ? 'Relaxed · wraps A–K'
-                : 'Classic · no wrap'
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : view.wrap
+                  ? 'Relaxed · wraps A–K'
+                  : 'Classic · no wrap'
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >
           <span className={styles.metrics}>
-            <b>{view.leftover}</b> left · <b>{view.moves}</b> moves · <b>{formatTime(elapsedMs)}</b>
+            <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
+            <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
       howToPlay={{
         doc: tripeaksCatalog.howToPlay,
-        title: 'TriPeaks',
-        subtitle: 'clear the three peaks',
+        title: game.name,
+        subtitle: game.subtitle,
       }}
     >
-      <TablePlayfield label="TriPeaks table" feltMark="T" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="T"
+        className={styles.playfield}
+      >
         <div className={styles.board} data-testid="tripeaks-board" aria-busy={deal.dealing}>
           <div className={styles.topRow}>
-            <PileLabel label={`Stock · ${view.stockCount}`}>
+            <PileLabel label={t('table.stockLabel', { count: view.stockCount })}>
               <button
                 type="button"
                 className={styles.pileButton}
@@ -215,12 +227,12 @@ function ReadyTripeaksTable({
                 data-testid="tripeaks-stock"
                 onClick={() => flipMove && onDispatch?.(flipMove.id, flipMove.payload)}
                 disabled={!ready || (!flipMove && !recycleMove)}
-                aria-label="Turn the next hole card"
+                aria-label={t('solitaire.nextHoleCard')}
               >
                 {view.stockCount > 0 ? (
                   <PlayingCard faceDown />
                 ) : recycleMove ? (
-                  <span className={styles.emptyPile} aria-label="Recycle the hole">
+                  <span className={styles.emptyPile} aria-label={t('solitaire.recycleHole')}>
                     ↻
                   </span>
                 ) : (
@@ -229,7 +241,7 @@ function ReadyTripeaksTable({
                 <span className={styles.pileCount}>{view.stockCount}</span>
               </button>
             </PileLabel>
-            <PileLabel label="The hole">
+            <PileLabel label={t('solitaire.zone.hole')}>
               <div
                 className={styles.pileButton}
                 data-zone="hole"
@@ -247,7 +259,7 @@ function ReadyTripeaksTable({
                     <PlayingCard card={view.hole.at(-1)} disabled />
                   </div>
                 ) : (
-                  <span className={styles.emptyPile} aria-label="Empty hole">
+                  <span className={styles.emptyPile} aria-label={t('solitaire.emptyHole')}>
                     ·
                   </span>
                 )}
@@ -256,7 +268,7 @@ function ReadyTripeaksTable({
             </PileLabel>
           </div>
 
-          <div className={styles.peaks} aria-label="Peaks">
+          <div className={styles.peaks} aria-label={t('solitaire.peaks')}>
             {view.tableau.map((card, index) => {
               if (!card) return null;
               const layout = PEAK_LAYOUT[index]!;
@@ -286,7 +298,7 @@ function ReadyTripeaksTable({
                         : undefined
                     }
                     disabled={!ready || !playable.has(index)}
-                    actionLabel="Play"
+                    actionLabel="card.playVerb"
                   />
                 </div>
               );
@@ -309,15 +321,16 @@ function ReadyTripeaksTable({
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
             <h2>{view.stage === 'won' ? 'Peaks cleared' : 'No more plays'}</h2>
             <p>
-              {view.leftover} left · {view.moves} moves · {formatTime(elapsedMs)}
+              {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
+              {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
-              Play this deal again
+              {t('solitaire.playDealAgain')}
             </button>
             {view.mode !== 'daily' ? (
               <button type="button" className="btn-fat btn-fat--teal" onClick={onNewDeal}>
-                New deal
+                {t('solitaire.newDeal')}
               </button>
             ) : null}
           </section>
@@ -340,7 +353,7 @@ function ReadyTripeaksTable({
           onClick={() => setShowHint(true)}
           disabled={!canOfferSolitaireHint(deal.dealing, view)}
         >
-          Hint
+          {t('solitaire.hint')}
         </button>
         <button
           type="button"
@@ -348,7 +361,7 @@ function ReadyTripeaksTable({
           data-testid="tripeaks-restart"
           onClick={onRestart}
         >
-          Restart
+          {t('solitaire.restart')}
         </button>
         {view.mode !== 'daily' ? (
           <button
@@ -357,11 +370,11 @@ function ReadyTripeaksTable({
             data-testid="tripeaks-new-deal"
             onClick={onNewDeal}
           >
-            New deal
+            {t('solitaire.newDeal')}
           </button>
         ) : (
           <span className={styles.dailyChip} data-testid="tripeaks-daily">
-            Daily
+            {t('solitaire.daily')}
           </span>
         )}
       </TableActionRail>

@@ -146,8 +146,8 @@ describe('EuchreTableScreen', () => {
     const scoreRail = container.querySelector('[data-team-scores]');
     expect(scoreRail?.closest(`.${styles.hudCluster}`)).not.toBeNull();
     expect(scoreRail?.textContent).toContain('First to 10');
-    expect(scoreRail?.textContent).toContain('N/S · 0 tricks');
-    expect(scoreRail?.textContent).toContain('E/W · 0 tricks');
+    expect(scoreRail?.textContent).toContain('North–South · 0 tricks');
+    expect(scoreRail?.textContent).toContain('East–West · 0 tricks');
 
     const actions = ['Order it up', 'Go alone?', 'Pass'].map((label) =>
       [...container.querySelectorAll('button')].find(

@@ -71,6 +71,7 @@ export default function ProfilePage() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={16}
+            dir="auto"
             placeholder={t('profile.namePlaceholder')}
             className="mt-1.5 w-full rounded-chunky border-2 border-dusk-700/60 bg-dusk-950/70 px-4 py-2.5 font-display text-lg font-bold text-hearth-50 outline-none transition-colors focus:border-hearth-400"
           />
@@ -358,7 +359,7 @@ function ToggleRow({
       role="switch"
       aria-checked={checked}
       onClick={() => onChecked(!checked)}
-      className="mt-3 flex w-full items-center justify-between gap-4 text-left"
+      className="mt-3 flex w-full items-center justify-between gap-4 text-start"
     >
       <span>
         <span className="block font-display font-bold text-hearth-50">{label}</span>

@@ -11,6 +11,8 @@ import { useMusicMood } from '@/stores/audio';
 import { useProfileStore } from '@/stores/profile';
 import { useDealPresentation } from '@/lib/table/deal-presentation';
 import { useTableAudio } from '../fx-animation';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { HandRail, HandRailCard } from '../HandRail';
 import { PlayingCard } from '../PlayingCard';
 import {
@@ -44,6 +46,8 @@ export type PokerTableScreenProps = {
 };
 
 export function PokerTableScreen(props: PokerTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('poker');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -63,8 +67,8 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
     error,
   }));
 
-  if (error) return <TableErrorScreen headline="The table lost the thread." message={error} />;
-  if (!view) return <TableLoadingScreen copy="Setting out the chips…" />;
+  if (error) return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.settingTable')} />;
 
   const seated = view.players.filter((player) => !player.out || player.seat === view.localSeat);
   const others = seated.filter((player) => player.seat !== view.localSeat);
@@ -78,30 +82,33 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
       dealState={dealStateAttr(deal)}
       menu={menu}
       hud={
-        <TableTitlePill eyebrow="Poker" status={view.streetLabel}>
+        <TableTitlePill
+          eyebrow={game.name}
+          status={t.locale === 'en' ? view.streetLabel : t('table.inPlay')}
+        >
           <span className={styles.hudChips}>
             <span className={styles.hudStat} data-you>
-              <small>Your chips</small>
+              <small>{t('table.yourChips')}</small>
               <strong>{formatChips(local?.stack ?? 0)}</strong>
             </span>
             <span className={styles.hudStat}>
-              <small>Blinds</small>
+              <small>{t('table.blinds')}</small>
               <strong>
                 {formatChips(view.smallBlind)}/{formatChips(view.bigBlind)}
                 {view.ante > 0 ? ` + ${formatChips(view.ante)}` : ''}
               </strong>
             </span>
             <span className={styles.hudStat}>
-              <small>Hand</small>
+              <small>{t('table.handLabel')}</small>
               <strong>{view.handNo}</strong>
             </span>
           </span>
         </TableTitlePill>
       }
-      howToPlay={{ doc: pokerHowToPlay, title: 'Poker', subtitle: 'no-limit hold’em' }}
+      howToPlay={{ doc: pokerHowToPlay, title: game.name, subtitle: game.subtitle }}
     >
       <TablePlayfield
-        label="Poker table"
+        label={t('table.playfield', { game: game.name })}
         seatCount={view.players.length}
         feltMark={<span className={styles.feltMark}>♠</span>}
       >
@@ -120,7 +127,7 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
         <div className={styles.centre}>
           <Board cards={view.board} highlight={view.bestFive} />
           <div className={styles.pot} aria-live="polite">
-            <small>Pot</small>
+            <small>{t('table.pot')}</small>
             <strong>{formatChips(view.pot)}</strong>
           </div>
           {view.lastHand && view.street === 'hand-over' && <HandResult view={view} />}
@@ -144,12 +151,12 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
                 carries only the name and the button. */}
             <SeatBadge player={local} hideStack />
             <span className={styles.stackReadout}>
-              <small>Stack</small>
+              <small>{t('table.stack')}</small>
               <strong>{formatChips(local.stack)}</strong>
             </span>
             {committed > 0 && (
               <span className={styles.stackReadout} data-wagered>
-                <small>In front</small>
+                <small>{t('table.inFront')}</small>
                 <strong>{formatChips(committed)}</strong>
               </span>
             )}
@@ -157,7 +164,7 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
           <HandRail
             count={view.hand.length}
             zone="hand:0"
-            label="Your cards"
+            label={t('table.yourHand')}
             dealState={deal.dealing ? 'dealing' : 'complete'}
             fanPlan={view.hand}
           >
@@ -187,9 +194,10 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
 }
 
 function Board({ cards, highlight }: { cards: readonly string[]; highlight: readonly string[] }) {
+  const t = useT();
   const marked = new Set(highlight);
   return (
-    <div className={styles.board} aria-label="Community cards">
+    <div className={styles.board} aria-label={t('table.communityCards')}>
       {Array.from({ length: 5 }, (_, index) => {
         const card = cards[index];
         // Both the empty slot and the dealt card carry the zone, so a flight
@@ -232,6 +240,7 @@ function OpponentSeat({
   of: number;
   showdown: boolean;
 }) {
+  const t = useT();
   const style = {
     ['--seat-slot' as string]: String(slot),
     ['--seat-of' as string]: String(of),
@@ -262,7 +271,7 @@ function OpponentSeat({
         <span className={styles.showdownLabel}>{player.handLabel}</span>
       )}
       {player.bet > 0 && (
-        <span className={styles.seatBet} aria-label={`${player.name} has bet`}>
+        <span className={styles.seatBet} aria-label={t('table.hasBet', { name: player.name })}>
           {formatChips(player.bet)}
         </span>
       )}
@@ -271,6 +280,17 @@ function OpponentSeat({
 }
 
 function SeatBadge({ player, hideStack }: { player: PokerSeatView; hideStack?: boolean }) {
+  const t = useT();
+  const place =
+    player.place === null
+      ? ''
+      : player.place === 1
+        ? t('podium.first')
+        : player.place === 2
+          ? t('podium.second')
+          : player.place === 3
+            ? t('podium.third')
+            : t('podium.nth', { rank: player.place });
   return (
     <div className={styles.seatBadge}>
       <AvatarBadge avatarId={player.avatarId} size={28} />
@@ -278,14 +298,14 @@ function SeatBadge({ player, hideStack }: { player: PokerSeatView; hideStack?: b
         <strong>{player.name}</strong>
         {!hideStack && (
           <small>
-            {player.out ? `Out · ${ordinal(player.place)}` : formatChips(player.stack)}
-            {player.allIn && !player.out ? ' · all in' : ''}
+            {player.out ? t('table.outPlace', { place }) : formatChips(player.stack)}
+            {player.allIn && !player.out ? ` · ${t('table.allIn')}` : ''}
           </small>
         )}
-        {hideStack && player.allIn && <small>all in</small>}
+        {hideStack && player.allIn && <small>{t('table.allIn')}</small>}
       </span>
       {player.isButton && (
-        <span className={styles.buttonChip} aria-label="Dealer button">
+        <span className={styles.buttonChip} aria-label={t('table.dealerButton')}>
           D
         </span>
       )}
@@ -293,32 +313,24 @@ function SeatBadge({ player, hideStack }: { player: PokerSeatView; hideStack?: b
   );
 }
 
-function ordinal(place: number | null): string {
-  if (place === null) return '—';
-  const suffix =
-    place % 10 === 1 && place !== 11
-      ? 'st'
-      : place % 10 === 2 && place !== 12
-        ? 'nd'
-        : place % 10 === 3 && place !== 13
-          ? 'rd'
-          : 'th';
-  return `${place}${suffix}`;
-}
-
 function HandResult({ view }: { view: PokerTableView }) {
+  const t = useT();
   const summary = view.lastHand;
   if (!summary) return null;
   const winners = [...new Set(summary.awards.map((award) => award.seat))];
   const names = winners
-    .map((seat) => view.players.find((player) => player.seat === seat)?.name ?? `Seat ${seat + 1}`)
+    .map(
+      (seat) =>
+        view.players.find((player) => player.seat === seat)?.name ??
+        t('table.seatName', { seat: seat + 1 }),
+    )
     .join(' & ');
   const best = summary.shown.find((entry) => !entry.mucked && entry.rank);
   return (
     <div className={styles.handResult} role="status">
-      <strong>{names || 'Nobody'} takes it</strong>
+      <strong>{t('table.takesIt', { name: names || t('table.nobody') })}</strong>
       {summary.walkover ? (
-        <small>everyone folded</small>
+        <small>{t('table.everyoneFolded')}</small>
       ) : (
         best && <small>{best.rank?.label}</small>
       )}
@@ -344,6 +356,7 @@ function BettingControls({
 }: Pick<PokerTableScreenProps, 'busy' | 'onFold' | 'onCheck' | 'onCall' | 'onBet' | 'onRaise'> & {
   view: PokerTableView;
 }) {
+  const t = useT();
   const action = view.action;
   const min = action?.minRaiseTo ?? 0;
   const max = action?.maxRaiseTo ?? 0;
@@ -360,7 +373,7 @@ function BettingControls({
   if (view.matchOver) {
     return (
       <p className={styles.matchOver}>
-        {view.won === true ? 'You took every chip.' : 'You are out.'}
+        {view.won === true ? t('table.youTookEveryChip') : t('table.youAreOut')}
       </p>
     );
   }
@@ -368,7 +381,7 @@ function BettingControls({
   if (!action) {
     return (
       <p className={styles.waiting} aria-live="polite">
-        {busy ? 'Waiting for the table…' : 'Dealing…'}
+        {busy ? t('table.waitingForTable') : t('table.dealing')}
       </p>
     );
   }
@@ -381,22 +394,24 @@ function BettingControls({
       <div className={styles.controlRow}>
         {action.canFold && (
           <button type="button" className="btn-fat btn-fat--ghost" onClick={onFold}>
-            Fold
+            {t('table.fold')}
           </button>
         )}
         {action.canCheck && (
           <button type="button" className="btn-fat" onClick={onCheck}>
-            Check
+            {t('table.check')}
           </button>
         )}
         {action.canCall && (
           <button type="button" className="btn-fat" onClick={onCall}>
-            Call {formatChips(action.callAmount)}
+            {t('table.callAmount', { amount: formatChips(action.callAmount) })}
           </button>
         )}
         {action.canRaise && (
           <button type="button" className="btn-fat btn-fat--teal" onClick={commit}>
-            {action.raiseVerb === 'bet' ? 'Bet' : 'Raise to'} {formatChips(raiseTo)}
+            {t(action.raiseVerb === 'bet' ? 'table.bet' : 'table.raiseTo', {
+              amount: formatChips(raiseTo),
+            })}
           </button>
         )}
       </div>
@@ -410,7 +425,7 @@ function BettingControls({
             max={max}
             step={1}
             value={raiseTo}
-            aria-label="Amount to raise to"
+            aria-label={t('table.amountToRaise')}
             onChange={(event) => setAmount(Number(event.target.value))}
           />
           <div className={styles.ladder}>

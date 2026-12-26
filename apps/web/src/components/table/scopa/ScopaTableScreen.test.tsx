@@ -74,7 +74,7 @@ afterEach(() => {
 describe('ScopaTableScreen', () => {
   it('shows a loading table before the deal', () => {
     act(() => root.render(createElement(ScopaTableScreen, { view: null, fx: [], fxKey: 'x' })));
-    expect(container.textContent).toContain('Turning four cards onto the felt');
+    expect(container.textContent).toContain('Laying out the cards…');
   });
 
   it('draws the four opening table cards and a hand of three', () => {

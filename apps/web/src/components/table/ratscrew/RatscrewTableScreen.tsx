@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { type FxEvent } from '@parlour/engine';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { RATSCREW_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { RATSCREW_MATCH_PACE_MS } from '@/lib/ratscrew/modes';
@@ -44,6 +46,8 @@ export type RatscrewTableScreenProps = {
 };
 
 export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
+  const t = useT();
+  const game = useLocalizedGame('ratscrew');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -76,21 +80,26 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
   }));
 
   if (error) {
-    return <TableErrorScreen headline="The table lost the thread." message={error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={error} />;
   }
 
   if (!view) {
-    return <TableLoadingScreen copy="Shuffling the stacks…" />;
+    return <TableLoadingScreen copy={t('setup.busy.shuffling')} />;
   }
 
   return (
     <TableScreenFrame
       rootRef={rootRef}
       menu={menu}
-      hud={<TableTitlePill eyebrow="Rat Screw" status={view.phaseLabel} />}
+      hud={
+        <TableTitlePill
+          eyebrow={game.name}
+          status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+        />
+      }
     >
       <TablePlayfield
-        label="Rat Screw table"
+        label={t('table.playfield', { game: game.name })}
         feltMark="♣"
         className={slapLanded ? styles.tableSlapped : undefined}
       >
@@ -138,7 +147,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
         </AnimatePresence>
 
         {view.window && (
-          <div className={styles.slapBanner} role="alertdialog" aria-label="Slap window open">
+          <div className={styles.slapBanner} role="alertdialog" aria-label={t('table.slapWindow')}>
             <span className={styles.slapReadyRing} aria-hidden="true" />
             <div className={styles.slapCard}>
               <span className={styles.slapWord}>{slapPatternLabel(view.window.pattern)}</span>
@@ -167,7 +176,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
           disabled={deal.dealing || !view.legal.flip || props.busy}
           onClick={props.onFlip}
         >
-          Flip
+          {t('table.flip')}
         </button>
         <button
           type="button"
@@ -176,7 +185,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
           disabled={deal.dealing || !view.legal.slap || props.busy}
           onClick={props.onSlap}
         >
-          SLAP!
+          {t('table.slap')}
         </button>
       </TableActionRail>
     </TableScreenFrame>
@@ -207,6 +216,7 @@ function Seat({
   challenged: boolean;
   displayCount: number;
 }) {
+  const t = useT();
   const avatar = getAvatar(player.avatarId);
   // Nobody ever sees faces in a stack — not even their own.
   const visibleCards = Math.min(displayCount, 5);
@@ -228,8 +238,13 @@ function Seat({
         className={styles.playerStack}
         aria-label={
           player.isLocal
-            ? `Your face-down stack, ${displayCount} cards. Faces stay hidden until flipped.`
-            : `${player.name}'s face-down stack, ${displayCount} cards.`
+            ? t('table.yourFaceDownStack', {
+                cards: t.count('table.cardsCount', displayCount),
+              })
+            : t('table.faceDownStack', {
+                name: player.name,
+                cards: t.count('table.cardsCount', displayCount),
+              })
         }
       >
         {Array.from({ length: visibleCards }, (_, index) => (
@@ -257,24 +272,25 @@ function Seat({
       <span className={styles.stackChip}>
         {challenged ? '⚡ ' : ''}
         {player.isLocal
-          ? `Your stack · ${displayCount}`
-          : `${displayCount} card${displayCount === 1 ? '' : 's'}`}
+          ? t('table.yourStack', { count: displayCount })
+          : t.count('table.cardsCount', displayCount)}
       </span>
     </motion.div>
   );
 }
 
 function CenterPile({ view }: { view: RatscrewTableView }) {
+  const t = useT();
   return (
     <div
       data-zone="discard"
       className={`${tableStyles.discardPile} ${styles.centerPile}`}
-      aria-label={`Center pile, ${view.centerCount} cards`}
+      aria-label={t('table.centerPile', { cards: t.count('table.cardsCount', view.centerCount) })}
     >
       <div className={styles.pileFan}>
         {view.center.length === 0 && (
           <span className={styles.emptyPile} aria-hidden="true">
-            Flip here
+            {t('table.flipHere')}
           </span>
         )}
         {view.center.map((card, index) => (
@@ -282,7 +298,9 @@ function CenterPile({ view }: { view: RatscrewTableView }) {
             <PlayingCard card={card} rotation={(index - 1) * 7} />
           </span>
         ))}
-        <span className={styles.pileCountChip}>{view.centerCount} on the pile</span>
+        <span className={styles.pileCountChip}>
+          {t('table.onThePile', { count: view.centerCount })}
+        </span>
       </div>
     </div>
   );

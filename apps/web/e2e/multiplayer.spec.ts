@@ -48,9 +48,10 @@ const ROOM_HEADING = '#room-heading';
 
 /** The join input is the text field on the join page. */
 // Case-insensitive on purpose. The label is localised — English renders "Room
-// code, 0 of 4 entered" — and CSS attribute matching is case-sensitive by
-// default, so the lowercase form silently matched nothing at all.
-const JOIN_INPUT = 'input[aria-label*="room code" i]';
+// code, 0 of 4 entered", Persian renders "کد اتاق…" — and CSS attribute
+// matching is case-sensitive by default, so the lowercase form silently
+// matched nothing at all.
+const JOIN_INPUT = 'input[aria-label*="room code" i], input[aria-label*="کد اتاق"]';
 
 /** A real Nostr pubkey is 64 hex chars, and host-bound invites validate that. */
 function peerKey(label: string): string {
@@ -371,8 +372,19 @@ test.describe('multi-context friend room (hermetic)', () => {
     roomCode = await createRoom(host.page);
   });
 
-  test('D1b — join from a second context by code', async () => {
+  test('D1b — join from a second context by code, then switch the guest to Persian', async () => {
     await joinRoomByCode(guest.page, roomCode);
+    await expect(host.page.locator(ROOM_HEADING)).toContainText(roomCode);
+    await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
+
+    // The room code and game state are shared; language is the guest's local
+    // presentation. Switching after the seat exists proves the same room
+    // survives it, and the deal/move tests below then run across two locales.
+    await guest.page.getByTestId('language-button').click();
+    await guest.page.getByTestId('language-option-fa').click();
+    await expect(guest.page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(guest.page.locator('html')).toHaveAttribute('lang', 'fa-IR');
+    await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
     await expect(host.page.locator(ROOM_HEADING)).toContainText(roomCode);
   });
 

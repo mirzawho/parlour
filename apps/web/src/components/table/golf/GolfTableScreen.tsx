@@ -15,6 +15,8 @@ import {
   useGameTextSurface,
   useTableMenu,
 } from '@/components/table/shell';
+import { useT } from '@/lib/i18n';
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useProfileStore } from '@/stores/profile';
 import { golfCatalog } from '@parlour/game-golf';
 import { useGolfDealPresentation, type GolfDealPresentation } from '@/lib/golf/deal-presentation';
@@ -46,6 +48,7 @@ export interface GolfTableScreenProps {
 }
 
 export function GolfTableScreen(props: GolfTableScreenProps) {
+  const t = useT();
   const profileReduced = useProfileStore((state) => state.settings.reducedMotion);
   const reducedMotion = useCalmMotion(profileReduced);
   const deal = useGolfDealPresentation(props.fx, props.fxKey, reducedMotion);
@@ -96,9 +99,9 @@ export function GolfTableScreen(props: GolfTableScreenProps) {
   });
 
   if (props.error) {
-    return <TableErrorScreen headline="The golf table lost the thread." message={props.error} />;
+    return <TableErrorScreen headline={t('table.errorHeadline')} message={props.error} />;
   }
-  if (!view) return <TableLoadingScreen copy="Laying out seven columns…" />;
+  if (!view) return <TableLoadingScreen copy={t('setup.busy.layingTable')} />;
   return (
     <ReadyGolfTable
       {...props}
@@ -137,6 +140,8 @@ function ReadyGolfTable({
   setShowHint: (visible: boolean) => void;
 }) {
   const rootRef = useRef<HTMLElement>(null);
+  const t = useT();
+  const game = useLocalizedGame('golf');
   const menu = useTableMenu(onQuit ?? (() => undefined));
   const hintText = showHint ? describeHint(view.hint, view) : null;
   const hintSource = showHint && view.hint ? sourceOfMove(view.hint.move) : null;
@@ -154,31 +159,38 @@ function ReadyGolfTable({
       menu={menu}
       hud={
         <TableTitlePill
-          eyebrow="Golf"
+          eyebrow={game.name}
           status={
-            view.mode === 'daily'
-              ? `Daily · ${view.dailyKey}`
-              : view.wrap
-                ? 'Fairway · wraps A–K'
-                : 'Classic · no wrap'
+            t.locale === 'en'
+              ? view.mode === 'daily'
+                ? `Daily · ${view.dailyKey}`
+                : view.wrap
+                  ? 'Fairway · wraps A–K'
+                  : 'Classic · no wrap'
+              : t('table.inPlay')
           }
           className={styles.titlePill}
         >
           <span className={styles.metrics}>
-            <b>{view.leftover}</b> left · <b>{view.moves}</b> moves · <b>{formatTime(elapsedMs)}</b>
+            <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
+            <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
       howToPlay={{
         doc: golfCatalog.howToPlay,
-        title: 'Golf',
-        subtitle: 'the fast solitaire',
+        title: game.name,
+        subtitle: game.subtitle,
       }}
     >
-      <TablePlayfield label="Golf table" feltMark="G" className={styles.playfield}>
+      <TablePlayfield
+        label={t('table.playfield', { game: game.name })}
+        feltMark="G"
+        className={styles.playfield}
+      >
         <div className={styles.board} data-testid="golf-board" aria-busy={deal.dealing}>
           <div className={styles.topRow}>
-            <PileLabel label={`Stock · ${view.stockCount}`}>
+            <PileLabel label={t('table.stockLabel', { count: view.stockCount })}>
               <button
                 type="button"
                 className={styles.pileButton}
@@ -188,7 +200,7 @@ function ReadyGolfTable({
                 data-testid="golf-stock"
                 onClick={() => stockMove && onDispatch?.(stockMove.id, stockMove.payload)}
                 disabled={!ready || !stockMove}
-                aria-label="Turn the next hole card"
+                aria-label={t('solitaire.nextHoleCard')}
               >
                 {view.stockCount > 0 ? (
                   <PlayingCard faceDown />
@@ -198,7 +210,7 @@ function ReadyGolfTable({
                 <span className={styles.pileCount}>{view.stockCount}</span>
               </button>
             </PileLabel>
-            <PileLabel label="The hole">
+            <PileLabel label={t('solitaire.zone.hole')}>
               <div
                 className={styles.pileButton}
                 data-zone="waste"
@@ -216,7 +228,7 @@ function ReadyGolfTable({
                     <PlayingCard card={view.waste.at(-1)} disabled />
                   </div>
                 ) : (
-                  <span className={styles.emptyPile} aria-label="Empty hole">
+                  <span className={styles.emptyPile} aria-label={t('solitaire.emptyHole')}>
                     ·
                   </span>
                 )}
@@ -225,7 +237,7 @@ function ReadyGolfTable({
             </PileLabel>
           </div>
 
-          <div className={styles.tableau} aria-label="Tableau">
+          <div className={styles.tableau} aria-label={t('solitaire.tableau')}>
             {view.tableau.map((column, columnIndex) => (
               <TableauColumn
                 key={columnIndex}
@@ -256,15 +268,16 @@ function ReadyGolfTable({
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
             <h2>{view.stage === 'won' ? 'Hole in one' : 'Hole complete'}</h2>
             <p>
-              {view.leftover} left · {view.moves} moves · {formatTime(elapsedMs)}
+              {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
+              {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
-              Play this hole again
+              {t('solitaire.playHoleAgain')}
             </button>
             {view.mode !== 'daily' ? (
               <button type="button" className="btn-fat btn-fat--teal" onClick={onNewDeal}>
-                New hole
+                {t('solitaire.newHole')}
               </button>
             ) : null}
           </section>
@@ -287,7 +300,7 @@ function ReadyGolfTable({
           onClick={() => setShowHint(true)}
           disabled={!canOfferSolitaireHint(deal.dealing, view)}
         >
-          Hint
+          {t('solitaire.hint')}
         </button>
         <button
           type="button"
@@ -295,7 +308,7 @@ function ReadyGolfTable({
           data-testid="golf-restart"
           onClick={onRestart}
         >
-          Restart
+          {t('solitaire.restart')}
         </button>
         {view.mode !== 'daily' ? (
           <button
@@ -304,11 +317,11 @@ function ReadyGolfTable({
             data-testid="golf-new-deal"
             onClick={onNewDeal}
           >
-            New hole
+            {t('solitaire.newHole')}
           </button>
         ) : (
           <span className={styles.dailyChip} data-testid="golf-daily">
-            Daily
+            {t('solitaire.daily')}
           </span>
         )}
       </TableActionRail>
@@ -357,7 +370,7 @@ function TableauColumn({
               card={card}
               onClick={foot && playable ? onPlay : undefined}
               disabled={!ready || !foot || !playable}
-              actionLabel="Play"
+              actionLabel="card.playVerb"
             />
           </div>
         );

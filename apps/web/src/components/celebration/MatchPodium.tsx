@@ -6,6 +6,7 @@ import type { MatchSnapshot } from '@/stores/matchFlow';
 import { derivePodium } from '@/lib/match/podium';
 import { getAudioManager } from '@/lib/audio/AudioManager';
 import { PARLOUR_SFX } from '@/lib/audio/sfx';
+import { interpolateParts, useT, type Translator } from '@/lib/i18n';
 import { AvatarBadge } from '@/components/AvatarBadge';
 import styles from '@/styles/podium.module.css';
 
@@ -19,6 +20,7 @@ export function MatchPodium({
   /** Rendered inside the stage under the plaques — standings, extra flourishes. */
   children?: ReactNode;
 }) {
+  const t = useT();
   const entries = useMemo(
     () => derivePodium(snapshot.result, snapshot.seats),
     [snapshot.result, snapshot.seats],
@@ -68,7 +70,7 @@ export function MatchPodium({
   }, [entries.length]);
 
   const winner = entries.find((entry) => entry.isWinner) ?? null;
-  const winnerName = winner?.seat === snapshot.localSeat ? 'You' : winner?.name;
+  const winnerName = winner?.seat === snapshot.localSeat ? t('common.you') : winner?.name;
   const localWon =
     snapshot.localSeat === null ? true : winner !== null && winner.seat === snapshot.localSeat;
 
@@ -85,15 +87,13 @@ export function MatchPodium({
       <header className={styles.headline}>
         <p className={styles.overline}>{snapshot.result.reason.replace(/-/g, ' ')}</p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-hearth-50 sm:text-5xl">
-          {winner ? (
-            <>
-              <span data-testid="winner-name">{winnerName}</span> won the match
-            </>
-          ) : (
-            'Match complete'
-          )}
+          {winner
+            ? interpolateParts(t('matchEnd.won'), {
+                name: <span data-testid="winner-name">{winnerName}</span>,
+              })
+            : t('matchEnd.complete')}
         </h1>
-        <p className={styles.modeLine}>{modeLine(snapshot)}</p>
+        <p className={styles.modeLine}>{modeLine(snapshot, t)}</p>
       </header>
 
       <ol
@@ -119,7 +119,7 @@ export function MatchPodium({
               className={styles.medal}
               style={{ background: RANK_MEDALS[index] ?? 'rgba(175,218,228,0.35)' }}
             >
-              {ordinal(entry.rank)}
+              {ordinal(entry.rank, t)}
             </span>
             <AvatarBadge
               avatarId={avatarOf(snapshot, entry.seat)}
@@ -127,27 +127,27 @@ export function MatchPodium({
             />
             <span className={styles.plaqueName}>
               {entry.name}
-              {entry.seat === snapshot.localSeat && ' (you)'}
+              {entry.seat === snapshot.localSeat && ` ${t('podium.youSuffix')}`}
             </span>
             <dl className={styles.statsRow}>
               {snapshot.game === 'euchre' ? (
                 <div>
-                  <dt>Team score</dt>
+                  <dt>{t('podium.teamScore')}</dt>
                   <dd>{teamScoreOf(snapshot, entry.seat)}</dd>
                 </div>
               ) : snapshot.game === 'wild' ? (
                 <div>
-                  <dt>Cards left</dt>
+                  <dt>{t('podium.cardsLeft')}</dt>
                   <dd>{entry.cardsLeft ?? 0}</dd>
                 </div>
               ) : snapshot.game === 'cribbage' ? (
                 <>
                   <div>
-                    <dt>Games won</dt>
+                    <dt>{t('podium.gamesWon')}</dt>
                     <dd>{entry.gamesWon}</dd>
                   </div>
                   <div>
-                    <dt>Last board</dt>
+                    <dt>{t('podium.lastBoard')}</dt>
                     <dd>{entry.pegTotal}</dd>
                   </div>
                 </>
@@ -164,22 +164,22 @@ export function MatchPodium({
                    */}
                   {entry.livesLeft !== null && (
                     <div>
-                      <dt>Lives</dt>
+                      <dt>{t('podium.lives')}</dt>
                       <dd>{entry.livesLeft}</dd>
                     </div>
                   )}
                   {entry.roundWins !== null && (
                     <div>
-                      <dt>Rounds won</dt>
+                      <dt>{t('podium.roundsWon')}</dt>
                       <dd>{entry.roundWins}</dd>
                     </div>
                   )}
                   <div>
-                    <dt>Blitzes</dt>
+                    <dt>{t('stats.blitzes')}</dt>
                     <dd>{entry.blitzes}</dd>
                   </div>
                   <div>
-                    <dt>Knock wins</dt>
+                    <dt>{t('podium.knockWins')}</dt>
                     <dd>{entry.knockWins}</dd>
                   </div>
                 </>
@@ -203,27 +203,38 @@ function teamScoreOf(snapshot: MatchSnapshot, seat: number): number {
   return typeof score === 'number' ? score : 0;
 }
 
-function modeLine(snapshot: MatchSnapshot): string {
+function modeLine(snapshot: MatchSnapshot, t: Translator): string {
   if (snapshot.game === 'euchre') {
-    return `Euchre · ${typeof snapshot.mode === 'string' ? snapshot.mode.replace('-', ' ') : 'classic pub'}`;
+    switch (snapshot.mode) {
+      case 'classic':
+        return t('podium.mode.euchre');
+      case 'quick-cut':
+        return t('podium.mode.euchreQuickCut');
+      case 'long-game':
+        return t('podium.mode.euchreLongGame');
+      case 'old-school':
+        return t('podium.mode.euchreOldSchool');
+      default:
+        return t('podium.mode.euchreClassic');
+    }
   }
   if (snapshot.game === 'wild') {
-    return snapshot.mode === 'party' ? 'Wild · party pile' : 'Wild · classic pile';
+    return snapshot.mode === 'party' ? t('podium.mode.wildParty') : t('podium.mode.wildClassic');
   }
   if (snapshot.game === 'cribbage') {
-    if (snapshot.mode === 'cutthroat') return 'Cribbage · cutthroat muggins';
-    if (snapshot.mode === 'match-play') return 'Cribbage · best of three';
-    return 'Cribbage · classic pub';
+    if (snapshot.mode === 'cutthroat') return t('podium.mode.cribbageCutthroat');
+    if (snapshot.mode === 'match-play') return t('podium.mode.cribbageMatch');
+    return t('podium.mode.cribbageClassic');
   }
   switch (snapshot.mode) {
     case 'classic':
-      return 'Classic · lives';
+      return t('podium.mode.classic');
     case 'fast':
-      return 'Fast · first to the pot';
+      return t('podium.mode.fast');
     case 'timed':
-      return 'Timed · against the clock';
+      return t('podium.mode.timed');
     default:
-      return 'House game';
+      return t('podium.mode.house');
   }
 }
 
@@ -231,15 +242,15 @@ function avatarOf(snapshot: MatchSnapshot, seat: number): string {
   return snapshot.seats.find((info) => info.seat === seat)?.avatarId ?? 'ember';
 }
 
-function ordinal(rank: number): string {
+function ordinal(rank: number, t: Translator): string {
   switch (rank) {
     case 1:
-      return '1st';
+      return t('podium.first');
     case 2:
-      return '2nd';
+      return t('podium.second');
     case 3:
-      return '3rd';
+      return t('podium.third');
     default:
-      return `${rank}th`;
+      return t('podium.nth', { rank });
   }
 }
