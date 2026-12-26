@@ -1,0 +1,6 @@
+/data/
+/server
+/parlour
+*.db*
+*.sqlite*
+.env
