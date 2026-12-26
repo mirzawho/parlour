@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { GAMES } from '@/lib/games';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetMenuNavForTests } from '@/stores/menuNav';
 import GameSelectPage from './page';
@@ -48,6 +49,20 @@ afterEach(() => {
 });
 
 describe('game library', () => {
+  it('accepts search input only once the static shelf can apply the query', () => {
+    act(() => root.unmount());
+    container.innerHTML = renderToString(<GameSelectPage />);
+    const input = container.querySelector<HTMLInputElement>('#game-search')!;
+    expect(input.disabled).toBe(true);
+    act(() => {
+      root = hydrateRoot(container, <GameSelectPage />);
+    });
+    expect(input.disabled).toBe(false);
+    searchFor('hearts');
+    expect(container.querySelector('[data-testid="game-spades"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Clear game search"]')).not.toBeNull();
+  });
+
   it('starts with every game and an accessible catalog search', () => {
     const input = container.querySelector<HTMLInputElement>('#game-search');
 

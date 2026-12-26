@@ -1,21 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
+import { useHydrated } from '@/hooks/useHydrated';
 import s from '@/styles/scenes.module.css';
 import { mountParlourDiorama } from '@/lib/scenes/parlour-diorama';
 import { useProfileStore } from '@/stores/profile';
 import { useSceneStore } from '@/stores/scene';
 
-const noopSubscribe = () => () => {};
-
-/** True after hydration; scenes render client-side only so persisted picks never mismatch SSR. */
-export function useHydrated(): boolean {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
-}
+export { useHydrated };
 
 export function SceneStage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);

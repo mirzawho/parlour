@@ -1,6 +1,7 @@
 'use client';
 
 import { useWipeRouter } from '@/hooks/useWipeRouter';
+import { useHydrated } from '@/hooks/useHydrated';
 import { useState } from 'react';
 import { GameArt } from '@/components/GameArt';
 import { GameSetupScreen, SetupActions } from '@/components/setup';
@@ -19,6 +20,7 @@ export default function KlondikeSetupPage() {
   const setWinnableOnly = useKlondikeSetupStore((state) => state.setWinnableOnly);
   const [mode, setMode] = useState<KlondikeModeId>(storedMode);
   const [starting, setStarting] = useState(false);
+  const ready = useHydrated();
   const todayKey = utcDailyKey(new Date());
   const stats = useKlondikeStatsStore();
   const today = dailyResultFor(stats.dailyResults, todayKey);
@@ -92,7 +94,11 @@ export default function KlondikeSetupPage() {
         </div>
       </div>
 
-      <WinnableToggle checked={winnableOnly} onChange={setWinnableOnly} disabled={starting} />
+      <WinnableToggle
+        checked={winnableOnly}
+        onChange={setWinnableOnly}
+        disabled={!ready || starting}
+      />
 
       <SetupActions
         busy={starting}
@@ -104,6 +110,7 @@ export default function KlondikeSetupPage() {
                 : t('setup.playMode', { mode: selectedMode?.name ?? mode }),
             busyLabel: winnableOnly ? t('setup.busy.findingWinnable') : t('setup.busy.layingCards'),
             onClick: start,
+            disabled: !ready,
             testId: 'start-klondike',
           },
         ]}

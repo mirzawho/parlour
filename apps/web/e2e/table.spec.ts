@@ -25,11 +25,15 @@ test('the shelf lists the games the registry knows', async ({ page }) => {
 
 test('searching the shelf narrows it and can be cleared', async ({ page }) => {
   await page.goto('/games/');
-  await page.getByPlaceholder(/search games/i).fill('hearts');
+  const search = page.getByPlaceholder(/search games/i);
+  await expect(search).toBeEditable();
+  await search.fill('hearts');
+  await expect(search).toHaveValue('hearts');
   await expect(page.getByTestId('game-hearts')).toBeVisible();
   await expect(page.getByTestId('game-spades')).toHaveCount(0);
 
   await page.getByRole('button', { name: /clear game search/i }).click();
+  await expect(search).toHaveValue('');
   await expect(page.getByTestId('game-spades')).toBeVisible();
 });
 

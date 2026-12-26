@@ -4,6 +4,7 @@ import { useT } from '@/lib/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { MenuLink } from '@/components/menu/MenuLink';
 import { useMenuRouter } from '@/hooks/useMenuRouter';
+import { useHydrated } from '@/hooks/useHydrated';
 import { GameArt } from '@/components/GameArt';
 import { HowToPlayButton } from '@/components/HowToPlay';
 import { type GameCatalogEntry, getGame } from '@/lib/games';
@@ -16,6 +17,7 @@ export default function GameSelectPage() {
   const t = useT();
   const nav = useMenuRouter();
   const [query, setQuery] = useState('');
+  const ready = useHydrated();
 
   useEffect(() => {
     nav.prefetchShelf();
@@ -69,6 +71,7 @@ export default function GameSelectPage() {
           <input
             id="game-search"
             type="search"
+            disabled={!ready}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('shelf.search')}

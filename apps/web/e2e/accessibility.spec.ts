@@ -109,20 +109,23 @@ test('a player can move a Klondike card to its foundation with only the keyboard
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/klondike/');
 
+  // The exported switch is disabled until the setup handlers are mounted.
+  const winnableOnly = page.getByTestId('klondike-winnable-only');
+  await expect(winnableOnly).toBeEnabled();
   const relaxed = page.getByTestId('klondike-relaxed');
   await tabTo(page, relaxed, browserName);
   await relaxed.press('Enter');
   await expect(relaxed).toHaveAttribute('aria-checked', 'true');
 
-  const winnableOnly = page.getByTestId('klondike-winnable-only');
   await tabTo(page, winnableOnly, browserName);
   await expect(winnableOnly).toHaveAttribute('aria-checked', 'true');
   await winnableOnly.press('Enter');
   await expect(winnableOnly).toHaveAttribute('aria-checked', 'false');
 
   const start = page.getByTestId('start-klondike');
-  await start.scrollIntoViewIfNeeded();
+  await expect(start).toHaveText('Play Relaxed');
   await tabTo(page, start, browserName);
+  await expect(start).toBeFocused();
   // page.keyboard.press after Tab is swallowed on WebKit iPhone when the
   // button sits below the fold; locator.press scrolls and delivers Enter
   // to the focused control.
