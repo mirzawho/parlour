@@ -139,7 +139,7 @@ export function SetupActions({
             </Link>
           ) : (
             <button
-              key={action.label}
+              key={action.testId ?? action.label}
               type="button"
               onClick={action.onClick}
               disabled={busy || action.disabled}
