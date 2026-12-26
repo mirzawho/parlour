@@ -20,7 +20,7 @@ func TestService(t *testing.T) {
 	defer listener.Close()
 	path := filepath.Join(t.TempDir(), "data", "users.db")
 	done := make(chan error, 1)
-	go func() { done <- serve(ctx, listener, path) }()
+	go func() { done <- serve(ctx, listener, config{database: path}) }()
 	client := &http.Client{Timeout: 5 * time.Second}
 	for _, test := range []struct {
 		method, path string
@@ -52,6 +52,8 @@ func TestService(t *testing.T) {
 }
 
 func TestConfig(t *testing.T) {
+	t.Setenv("CAT_BOT_MODE", "")
+	t.Setenv("BOT_TOKEN", "")
 	t.Setenv("HTTP_ADDR", "127.0.0.1:8080")
 	t.Setenv("DATABASE_PATH", "data/users.db")
 	if _, err := loadConfig(); err != nil {
@@ -69,5 +71,29 @@ func TestConfig(t *testing.T) {
 		if _, err := loadConfig(); err == nil {
 			t.Fatalf("accepted %q", bad)
 		}
+	}
+}
+
+func TestBotConfig(t *testing.T) {
+	t.Setenv("HTTP_ADDR", "127.0.0.1:8080")
+	t.Setenv("DATABASE_PATH", "data/users.db")
+	t.Setenv("BOT_API_BASE_URL", "")
+	t.Setenv("CAT_BOT_MODE", "")
+	t.Setenv("BOT_TOKEN", "")
+	t.Setenv("MINI_APP_URL", "https://game.example/")
+	if cfg, err := loadConfig(); err != nil || cfg.bot != nil {
+		t.Fatal("HTTP-only mode should work without a token")
+	}
+	t.Setenv("BOT_TOKEN", "test:fixture")
+	if _, err := loadConfig(); err == nil {
+		t.Fatal("bot started without an explicit compatibility mode")
+	}
+	t.Setenv("CAT_BOT_MODE", "telegram-compatible")
+	if cfg, err := loadConfig(); err != nil || cfg.bot == nil {
+		t.Fatal("compatibility mode did not initialize")
+	}
+	t.Setenv("BOT_API_BASE_URL", "https://api.telegram.org")
+	if _, err := loadConfig(); err == nil {
+		t.Fatal("accepted an official Telegram origin")
 	}
 }
