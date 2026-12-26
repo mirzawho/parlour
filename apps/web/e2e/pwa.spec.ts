@@ -152,7 +152,9 @@ test('a worker already waiting at startup cannot reload a live table', async ({ 
   });
 
   await page.goto('/wild/table/');
-  await expect(page.locator('[data-table-screen]')).toBeVisible();
+  // A cold WebKit export can take longer than the default five seconds to
+  // hydrate on CI. Wait for the actual table before checking update safety.
+  await expect(page.locator('[data-table-screen]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(500);
 
   expect(await page.evaluate(() => Number(sessionStorage.getItem('pwa-race-boots')))).toBe(1);
