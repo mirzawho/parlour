@@ -87,14 +87,14 @@ test('a real update toast leaves the table menu hit-testable', async ({ page }) 
     const serviceWorker = Object.assign(new EventTarget(), {
       controller: worker,
       register: async () => {
-        window.setTimeout(() => {
+        // The test triggers installation only after the component has attached
+        // its updatefound listener; a zero-delay timer can race hydration.
+        (window as typeof window & { triggerTestUpdate: () => void }).triggerTestUpdate = () => {
           registration.installing = worker;
           registration.dispatchEvent(new Event('updatefound'));
-          window.setTimeout(() => {
-            worker.state = 'installed';
-            worker.dispatchEvent(new Event('statechange'));
-          }, 0);
-        }, 0);
+          worker.state = 'installed';
+          worker.dispatchEvent(new Event('statechange'));
+        };
         return registration;
       },
     });
@@ -105,7 +105,14 @@ test('a real update toast leaves the table menu hit-testable', async ({ page }) 
   });
 
   await page.goto('/hearts/table/');
-  await expect(page.getByTestId('pwa-update-status')).toBeVisible();
+  await expect(page.locator('[data-table-screen]')).toBeVisible({ timeout: 15_000 });
+  await page.waitForFunction(() => 'triggerTestUpdate' in window);
+  // register() resolves before the app's listener is attached. Wait until its
+  // microtask continuation has completed before dispatching the update.
+  await page.evaluate(() =>
+    (window as typeof window & { triggerTestUpdate: () => void }).triggerTestUpdate(),
+  );
+  await expect(page.getByTestId('pwa-update-status')).toBeVisible({ timeout: 15_000 });
   const menu = page.getByRole('button', { name: /table menu/i });
   await expect(menu).toBeVisible();
 
