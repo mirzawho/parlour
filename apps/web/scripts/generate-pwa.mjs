@@ -7,7 +7,7 @@ const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const WEB_ROOT = resolve(dirname(SCRIPT_PATH), '..');
 const DEFAULT_OUTPUT = join(WEB_ROOT, 'out');
 const EXCLUDED_FILES = new Set(['precache-manifest.js', 'sw.js']);
-const EXCLUDED_PREFIXES = ['audio/music/'];
+const EXCLUDED_PREFIXES = ['audio/music/', 'api/'];
 
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });

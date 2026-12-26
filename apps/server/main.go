@@ -62,11 +62,17 @@ func run(ctx context.Context) error {
 }
 
 func serve(ctx context.Context, listener net.Listener, path string) error {
+	files, closeFiles, err := webFiles()
+	if err != nil {
+		return errors.New("frontend initialization failed")
+	}
+	defer closeFiles()
 	repo, err := users.Open(ctx, path)
 	if err != nil {
 		return errors.New("database initialization failed")
 	}
 	mux := http.NewServeMux()
+	mux.Handle("/", frontend(files))
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		io.WriteString(w, "ok\n")
 	})
