@@ -18,6 +18,8 @@ test('the manifest is served and describes an installable app', async ({ request
   expect(manifest.name).toBeTruthy();
   expect(manifest.start_url).toBeTruthy();
   expect(manifest.display).toBe('standalone');
+  expect(manifest.lang).toBe('fa-IR');
+  expect(manifest.dir).toBe('rtl');
   expect(Array.isArray(manifest.icons)).toBe(true);
   expect(manifest.icons.length).toBeGreaterThan(0);
 
@@ -52,7 +54,7 @@ test('the precache manifest carries the bundled Persian font', async ({ request 
   const response = await request.get('/precache-manifest.js');
   expect(response.ok()).toBe(true);
   const source = await response.text();
-  expect(source).toMatch(/\.woff2/);
+  expect(source.match(/[^"\s]+\.woff2/g)).toEqual(['/fonts/Vazirmatn-Variable.woff2']);
   // The font is a build asset, so it must be precached rather than fetched
   // from a CDN when the app is opened offline.
   expect(source).not.toMatch(/fonts\.googleapis/);
@@ -113,7 +115,7 @@ test('a real update toast leaves the table menu hit-testable', async ({ page }) 
     (window as typeof window & { triggerTestUpdate: () => void }).triggerTestUpdate(),
   );
   await expect(page.getByTestId('pwa-update-status')).toBeVisible({ timeout: 15_000 });
-  const menu = page.getByRole('button', { name: /table menu/i });
+  const menu = page.getByRole('button', { name: 'منوی میز' });
   await expect(menu).toBeVisible();
 
   const hitIsMenu = await menu.evaluate((button) => {
@@ -237,11 +239,11 @@ test('the offline shell is cached after a first visit', async ({ page, context, 
   await context.setOffline(false);
 });
 
-test('the standalone offline shell follows the saved Persian preference', async ({ page }) => {
+test('the standalone offline shell ignores a stale Spanish preference', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
       'parlour.locale.v1',
-      JSON.stringify({ state: { locale: 'fa', chosen: true }, version: 1 }),
+      JSON.stringify({ state: { locale: 'es', chosen: true }, version: 1 }),
     );
   });
   await page.goto('/offline.html');
@@ -258,8 +260,8 @@ test('iOS is told how to install, since it has no install prompt', async ({
   test.skip(browserName !== 'webkit', 'this is the iOS-only instructions path');
 
   await page.goto('/');
-  const install = page.getByRole('button', { name: /add to home screen|install/i });
+  const install = page.getByRole('button', { name: /افزودن به صفحهٔ اصلی|نصب برنامه/ });
   await expect(install).toBeVisible();
   await install.click();
-  await expect(page.getByText(/tap share in your browser toolbar/i)).toBeVisible();
+  await expect(page.getByText(/در نوار ابزار مرورگر، «هم‌رسانی» را بزنید/)).toBeVisible();
 });

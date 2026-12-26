@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Baloo_2, Nunito_Sans } from 'next/font/google';
-import localFont from 'next/font/local';
 import { ComfortSync } from '@/components/ComfortSync';
 import { ColorModeSync } from '@/components/ColorModeSync';
-import { LocaleSync } from '@/components/LocaleSync';
 import { AudioDirector } from '@/components/AudioDirector';
 import { SceneStage } from '@/components/backgrounds/SceneStage';
 import { SplashScreen } from '@/components/SplashScreen';
@@ -14,45 +11,14 @@ import { PwaRegister } from '@/components/PwaRegister';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
-const display = Baloo_2({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const body = Nunito_Sans({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  variable: '--font-body',
-  display: 'swap',
-});
-
-/**
- * Persian has its own metrics and glyph set; the Latin display face has no
- * Persian letters at all, so a fallback through it would drop whole words into
- * a system font mid-sentence. Vazirmatn is bundled locally (OFL, see
- * `public/fonts/OFL-Vazirmatn.txt`) so the static export and the service
- * worker carry it offline — no runtime CDN. It lives in `public/` so the
- * standalone offline and recovery shells can point their `@font-face` at a
- * stable URL as well. The variable file covers the weights the Latin faces use.
- */
-const persian = localFont({
-  src: '../../public/fonts/Vazirmatn-Variable.woff2',
-  weight: '100 900',
-  variable: '--font-persian',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   title: {
-    default: 'parlour',
-    template: '%s · parlour',
+    default: 'پارلور',
+    template: '%s · پارلور',
   },
-  applicationName: 'parlour',
-  description:
-    'Pull up a chair for beautifully animated card games with friends or offline against bots.',
-  keywords: ['card games', 'multiplayer', 'offline games', 'party games'],
+  applicationName: 'پارلور',
+  description: 'بازی‌های ورق را با دوستان یا آفلاین با بات‌ها بازی کنید.',
+  keywords: ['بازی ورق', 'چندنفره', 'بازی آفلاین'],
   category: 'games',
   manifest: '/manifest.webmanifest',
   icons: {
@@ -63,7 +29,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }],
     shortcut: '/icon-192.png',
   },
-  appleWebApp: { capable: true, title: 'parlour', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'پارلور', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
   other: { 'mobile-web-app-capable': 'yes' },
 };
@@ -127,11 +93,7 @@ const developmentPwaReset = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} ${persian.variable}`}
-      data-color-mode="richer"
-    >
+    <html lang="fa-IR" dir="rtl" data-color-mode="richer">
       <body className="min-h-dvh antialiased">
         {process.env.NODE_ENV === 'development' ? (
           <Script
@@ -146,7 +108,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SplashScreen />
         <ComfortSync />
         <ColorModeSync />
-        <LocaleSync />
         <AudioDirector />
         <PwaRegister />
         <Analytics />

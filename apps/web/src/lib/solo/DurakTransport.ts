@@ -1,3 +1,4 @@
+import { localSeat } from './seating';
 import { applyPreset, createSession, type GameSession, type LegalMove } from '@parlour/engine';
 import {
   createDurakDef,
@@ -119,12 +120,7 @@ export class DurakTransport {
 
   private players(): DurakPlayer[] {
     return [
-      {
-        seat: 0,
-        name: this.options.player.name.trim() || 'You',
-        avatarId: this.options.player.avatarId,
-        isBot: false,
-      },
+      localSeat(this.options.player),
       ...Array.from({ length: this.options.seats - 1 }, (_, index) => ({
         seat: index + 1,
         ...DURAK_CAST[index % DURAK_CAST.length]!,

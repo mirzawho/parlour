@@ -125,7 +125,7 @@ describe('TableFxLayer', () => {
     expect(announcer.getAttribute('aria-live')).toBe('polite');
     expect(announcer.getAttribute('aria-atomic')).toBe('true');
     expect(announcer.textContent).toBe(
-      'Seat 2 played H5. Seat 2 now has 25 points. Seat 3’s turn.',
+      'صندلی ۲ H5 را بازی کرد. صندلی ۲ اکنون ۲۵ امتیاز دارد. نوبت صندلی ۳ است.',
     );
   });
 
@@ -147,7 +147,7 @@ describe('TableFxLayer', () => {
     const layer = container.querySelector<HTMLElement>(`.${tableStyles.fxLayer}`)!;
     expect(layer.querySelectorAll('[data-card-flight]')).toHaveLength(0);
     expect(layer.querySelector(`.${tableStyles.fxError}`)!.textContent).toMatch(
-      /^Animation skipped: /,
+      /^پویانمایی نمایش داده نشد\./,
     );
     expect(layer.querySelector('[data-game-moment]')).not.toBeNull();
   });
@@ -234,10 +234,10 @@ describe('Euchre shared cue layer', () => {
 
     // The felt, the HUD and the hand rail all survive the bad cue.
     expect(container.querySelector('main[data-table-screen]')).not.toBeNull();
-    expect(container.querySelector('button[aria-label="Table menu"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="منوی میز"]')).not.toBeNull();
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(EUCHRE_VIEW.hand.length);
     expect(container.querySelector(`.${tableStyles.fxError}`)!.textContent).toMatch(
-      /^Animation skipped: /,
+      /^پویانمایی نمایش داده نشد\./,
     );
   });
 });

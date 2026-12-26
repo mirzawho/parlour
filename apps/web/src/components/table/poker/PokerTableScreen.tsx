@@ -1,8 +1,8 @@
 'use client';
+import { pokerHandLabel } from '@/lib/poker/view';
 
 import { useRef, useState, type CSSProperties } from 'react';
 import type { FxEvent } from '@parlour/engine';
-import { pokerHowToPlay } from '@parlour/game-poker';
 import { POKER_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { POKER_MATCH_PACE_MS, formatChips } from '@/lib/poker/modes';
@@ -82,10 +82,7 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
       dealState={dealStateAttr(deal)}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={t.locale === 'en' ? view.streetLabel : t('table.inPlay')}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')}>
           <span className={styles.hudChips}>
             <span className={styles.hudStat} data-you>
               <small>{t('table.yourChips')}</small>
@@ -105,7 +102,7 @@ export function PokerTableScreen(props: PokerTableScreenProps) {
           </span>
         </TableTitlePill>
       }
-      howToPlay={{ doc: pokerHowToPlay, title: game.name, subtitle: game.subtitle }}
+      howToPlay={{ doc: game.howToPlay, title: game.name, subtitle: game.subtitle }}
     >
       <TablePlayfield
         label={t('table.playfield', { game: game.name })}
@@ -324,7 +321,7 @@ function HandResult({ view }: { view: PokerTableView }) {
         view.players.find((player) => player.seat === seat)?.name ??
         t('table.seatName', { seat: seat + 1 }),
     )
-    .join(' & ');
+    .join(' و ');
   const best = summary.shown.find((entry) => !entry.mucked && entry.rank);
   return (
     <div className={styles.handResult} role="status">
@@ -332,7 +329,7 @@ function HandResult({ view }: { view: PokerTableView }) {
       {summary.walkover ? (
         <small>{t('table.everyoneFolded')}</small>
       ) : (
-        best && <small>{best.rank?.label}</small>
+        best?.rank && <small>{pokerHandLabel(best.rank)}</small>
       )}
     </div>
   );
@@ -409,7 +406,7 @@ function BettingControls({
         )}
         {action.canRaise && (
           <button type="button" className="btn-fat btn-fat--teal" onClick={commit}>
-            {t(action.raiseVerb === 'bet' ? 'table.bet' : 'table.raiseTo', {
+            {t(action.raiseVerb === 'bet' ? 'poker.bet' : 'table.raiseTo', {
               amount: formatChips(raiseTo),
             })}
           </button>

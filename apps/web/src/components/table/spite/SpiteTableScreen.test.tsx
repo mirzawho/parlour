@@ -61,7 +61,7 @@ afterEach(() => {
 describe('SpiteTableScreen', () => {
   it('shows a loading table before the deal', () => {
     act(() => root.render(createElement(SpiteTableScreen, { view: null, fx: [], fxKey: 'x' })));
-    expect(container.textContent).toContain('Stacking the piles…');
+    expect(container.textContent).toContain('در حال روی‌هم‌چیدن دسته‌ها…');
   });
 
   it('draws a payoff pile per seat and the shared centre builds', () => {

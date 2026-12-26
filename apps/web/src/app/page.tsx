@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { useMenuRouter } from '@/hooks/useMenuRouter';
 import { AvatarBadge } from '@/components/AvatarBadge';
-import { MainMenuLanguageButton } from '@/components/MainMenuLanguageButton';
 import { MainMenuMuteButton } from '@/components/MainMenuMuteButton';
 import { PwaInstall } from '@/components/PwaInstall';
 import { ScenePicker } from '@/components/backgrounds/ScenePicker';
@@ -38,11 +37,8 @@ export default function TitlePage() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center shortscape:gap-2">
-      {/* One cluster, so sound and language read as a pair rather than two
-          pieces of furniture that happen to share a corner. */}
       <div className="chrome-nw fixed z-30 flex items-center gap-2">
         <MainMenuMuteButton />
-        <MainMenuLanguageButton />
       </div>
 
       <Link
@@ -56,7 +52,7 @@ export default function TitlePage() {
         </span>
       </Link>
 
-      <h1 aria-label="parlour" className="-my-8 shortscape:-my-5">
+      <h1 aria-label="پارلور" className="-my-8 shortscape:-my-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- static asset with baked-in SVG animation; next/image would proxy it needlessly */}
         <img
           src="/parlour-logo-home.svg"

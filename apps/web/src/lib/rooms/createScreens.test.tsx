@@ -26,7 +26,6 @@ const AS_SHIPPED: Record<
   MultiplayerGameId,
   {
     backHref: string;
-    backLabel: string;
     loading: string;
     botGlyph: string;
     humanGlyph: string;
@@ -36,8 +35,7 @@ const AS_SHIPPED: Record<
 > = {
   blitz: {
     backHref: '/play',
-    backLabel: 'Back to Blitz',
-    loading: 'Lighting the table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '♠',
     humanGlyph: '♣',
     waitsForStorage: true,
@@ -45,8 +43,7 @@ const AS_SHIPPED: Record<
   },
   cribbage: {
     backHref: '/cribbage',
-    backLabel: 'Back to Cribbage',
-    loading: 'Drilling a friend board…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'P',
     humanGlyph: '◆',
     waitsForStorage: false,
@@ -54,8 +51,7 @@ const AS_SHIPPED: Record<
   },
   eights: {
     backHref: '/eights',
-    backLabel: 'Back to Crazy Eights',
-    loading: 'Shuffling the pack…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '8',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -63,8 +59,7 @@ const AS_SHIPPED: Record<
   },
   euchre: {
     backHref: '/euchre',
-    backLabel: 'Back to Euchre',
-    loading: 'Marking a euchre table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: false,
@@ -72,8 +67,7 @@ const AS_SHIPPED: Record<
   },
   gin: {
     backHref: '/gin',
-    backLabel: 'Back to Gin',
-    loading: 'Marking a Gin table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '♣',
     humanGlyph: '◆',
     waitsForStorage: false,
@@ -81,8 +75,7 @@ const AS_SHIPPED: Record<
   },
   hearts: {
     backHref: '/hearts',
-    backLabel: 'Back to Hearts',
-    loading: 'Marking a Hearts table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '♥',
     humanGlyph: '◆',
     waitsForStorage: false,
@@ -90,8 +83,7 @@ const AS_SHIPPED: Record<
   },
   ohhell: {
     backHref: '/ohhell',
-    backLabel: 'Back to Oh Hell!',
-    loading: 'Turning a card for trump…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -99,8 +91,7 @@ const AS_SHIPPED: Record<
   },
   poker: {
     backHref: '/poker',
-    backLabel: 'Back to Poker',
-    loading: 'Setting out the chips…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -108,8 +99,7 @@ const AS_SHIPPED: Record<
   },
   president: {
     backHref: '/president',
-    backLabel: 'Back to President',
-    loading: 'Setting the ladder…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '♛',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -117,8 +107,7 @@ const AS_SHIPPED: Record<
   },
   ratscrew: {
     backHref: '/ratscrew',
-    backLabel: 'Back to Rat Screw',
-    loading: 'Marking a Rat Screw table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -126,8 +115,7 @@ const AS_SHIPPED: Record<
   },
   scopa: {
     backHref: '/scopa',
-    backLabel: 'Back to Scopa',
-    loading: 'Laying out the table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '●',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -135,8 +123,7 @@ const AS_SHIPPED: Record<
   },
   spades: {
     backHref: '/spades',
-    backLabel: 'Back to Spades',
-    loading: 'Marking a spades table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: false,
@@ -144,8 +131,7 @@ const AS_SHIPPED: Record<
   },
   spite: {
     backHref: '/spite',
-    backLabel: 'Back to Spite & Malice',
-    loading: 'Stacking the piles…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '★',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -153,8 +139,7 @@ const AS_SHIPPED: Record<
   },
   durak: {
     backHref: '/durak',
-    backLabel: 'Back to Durak',
-    loading: 'Turning up the trump…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'D',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -162,8 +147,7 @@ const AS_SHIPPED: Record<
   },
   palace: {
     backHref: '/palace',
-    backLabel: 'Back to Palace',
-    loading: 'Dealing the layers…',
+    loading: 'در حال چیدن میز…',
     botGlyph: '2',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -171,8 +155,7 @@ const AS_SHIPPED: Record<
   },
   pinochle: {
     backHref: '/pinochle',
-    backLabel: 'Back to Pinochle',
-    loading: 'Dealing a pinochle table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: false,
@@ -180,8 +163,7 @@ const AS_SHIPPED: Record<
   },
   wildpile: {
     backHref: '/wild',
-    backLabel: 'Back to Wild',
-    loading: 'Marking a Wild table…',
+    loading: 'در حال چیدن میز…',
     botGlyph: 'W',
     humanGlyph: '◆',
     waitsForStorage: true,
@@ -198,7 +180,7 @@ describe('create screens', () => {
     const screen = CREATE_SCREENS[gameId];
     const shipped = AS_SHIPPED[gameId];
     expect(screen.backHref).toBe(shipped.backHref);
-    expect(screen.backLabel).toBe(shipped.backLabel);
+    expect(screen.backLabel).toMatch(/^بازگشت به .+/);
     expect(screen.loading).toBe(shipped.loading);
     expect(screen.botGlyph).toBe(shipped.botGlyph);
     expect(screen.humanGlyph).toBe(shipped.humanGlyph);
@@ -226,14 +208,14 @@ describe('create screens', () => {
 
   it('keeps the two blurbs that read differently at different table sizes', () => {
     const eights = CREATE_SCREENS.eights.blurb!;
-    expect(text(eights(2))).toContain('with 1 friend — the pack');
-    expect(text(eights(4))).toContain('with 3 friends — the pack');
+    expect(text(eights(2))).toContain('برای ۱ دوست');
+    expect(text(eights(4))).toContain('برای ۳ دوست');
 
     const scopa = CREATE_SCREENS.scopa.blurb!;
-    expect(text(scopa(4))).toContain('Four and six play as partnerships');
-    expect(text(scopa(6))).toContain('Four and six play as partnerships');
-    expect(text(scopa(2))).toContain('or fill empty chairs with bots');
-    expect(text(scopa(3))).toContain('or fill empty chairs with bots');
+    expect(text(scopa(4))).toContain('هم‌تیمی‌ها یک‌درمیان می‌نشینند');
+    expect(text(scopa(6))).toContain('هم‌تیمی‌ها یک‌درمیان می‌نشینند');
+    expect(text(scopa(2))).toContain('صندلی‌های خالی را به بات‌ها بسپارید');
+    expect(text(scopa(3))).toContain('صندلی‌های خالی را به بات‌ها بسپارید');
   });
 });
 

@@ -55,16 +55,16 @@ const TEAM_ACCENTS: [string, string] = ['#e29349', '#4ba1ba'];
 const ALL_SUITS: readonly PinochleSuit[] = ['S', 'H', 'D', 'C'];
 
 const MELD_ROWS: readonly [keyof MeldBreakdown, string][] = [
-  ['run', 'Trump run'],
-  ['extraMarriage', 'Extra marriage'],
-  ['royalMarriage', 'Royal marriage'],
-  ['commonMarriage', 'Marriage'],
-  ['pinochle', 'Pinochle'],
-  ['acesAround', 'Aces around'],
-  ['kingsAround', 'Kings around'],
-  ['queensAround', 'Queens around'],
-  ['jacksAround', 'Jacks around'],
-  ['dix', 'Dix'],
+  ['run', 'دنبالهٔ حکم'],
+  ['extraMarriage', 'ازدواج اضافه'],
+  ['royalMarriage', 'ازدواج شاهی'],
+  ['commonMarriage', 'ازدواج'],
+  ['pinochle', 'پینوکل'],
+  ['acesAround', 'چهار آس'],
+  ['kingsAround', 'چهار شاه'],
+  ['queensAround', 'چهار بی‌بی'],
+  ['jacksAround', 'چهار سرباز'],
+  ['dix', 'نه حکم'],
 ];
 
 export type PinochleTableScreenProps = {
@@ -137,10 +137,7 @@ export function PinochleTableScreen(props: PinochleTableScreenProps) {
         menu={menu}
         hud={
           <section className={styles.hudCluster}>
-            <TableTitlePill
-              eyebrow={game.name}
-              status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
-            />
+            <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />
             <TeamScores view={view} />
           </section>
         }
@@ -244,15 +241,13 @@ function TeamScores({ view }: { view: PinochleTableView }) {
           className={styles.teamChip}
           data-maker={team.isBidTeam || undefined}
           style={{ '--team-accent': TEAM_ACCENTS[team.team] } as CSSProperties}
-          aria-label={t('table.teamScoreLine', { team: team.label, score: team.score })}
+          aria-label={t('table.teamScoreLine', {
+            team: t(team.team === 0 ? 'table.teamNorthSouth' : 'table.teamEastWest'),
+            score: team.score,
+          })}
         >
           <strong>{team.score}</strong>
-          <small aria-hidden="true">
-            {team.label
-              .split('–')
-              .map((side) => side.slice(0, 1))
-              .join('/')}
-          </small>
+          <small aria-hidden="true">{team.team === 0 ? 'ش/ج' : 'ش/غ'}</small>
         </span>
       ))}
     </section>
@@ -405,7 +400,7 @@ function BidRail({
   return (
     <div className={styles.bidRail} role="group" aria-label={t('table.biddingDecision')}>
       <p className={styles.bidPrompt}>
-        {view.highBid === null ? 'Open the bidding' : `Beat ${view.highBid}`}
+        {view.highBid === null ? 'حراج را شروع کنید' : t('table.beatBid', { bid: view.highBid })}
       </p>
       <div className={styles.bidOptions}>
         <button

@@ -48,9 +48,9 @@ describe('Spades setup page', () => {
     act(() => root.render(createElement(SpadesSetupPage)));
     const tiles = [...container.querySelectorAll(`.${modeStyles.tile}`)];
     expect(tiles).toHaveLength(SPADES_MODES.length);
-    expect(container.textContent).toContain('Classic');
-    expect(container.textContent).toContain('Quick');
-    expect(container.textContent).toContain('Clean Books');
+    expect(container.textContent).toContain('کلاسیک');
+    expect(container.textContent).toContain('سریع');
+    expect(container.textContent).toContain('دفتر پاک');
     expect(container.textContent?.toLowerCase()).not.toContain('blind');
   });
 
@@ -81,7 +81,7 @@ describe('Spades setup page', () => {
   it('says four seats are required rather than promising bot fill', () => {
     act(() => root.render(createElement(SpadesSetupPage)));
     const copy = container.textContent ?? '';
-    expect(copy).toContain('two partnerships');
+    expect(copy).toContain('دو تیم');
     expect(copy).not.toContain('reclaim');
   });
 });

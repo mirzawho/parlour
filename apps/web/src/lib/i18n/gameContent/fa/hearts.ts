@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for hearts. Untranslated fields fall back to the pack's English. */
+/** Persian copy for hearts. */
 export const heartsFa: GameCopy = {
   name: 'دل‌ها (Hearts)',
   subtitle: 'بازیِ جاخالی',

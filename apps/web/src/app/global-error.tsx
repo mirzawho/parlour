@@ -1,37 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LOCALE_META } from '@/lib/i18n';
-import { useLocaleStore } from '@/stores/locale';
 import { recoverPwa } from '@/lib/pwaRecovery';
 
-/**
- * The last screen before a broken install. It may render while the catalogue
- * or the locale store is only half alive, so the copy is a tiny local fallback
- * rather than a new translation layer: Persian when the saved preference says
- * so, English otherwise.
- */
-const COPY = {
-  en: {
-    eyebrow: 'Fresh cards needed',
-    title: 'Parlour got stuck between versions.',
-    body: 'Reload a clean copy of the app. Your invite link will stay in place.',
-    refreshing: 'Refreshing…',
-    reload: 'Reload clean copy',
-  },
-  fa: {
-    eyebrow: 'کارت‌های تازه لازم است',
-    title: 'پارلور بین دو نسخه گیر کرده.',
-    body: 'نسخهٔ تازه‌ای از برنامه را بازخوانی کنید. پیوند دعوتتان همان‌جا می‌ماند.',
-    refreshing: 'در حال بازخوانی…',
-    reload: 'بازخوانی نسخهٔ تازه',
-  },
+const copy = {
+  eyebrow: 'کارت‌های تازه لازم است',
+  title: 'پارلور بین دو نسخه گیر کرده.',
+  body: 'نسخهٔ تازه‌ای از برنامه را بازخوانی کنید. پیوند دعوتتان همان‌جا می‌ماند.',
+  refreshing: 'در حال بازخوانی…',
+  reload: 'بازخوانی نسخهٔ تازه',
 } as const;
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
-  const locale = useLocaleStore((state) => state.locale);
-  const meta = LOCALE_META[locale] ?? LOCALE_META.en;
-  const copy = COPY[locale === 'fa' ? 'fa' : 'en'];
   const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
@@ -45,7 +25,10 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   };
 
   return (
-    <html lang={meta.tag} dir={meta.dir}>
+    <html lang="fa-IR" dir="rtl">
+      <head>
+        <style>{`@font-face { font-family: Vazirmatn; src: url(/fonts/Vazirmatn-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }`}</style>
+      </head>
       <body
         style={{
           minHeight: '100dvh',
@@ -56,7 +39,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
           boxSizing: 'border-box',
           color: '#fff8e8',
           background: 'radial-gradient(circle at top, #315a62, #101b29 68%)',
-          fontFamily: 'system-ui, sans-serif',
+          fontFamily: 'Vazirmatn, sans-serif',
         }}
       >
         <main style={{ maxWidth: 440, textAlign: 'center' }}>

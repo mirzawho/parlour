@@ -1,3 +1,4 @@
+import { describeHint } from '@/lib/golf/view';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,7 +64,7 @@ describe('GolfTableScreen', () => {
     render(view);
     expect(container.querySelectorAll('[data-testid^="golf-column-"]')).toHaveLength(7);
     expect(container.querySelector('[data-testid="golf-undo"]')?.textContent).toBe(
-      'Undo · 0 moves',
+      'بازگرداندن · ۰ حرکت',
     );
     const serialised = JSON.stringify(textSurface());
     expect(serialised).not.toContain('seed');
@@ -133,8 +134,11 @@ describe('GolfTableScreen', () => {
     const { view } = table();
     render(view);
     act(() => container.querySelector<HTMLButtonElement>('[data-testid="golf-hint"]')!.click());
-    expect(container.querySelector('[role="status"]')?.textContent).toContain(view.hint!.reason);
-    expect(textSurface().hint).toContain(view.hint!.reason);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+      describeHint(view.hint, view)!,
+    );
+    expect(textSurface().hint).toMatch(/[آ-ی]/);
+    expect(textSurface().hint).toContain(describeHint(view.hint, view)!);
 
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(textSurface().hint).toBeNull();

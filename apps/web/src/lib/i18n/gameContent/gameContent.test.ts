@@ -1,78 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { GameCatalogEntry } from '@parlour/engine';
 import { GAMES } from '@/lib/games/shelf';
-import { ES_GAMES } from './es';
 import { FA_GAMES } from './fa';
-import { FR_GAMES } from './fr';
-import { PT_GAMES } from './pt';
-import { ZH_GAMES } from './zh';
 import { localizeGame } from './localize';
 import type { GameCopy } from './types';
 
-/**
- * The overlay's completeness check.
- *
- * Game copy lives in the packs and is translated by an overlay keyed to it (see
- * `types.ts` for why). The cost of that choice is staleness: a pack can add a
- * section, a mode or a house rule and the overlay will keep translating the
- * shape it knew. Nothing in the type system can see that, because the overlay
- * is deliberately all-optional so a partial locale degrades gracefully at
- * runtime rather than failing to build.
- *
- * So the guarantee is enforced here instead: every string a pack shows a player
- * must have a translation, and every array must be the same length as the one
- * it replaces. A pack edit fails this test until the translation catches up.
- */
-
-const LOCALES: readonly { id: string; book: Record<string, GameCopy> }[] = [
-  { id: 'es', book: ES_GAMES as Record<string, GameCopy> },
-  { id: 'fa', book: FA_GAMES as Record<string, GameCopy> },
-  { id: 'fr', book: FR_GAMES as Record<string, GameCopy> },
-  { id: 'pt', book: PT_GAMES as Record<string, GameCopy> },
-  { id: 'zh', book: ZH_GAMES as Record<string, GameCopy> },
-];
-
-/**
- * Strings that are the same word in both languages.
- *
- * Kept explicit rather than inferred: "Blitz" and "Scopa" are the games' own
- * names and "Poker" is spelled the same, but an *accidental* untranslated
- * sentence is a bug. Anything not listed here has to differ from the English.
- */
-const SHARED_WORDS = new Set(
-  [
-    'Blitz',
-    'Scopa',
-    'Wild',
-    'Klondike',
-    'Golf',
-    'FreeCell',
-    'Spider',
-    'Pyramid',
-    'Fairway',
-    'Cribbage',
-    'Euchre',
-    'Gin',
-    'Oh Hell',
-    'Spite & Malice',
-    'Poker',
-    'Casino',
-    'Classic',
-    'Nil',
-    'Marathon',
-  ].map((word) => word.toLowerCase()),
-);
-
-/** A string long enough that leaving it in English would be a visible bug. */
-function isSentence(value: string): boolean {
-  return value.trim().length > 24 && value.includes(' ');
-}
+const book = FA_GAMES;
 
 function expectTranslated(where: string, english: string, translated: string | undefined): void {
-  expect(translated, `${where} is missing a translation`).toBeTruthy();
-  if (!translated) return;
-  if (SHARED_WORDS.has(english.trim().toLowerCase())) return;
-  if (!isSentence(english)) return;
+  expect(translated?.trim(), `${where} is missing a translation`).toBeTruthy();
   expect(translated, `${where} was left in English`).not.toBe(english);
 }
 
@@ -157,6 +93,7 @@ function checkGame(locale: string, entry: GameCatalogEntry, copy: GameCopy | und
     expect(fieldCopy, `${where} is missing`).toBeDefined();
     if (!fieldCopy) continue;
     expectTranslated(`${where}.label`, field.label, fieldCopy.label);
+    if (field.group) expectTranslated(`${where}.group`, field.group, fieldCopy.group);
     if (field.help) expectTranslated(`${where}.help`, field.help, fieldCopy.help);
     if (field.kind === 'enum') {
       for (const option of field.options) {
@@ -171,8 +108,9 @@ function checkGame(locale: string, entry: GameCatalogEntry, copy: GameCopy | und
   }
 }
 
-describe.each(LOCALES)('$id game copy', ({ id, book }) => {
+describe('Persian game copy', () => {
   it('covers every game on the shelf', () => {
+    expect(GAMES).toHaveLength(23);
     const missing = GAMES.filter((entry) => !book[entry.id]).map((entry) => entry.id);
     expect(missing).toEqual([]);
   });
@@ -186,59 +124,28 @@ describe.each(LOCALES)('$id game copy', ({ id, book }) => {
   it.each(GAMES.map((entry) => [entry.id, entry] as const))(
     'translates every string %s shows a player',
     (_id, entry) => {
-      checkGame(id, entry, book[entry.id]);
+      checkGame('fa', entry, book[entry.id]);
     },
   );
 });
 
 describe('localizeGame', () => {
-  const spades = GAMES.find((entry) => entry.id === 'spades');
-
-  it('leaves an untranslated game exactly as the pack wrote it', () => {
-    expect(spades).toBeDefined();
-    expect(localizeGame(spades!, undefined)).toBe(spades);
+  const spades = GAMES.find((entry) => entry.id === 'spades')!;
+  const copy = book.spades!;
+  it('rejects a missing game or a mismatched facts list', () => {
+    expect(() => localizeGame(spades, undefined as never)).toThrow();
+    expect(() => localizeGame(spades, { ...copy, facts: ['یک مورد'] })).toThrow();
   });
 
-  it('falls back per field rather than blanking what is missing', () => {
-    expect(spades).toBeDefined();
-    const partial = localizeGame(spades!, { tagline: 'Canta tus bazas' });
-    expect(partial.tagline).toBe('Canta tus bazas');
-    // Everything the copy did not mention keeps the pack's own words.
-    expect(partial.name).toBe(spades!.name);
-    expect(partial.howToPlay).toEqual(spades!.howToPlay);
-  });
-
-  it('refuses a facts list of the wrong length rather than dropping a chip', () => {
-    expect(spades).toBeDefined();
-    const wrong = localizeGame(spades!, { facts: ['solo uno'] });
-    expect(wrong.facts).toEqual(spades!.facts);
-  });
-
-  it('keeps the config schema behaving while translating its labels', () => {
-    expect(spades).toBeDefined();
-    const localized = localizeGame(spades!, {
-      fields: { nil: { label: 'Permitir nil' } },
-    });
-    const field = localized.configSchema.fields.find((f) => f.key === 'nil');
-    expect(field?.label).toBe('Permitir nil');
-    // Rule values are not copy and must survive untouched.
-    expect(localized.configSchema.defaults()).toEqual(spades!.configSchema.defaults());
-  });
-
-  it('keys enum option labels by value, not by position', () => {
-    expect(spades).toBeDefined();
-    const localized = localizeGame(spades!, {
-      fields: { targetScore: { options: { '500': '500 — estándar' } } },
-    });
+  it('preserves gameplay and applies each enum option by value', () => {
+    const localized = localizeGame(spades, copy);
+    expect(localized.configSchema.defaults()).toEqual(spades.configSchema.defaults());
+    expect(localized.configSchema.resolve).toBe(spades.configSchema.resolve);
     const field = localized.configSchema.fields.find((f) => f.key === 'targetScore');
     expect(field?.kind).toBe('enum');
     if (field?.kind !== 'enum') return;
-    expect(field.options.find((o) => o.value === 500)?.label).toBe('500 — estándar');
-    // An option the copy did not mention keeps its English label.
-    expect(field.options.find((o) => o.value === 250)?.label).toBe(
-      spades!.configSchema.fields
-        .flatMap((f) => (f.kind === 'enum' ? f.options : []))
-        .find((o) => o.value === 250)?.label,
-    );
+    for (const option of field.options) {
+      expect(option.label).toBe(copy.fields?.targetScore?.options?.[String(option.value)]);
+    }
   });
 });

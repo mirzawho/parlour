@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for wild. Untranslated fields fall back to the pack's English. */
+/** Persian copy for wild. */
 export const wildFa: GameCopy = {
   name: 'وایلد',
   subtitle: 'بازی کارت‌اندازی',

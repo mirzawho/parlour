@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, type CSSProperties } from 'react';
 import { orderedHand, type FxEvent } from '@parlour/engine';
-import { durakCatalog, durakDeck, durakHowToPlay, DURAK_SUIT_GLYPHS } from '@parlour/game-durak';
+import { durakCatalog, durakDeck, DURAK_SUIT_GLYPHS } from '@parlour/game-durak';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
 import { useT } from '@/lib/i18n';
@@ -121,16 +121,13 @@ export function DurakTableScreen(props: DurakTableScreenProps) {
         dealState={dealStateAttr(deal)}
         menu={menu}
         hud={
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-          >
+          <TableTitlePill eyebrow={game.name} status={t('table.inPlay')}>
             <span className={styles.cardCount} data-testid="durak-stock">
               {t('table.stockLabel', { count: view.stockCount })}
             </span>
           </TableTitlePill>
         }
-        howToPlay={{ doc: durakHowToPlay, title: game.name, subtitle: view.phaseLabel }}
+        howToPlay={{ doc: game.howToPlay, title: game.name, subtitle: game.subtitle }}
       >
         <TablePlayfield
           label={t('table.playfield', { game: game.name })}

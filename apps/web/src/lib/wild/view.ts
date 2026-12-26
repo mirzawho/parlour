@@ -1,3 +1,4 @@
+import { translate as t, type MessageKey } from '@/lib/i18n';
 import type { FxEvent, LegalMove } from '@parlour/engine';
 import { CHALLENGE_PENALTY, wildpileDrawAmount, type WildpileColor } from '@parlour/game-wildpile';
 import { getWildMode, type WildModeId } from '@/lib/wild/modes';
@@ -209,7 +210,7 @@ function challengeView(
   const stackCard = playCards[0];
   return {
     accused: open.accused,
-    accusedName: accused?.name ?? `Seat ${open.accused}`,
+    accusedName: accused?.name ?? t('table.seatName', { seat: open.accused + 1 }),
     amount: open.amount,
     penalty: open.amount + CHALLENGE_PENALTY,
     stackCards: playCards,
@@ -265,15 +266,28 @@ const ANNOUNCEMENT_ORDER: readonly WildAnnouncementKind[] = [
  * be audible only, which made a skip look like a dropped turn; every effect that
  * changes who acts next now has something to read on screen.
  */
+export const COLOR_KEY: Record<WildpileColor, MessageKey> = {
+  red: 'color.red',
+  yellow: 'color.yellow',
+  green: 'color.green',
+  blue: 'color.blue',
+};
+
+function colorName(color: string | null): string {
+  return color && Object.hasOwn(COLOR_KEY, color)
+    ? t(COLOR_KEY[color as WildpileColor])
+    : t('wild.matching');
+}
+
 export function wildAnnouncements(
   fx: readonly FxEvent[],
   players: readonly WildSeatView[],
 ): WildAnnouncement[] {
-  const nameOf = (seat: number | null): string | null => {
-    if (seat === null) return null;
+  const nameOf = (seat: number | null): string => {
+    if (seat === null) return t('table.nobody');
     const player = players.find((entry) => entry.seat === seat);
-    if (!player) return null;
-    return player.isLocal ? 'You' : player.name;
+    if (!player) return t('table.seatName', { seat: seat + 1 });
+    return player.isLocal ? t('common.you') : player.name;
   };
 
   const calls = fx.flatMap((event, index): WildAnnouncement[] => {
@@ -289,8 +303,8 @@ export function wildAnnouncements(
           {
             ...base,
             kind: 'skip',
-            text: 'Skipped',
-            detail: nameOf(seat) === 'You' ? 'You lose this turn' : `${nameOf(seat)} loses a turn`,
+            text: t('table.skipped'),
+            detail: t('table.loseTurn', { name: nameOf(seat) }),
           },
         ];
       case 'wildpile.reverse':
@@ -299,25 +313,32 @@ export function wildAnnouncements(
             ...base,
             kind: 'reverse',
             seat: null,
-            text: 'Reverse',
-            detail: numberField(event, 'direction') === 1 ? 'Play goes left' : 'Play goes right',
+            text: t('table.reverse'),
+            detail:
+              numberField(event, 'direction') === 1 ? t('table.playLeft') : t('table.playRight'),
           },
         ];
       case 'wildpile.draw-stack': {
         const amount = numberField(event, 'amount') ?? 0;
         return [
-          { ...base, kind: 'draw-stack', seat: null, text: `+${amount}`, detail: 'Pick it up' },
+          {
+            ...base,
+            kind: 'draw-stack',
+            seat: null,
+            text: `+${amount}`,
+            detail: t('table.takeIt'),
+          },
         ];
       }
       case 'wildpile.discard-all': {
         const amount = numberField(event, 'amount') ?? 0;
-        const color = stringField(event, 'color') ?? 'matching';
+        const color = colorName(stringField(event, 'color'));
         return [
           {
             ...base,
             kind: 'discard-all',
-            text: 'Drop all!',
-            detail: `${nameOf(seat)} shed ${amount} ${color} card${amount === 1 ? '' : 's'}`,
+            text: t('wild.drop'),
+            detail: t('wild.shed', { name: nameOf(seat), amount, color }),
           },
         ];
       }
@@ -328,26 +349,25 @@ export function wildAnnouncements(
           {
             ...base,
             kind: 'challenge-called',
-            text: 'Bluff called',
-            detail:
-              nameOf(seat) === 'You' ? 'Showing your hand' : `${nameOf(seat)} shows their hand`,
+            text: t('wild.bluff'),
+            detail: t('wild.show', { name: nameOf(seat) }),
           },
         ];
       case 'wildpile.challenge': {
         const upheld = boolField(event, 'upheld') === true;
         const accused = numberField(event, 'accused');
         const amount = numberField(event, 'amount') ?? 0;
-        const color = stringField(event, 'color');
+        const color = colorName(stringField(event, 'color'));
         return [
           {
             ...base,
             kind: upheld ? 'challenge-won' : 'challenge-lost',
             // The loser wears the stamp: the accusation is about who pays.
             seat: upheld ? accused : seat,
-            text: upheld ? 'Bluff called' : 'Bad call',
+            text: upheld ? t('wild.bluff') : t('wild.badCall'),
             detail: upheld
-              ? `${nameOf(accused)} had ${color} — takes ${amount}`
-              : `Nothing in ${color}. ${nameOf(seat)} takes ${amount}`,
+              ? t('wild.hadColor', { name: nameOf(accused), color, amount })
+              : t('wild.noColor', { name: nameOf(seat), color, amount }),
           },
         ];
       }
@@ -357,8 +377,8 @@ export function wildAnnouncements(
           {
             ...base,
             kind: 'swap',
-            text: 'Hands swapped',
-            detail: `${nameOf(seat)} took ${nameOf(target)}'s hand`,
+            text: t('wild.swapped'),
+            detail: t('wild.took', { name: nameOf(seat), target: nameOf(target) }),
           },
         ];
       }
@@ -368,11 +388,9 @@ export function wildAnnouncements(
             ...base,
             kind: 'rotate',
             seat: null,
-            text: 'Pass it on',
+            text: t('wild.rotate'),
             detail:
-              numberField(event, 'direction') === 1
-                ? 'Every hand moves left'
-                : 'Every hand moves right',
+              numberField(event, 'direction') === 1 ? t('wild.rotateLeft') : t('wild.rotateRight'),
           },
         ];
       case 'wildpile.shuffle-hands':
@@ -381,23 +399,20 @@ export function wildAnnouncements(
             ...base,
             kind: 'shuffle-hands',
             seat: null,
-            text: 'Reshuffle',
-            detail: 'New hands all round',
+            text: t('wild.shuffle'),
+            detail: t('wild.newHands'),
           },
         ];
       case 'wildpile.last-card':
-        return [{ ...base, kind: 'last-card', text: 'Last card!', detail: nameOf(seat) }];
+        return [{ ...base, kind: 'last-card', text: t('table.lastCard'), detail: nameOf(seat) }];
       case 'wildpile.caught': {
         const amount = numberField(event, 'amount') ?? 0;
         return [
           {
             ...base,
             kind: 'caught',
-            text: 'Caught!',
-            detail:
-              nameOf(seat) === 'You'
-                ? `No call — draw ${amount}`
-                : `${nameOf(seat)} forgot to call — draws ${amount}`,
+            text: t('wild.caught'),
+            detail: t('wild.forgot', { name: nameOf(seat), amount }),
           },
         ];
       }

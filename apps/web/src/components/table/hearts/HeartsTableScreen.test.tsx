@@ -79,8 +79,8 @@ describe('HeartsTableScreen', () => {
       ),
     );
     const trickArea = container.querySelector('[data-zone="discard"]');
-    expect(trickArea?.querySelector('[aria-label="2 of clubs"]')).not.toBeNull();
-    expect(trickArea?.querySelector('[aria-label="9 of clubs"]')).not.toBeNull();
+    expect(trickArea?.querySelector('[aria-label="۲ گشنیز"]')).not.toBeNull();
+    expect(trickArea?.querySelector('[aria-label="۹ گشنیز"]')).not.toBeNull();
     expect(trickArea?.querySelectorAll('[data-trick-slot] > [data-trick-arrival]')).toHaveLength(2);
     const cards = [...container.querySelectorAll('[data-hand-card]')];
     expect(cards).toHaveLength(3);
@@ -95,7 +95,7 @@ describe('HeartsTableScreen', () => {
     );
 
     const prompt = [...container.querySelectorAll('span')].find(
-      (node) => node.textContent === 'Your turn',
+      (node) => node.textContent === 'نوبت شماست',
     );
     expect(prompt?.classList.contains(heartsStyles.turnPrompt!)).toBe(true);
     expect(prompt?.closest(`.${tableStyles.playfield}`)).not.toBeNull();
@@ -117,7 +117,7 @@ describe('HeartsTableScreen', () => {
     const confirm = container.querySelector('[data-testid="confirm-pass"]') as HTMLButtonElement;
     expect(confirm).not.toBeNull();
     expect(confirm.disabled).toBe(true);
-    expect(container.textContent).toContain('Pick 3 more');
+    expect(container.textContent).toContain('۳ کارت دیگر انتخاب کنید');
   });
 
   it('renders the hand-end overlay with per-seat deltas and the moon stamp', () => {
@@ -146,7 +146,7 @@ describe('HeartsTableScreen', () => {
     );
     const overlay = container.querySelector('[data-testid="hand-end"]');
     expect(overlay).not.toBeNull();
-    expect(overlay?.textContent).toContain('MOON');
+    expect(overlay?.textContent).toContain('ماه');
     expect(overlay?.textContent).toContain('+26 → 26');
     const next = overlay?.querySelector('[data-testid="next-hand"]');
     expect(next).not.toBeNull();

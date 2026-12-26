@@ -1,3 +1,5 @@
+import { moveHint } from '@/lib/i18n/solitaire';
+import { translate as t } from '@/lib/i18n';
 import type { LegalMove } from '@parlour/engine';
 import { STOCK_DEAL, type SpiderHint, type SpiderPlayerView } from '@parlour/game-spider';
 import type { SpiderSnapshot } from '@/lib/solo/SpiderTransport';
@@ -172,8 +174,15 @@ export function cardOfMove(move: LegalMove, _view: SpiderTableView): string | nu
   return move.id === 'tableau.move' && typeof payload.card === 'string' ? payload.card : null;
 }
 
-export function describeHint(hint: SpiderHint | null, _view: SpiderTableView): string | null {
-  return hint?.reason ?? null;
+export function describeHint(hint: SpiderHint | null, view: SpiderTableView): string | null {
+  if (!hint) return null;
+  const { move } = hint;
+  if (move.id === 'stock.deal') return t('solitaire.dealRow');
+  const card = cardOfMove(move, view);
+  const from = sourceOfMove(move);
+  const column = from?.startsWith('tableau:') ? view.tableau[Number(from.split(':')[1])] : null;
+  const reveals = Boolean(column?.down.length && column.up[0] === card);
+  return moveHint('spider', card, from, targetOfMove(move), reveals);
 }
 
 function recordPayload(move: LegalMove): Record<string, unknown> {

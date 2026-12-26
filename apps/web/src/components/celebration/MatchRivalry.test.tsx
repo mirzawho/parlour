@@ -47,10 +47,10 @@ afterEach(() => {
 describe('MatchRivalry', () => {
   it('leads with today’s scoreline and who is ahead', () => {
     render(DUEL);
-    expect(text('match-rivalry')).toContain('Today · 7 games');
-    expect(text('rivalry-verdict')).toBe('You lead 4–3');
+    expect(text('match-rivalry')).toContain('امروز · ۷ بازی');
+    expect(text('rivalry-verdict')).toBe('شما ۴–۳ جلو هستید');
     expect(text('rivalry-score')).toBe('4–3');
-    expect(text('rivalry-alltime')).toBe('All time · 12–8–1 vs Gf · 21 matches');
+    expect(text('rivalry-alltime')).toBe('همیشه · 12–8–1 با Gf · ۲۱ مسابقه');
   });
 
   it('names the friend when they are the one ahead', () => {
@@ -58,7 +58,7 @@ describe('MatchRivalry', () => {
       ...DUEL,
       standings: [{ ...DUEL.standings[0]!, today: { games: 5, wins: 2, losses: 3, ties: 0 } }],
     });
-    expect(text('rivalry-verdict')).toBe('Gf leads 3–2');
+    expect(text('rivalry-verdict')).toBe('Gf با ۳–۲ جلو است');
   });
 
   it('calls a level series all square', () => {
@@ -66,7 +66,7 @@ describe('MatchRivalry', () => {
       ...DUEL,
       standings: [{ ...DUEL.standings[0]!, today: { games: 4, wins: 2, losses: 2, ties: 0 } }],
     });
-    expect(text('rivalry-verdict')).toBe('All square at 2–2');
+    expect(text('rivalry-verdict')).toBe('مساوی ۲–۲');
   });
 
   /**
@@ -80,10 +80,10 @@ describe('MatchRivalry', () => {
       todayGames: 1,
       standings: [{ ...DUEL.standings[0]!, today: { games: 1, wins: 0, losses: 1, ties: 0 } }],
     });
-    expect(text('match-rivalry')).toContain('Today');
+    expect(text('match-rivalry')).toContain('امروز');
     expect(text('match-rivalry')).not.toContain('games');
     expect(text('rivalry-score')).toBe('0–1');
-    expect(text('rivalry-alltime')).toBe('All time · 12–8–1 vs Gf · 21 matches');
+    expect(text('rivalry-alltime')).toBe('همیشه · 12–8–1 با Gf · ۲۱ مسابقه');
   });
 
   it('lists a row per opponent at a fuller table', () => {
@@ -106,7 +106,7 @@ describe('MatchRivalry', () => {
 
     expect(container.querySelectorAll('[data-testid^="rivalry-row-"]')).toHaveLength(2);
     expect(text('rivalry-row-bot:slate')).toContain('3–0');
-    expect(text('rivalry-row-bot:slate')).toContain('all time 6–3');
+    expect(text('rivalry-row-bot:slate')).toContain('همیشه 6–3');
     expect(container.querySelector('[data-testid="rivalry-score"]')).toBeNull();
   });
 });

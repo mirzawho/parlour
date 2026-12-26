@@ -36,7 +36,7 @@ describe('derivePodium', () => {
 
   it('falls back to the persona name when the profile name is blank', () => {
     const podium = derivePodium(result({ rankings: [{ seat: 1, rank: 1 }] }), SEATS);
-    expect(podium[0]!.name).toBe('Juniper');
+    expect(podium[0]!.name).toBe('سرو');
   });
 
   it('extracts stat details with safe zero defaults', () => {

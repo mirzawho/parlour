@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa-IR" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#152833" />
-    <title>parlour · offline</title>
+    <title>پارلور · آفلاین</title>
     <style>
       @font-face {
         font-family: 'Vazirmatn';
@@ -32,8 +32,7 @@
           max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
         color: #fdf6ec;
         font:
-          600 16px/1.5 ui-rounded,
-          system-ui,
+          600 16px/1.5 Vazirmatn,
           sans-serif;
         text-align: center;
         background:
@@ -84,46 +83,17 @@
         font-size: 13px;
         color: #afdae4;
       }
-      /* The script below sets dir on a Persian preference; the Latin fallback
-         keeps its original system face. */
-      html[dir='rtl'] body {
-        font-family: 'Vazirmatn', ui-rounded, system-ui, sans-serif;
-      }
     </style>
   </head>
   <body>
     <main>
       <img src="/icon-192.png" alt="" />
-      <h1 id="offline-title">You’re still at the table.</h1>
+      <h1 id="offline-title">هنوز سر میز هستید.</h1>
       <p id="offline-body">
-        The network stepped away. Your installed solo games are still ready to play.
+        اتصال به اینترنت قطع شده است. هنوز می‌توانید بازی‌های تنهایی نصب‌شده را بازی کنید.
       </p>
-      <p class="aside" id="offline-aside">Friend rooms will be waiting when you reconnect.</p>
-      <button id="offline-retry" type="button" onclick="location.reload()">Try again</button>
+      <p class="aside" id="offline-aside">پس از اتصال دوباره می‌توانید به اتاق دوستان برگردید.</p>
+      <button id="offline-retry" type="button" onclick="location.reload()">دوباره تلاش کنید</button>
     </main>
-    <script>
-      /*
-       * A standalone fallback, not a second i18n system: the React app may not
-       * have booted, so read the persisted preference and swap this page's
-       * copy. English stays the safe default when the preference is absent or
-       * invalid.
-       */
-      try {
-        const saved = JSON.parse(localStorage.getItem('parlour.locale.v1') || 'null');
-        if (saved && saved.state && saved.state.locale === 'fa') {
-          document.documentElement.lang = 'fa-IR';
-          document.documentElement.dir = 'rtl';
-          document.title = 'پارلور · آفلاین';
-          document.getElementById('offline-title').textContent = 'هنوز سر میز هستید.';
-          document.getElementById('offline-body').textContent =
-            'شبکه رفت. بازی‌های تنهایی نصب‌شده هنوز آمادهٔ بازی‌اند.';
-          document.getElementById('offline-aside').textContent =
-            'اتاق‌های دوستان وقتی برگردید منتظرتان‌اند.';
-          document.getElementById('offline-retry').textContent = 'دوباره تلاش کنید';
-        }
-      } catch {
-        /* A broken or absent preference keeps the English fallback. */
-      }
-    </script>
   </body>
 </html>

@@ -12,7 +12,7 @@ import {
 import type { FxEvent } from '@parlour/engine';
 import { SUITS, type FreecellSuit } from '@parlour/game-freecell';
 import { PlayingCard } from '@/components/table/PlayingCard';
-import { useT, type MessageKey } from '@/lib/i18n';
+import { translate, useT, type MessageKey } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import {
   TableActionRail,
@@ -27,7 +27,6 @@ import {
   useTableMenu,
 } from '@/components/table/shell';
 import { useProfileStore } from '@/stores/profile';
-import { freecellCatalog } from '@parlour/game-freecell';
 import {
   useFreecellDealPresentation,
   type FreecellDealPresentation,
@@ -219,17 +218,7 @@ function ReadyFreecellTable({
       dealState={deal.sequence ? (deal.dealing ? 'dealing' : 'complete') : undefined}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={
-            t.locale === 'en'
-              ? view.mode === 'daily'
-                ? `Daily · ${view.dailyKey}`
-                : `${view.mode} · ${view.freeCells} cells`
-              : t('table.inPlay')
-          }
-          className={styles.titlePill}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} className={styles.titlePill}>
           <span className={styles.metrics}>
             <b>{view.moves}</b> {t('table.moves')} · <b>{formatTime(elapsedMs)}</b>
             {view.mode === 'daily' ? (
@@ -242,7 +231,7 @@ function ReadyFreecellTable({
         </TableTitlePill>
       }
       howToPlay={{
-        doc: freecellCatalog.howToPlay,
+        doc: game.howToPlay,
         title: game.name,
         subtitle: game.subtitle,
       }}
@@ -420,7 +409,7 @@ function ReadyFreecellTable({
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
             <h2>{t('solitaire.tableCleared')}</h2>
             <p>
-              {view.moves} moves · {formatTime(elapsedMs)}
+              {view.moves} {t('table.moves')} · {formatTime(elapsedMs)}
             </p>
             {view.mode === 'daily' ? (
               <strong>
@@ -662,14 +651,19 @@ function cardShortLabel(card: string): string {
 }
 
 function cardLabel(card: string): string {
-  const suits: Record<string, string> = {
-    S: 'spades',
-    H: 'hearts',
-    D: 'diamonds',
-    C: 'clubs',
+  const suit = card[0] as keyof typeof SUIT_KEY;
+  const rank = Number(card.slice(1));
+  const names: Record<number, MessageKey> = {
+    1: 'solitaire.rank.ace',
+    11: 'solitaire.rank.jack',
+    12: 'solitaire.rank.queen',
+    13: 'solitaire.rank.king',
   };
-  const ranks = ['', 'Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
-  return `${ranks[Number(card.slice(1))] ?? card.slice(1)} of ${suits[card[0] ?? ''] ?? 'cards'}`;
+  const key = names[rank];
+  return translate('solitaire.card', {
+    rank: key ? translate(key) : rank,
+    suit: translate(SUIT_KEY[suit]),
+  });
 }
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';

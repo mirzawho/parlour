@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { isVeilHandle } from '@parlour/engine';
 import { wildpileFace, type WildpileFace } from '@parlour/game-wildpile';
-import { useT } from '@/lib/i18n';
+import { formatNumber, useT, type Translator } from '@/lib/i18n';
 import tableStyles from '@/styles/table.module.css';
 import wildStyles from '@/styles/wild.module.css';
 
@@ -48,7 +48,7 @@ export function WildCard({
     .join(' ');
   const style = { '--card-rotation': `${rotation}deg` } as CSSProperties;
   const faceDownLabel = t('card.faceDown');
-  const label = faceDown ? faceDownLabel : (face?.label ?? card ?? '');
+  const label = face ? faceLabel(face, t) : faceDownLabel;
 
   if (onClick) {
     return (
@@ -72,6 +72,27 @@ export function WildCard({
   );
 }
 
+function faceLabel(face: WildpileFace, t: Translator): string {
+  const { kind, value } = face.meta;
+  if (kind === 'veiled') return t('card.faceDown');
+  if (kind === 'wild') return t('card.wild');
+  if (kind === 'wild-draw-four') return t('card.wildDrawFour');
+  if (kind === 'wild-swap') return t('card.wildSwap');
+  if (kind === 'wild-shuffle') return t('card.wildShuffle');
+  const color = face.color ? t(`color.${face.color}`) : '';
+  const actions = {
+    skip: 'card.skip',
+    reverse: 'card.reverse',
+    'draw-two': 'card.drawTwo',
+    'discard-all': 'card.discardAll',
+  } as const;
+  const label = kind === 'number' ? value : t(actions[kind]);
+  return t('card.label', {
+    rank: color,
+    suit: typeof label === 'number' ? formatNumber(label) : (label ?? ''),
+  });
+}
+
 function safeFace(card: string): WildpileFace | null {
   try {
     return wildpileFace(card);
@@ -93,6 +114,7 @@ function colorClass(face: WildpileFace): string {
 }
 
 function CardContents({ face, faceDown }: { face: WildpileFace | null; faceDown: boolean }) {
+  const t = useT();
   if (faceDown) {
     return (
       <span className={wildStyles.backInset}>
@@ -115,12 +137,12 @@ function CardContents({ face, faceDown }: { face: WildpileFace | null; faceDown:
       </span>
       <span className={wildStyles.pip} aria-hidden="true">
         {face.meta.kind === 'wild' ? (
-          <small>WILD</small>
+          <small>{t('card.wild')}</small>
         ) : face.meta.kind === 'discard-all' ? (
           <span className={wildStyles.dropAllMark}>
             <i />
             <i />
-            <strong>ALL</strong>
+            <strong>همه</strong>
           </span>
         ) : (
           short

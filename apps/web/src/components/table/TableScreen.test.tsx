@@ -78,30 +78,28 @@ describe('TableScreen owner hand', () => {
     act(() => root.render(createElement(TableScreen, { view, fx, fxKey: 'deal' })));
 
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(0);
-    expect(container.querySelector('[aria-label="0 hidden cards"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="۰ کارت پنهان"]')).not.toBeNull();
     expect(container.querySelector('[data-table-screen]')?.getAttribute('data-deal-state')).toBe(
       'dealing',
     );
     expect(container.querySelector('[data-zone="stock"]')?.getAttribute('aria-label')).toContain(
-      '44 cards remain',
+      '۴۴ کارت مانده',
     );
     expect(
       container
         .querySelector('[data-zone="stock"] [data-stack-depth]')
         ?.getAttribute('data-stack-depth'),
     ).toBe('5');
-    expect(
-      container.querySelector('[data-zone="discard"] [aria-label="3 of diamonds"]'),
-    ).toBeNull();
+    expect(container.querySelector('[data-zone="discard"] [aria-label="۳ خشت"]')).toBeNull();
 
     act(() => vi.advanceTimersByTime(220));
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(1);
     expect(container.querySelector('[data-zone="stock"]')?.getAttribute('aria-label')).toContain(
-      '43 cards remain',
+      '۴۳ کارت مانده',
     );
 
     act(() => vi.advanceTimersByTime(70));
-    expect(container.querySelector('[aria-label="1 hidden card"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="۱ کارت پنهان"]')).not.toBeNull();
 
     act(() => vi.advanceTimersByTime(70));
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(2);
@@ -110,11 +108,9 @@ describe('TableScreen owner hand', () => {
     expect(container.querySelector('[data-table-screen]')?.getAttribute('data-deal-state')).toBe(
       'complete',
     );
-    expect(
-      container.querySelector('[data-zone="discard"] [aria-label="3 of diamonds"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-zone="discard"] [aria-label="۳ خشت"]')).not.toBeNull();
     expect(container.querySelector('[data-zone="stock"]')?.getAttribute('aria-label')).toContain(
-      '40 cards remain',
+      '۴۰ کارت مانده',
     );
   });
 
@@ -126,10 +122,10 @@ describe('TableScreen owner hand', () => {
     });
 
     const legalCard = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Discard A of hearts"]',
+      'button[aria-label="انداختن آس دل"]',
     );
     const illegalCard = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Discard 2 of spades"]',
+      'button[aria-label="انداختن ۲ پیک"]',
     );
 
     expect(legalCard?.disabled).toBe(false);
@@ -137,10 +133,10 @@ describe('TableScreen owner hand', () => {
     expect(legalCard?.closest('[data-playable]')?.getAttribute('data-playable')).toBe('true');
     expect(illegalCard?.closest('[data-playable]')?.getAttribute('data-playable')).toBe('false');
     expect(container.querySelector('[data-local-turn="true"]')).not.toBeNull();
-    expect(container.textContent).toContain('Your turn');
+    expect(container.textContent).toContain('نوبت شماست');
     expect(
       Array.from(container.querySelectorAll('button')).some(
-        (button) => button.textContent === 'Discard',
+        (button) => button.textContent === 'انداختن',
       ),
     ).toBe(false);
 
@@ -156,7 +152,7 @@ describe('TableScreen owner hand', () => {
     });
 
     expect(container.querySelector('[data-local-turn="false"]')).not.toBeNull();
-    expect(container.textContent).not.toContain('Your turn');
+    expect(container.textContent).not.toContain('نوبت شماست');
   });
 
   it('hides an eliminated opponent fan', () => {
@@ -183,8 +179,8 @@ describe('TableScreen owner hand', () => {
 
     const seat = container.querySelector('[data-seat="1"]');
     expect(seat?.className).toMatch(/seatEliminated/);
-    expect(seat?.querySelector('[aria-label="3 hidden cards"]')).toBeNull();
-    expect(seat?.querySelector('[aria-label="0 hidden cards"]')).not.toBeNull();
+    expect(seat?.querySelector('[aria-label="۳ کارت پنهان"]')).toBeNull();
+    expect(seat?.querySelector('[aria-label="۰ کارت پنهان"]')).not.toBeNull();
   });
 
   it('shows the local player life chips beside their hand', () => {
@@ -192,7 +188,7 @@ describe('TableScreen owner hand', () => {
       root.render(createElement(TableScreen, { view: VIEW, fx: [], fxKey: 0 }));
     });
 
-    const ownerLives = container.querySelector('[aria-label="My lives: 3"]');
+    const ownerLives = container.querySelector('[aria-label="جان‌های من: ۳"]');
     expect(ownerLives).not.toBeNull();
     expect(ownerLives?.querySelectorAll('i')).toHaveLength(3);
   });
@@ -209,7 +205,7 @@ describe('TableScreen owner hand', () => {
       card.getAttribute('aria-label'),
     );
 
-    expect(visibleCards).toEqual(['J of diamonds', 'Q of hearts', 'K of clubs']);
+    expect(visibleCards).toEqual(['سرباز خشت', 'بی‌بی دل', 'شاه گشنیز']);
   });
 
   it('uses a full-size card chassis throughout a draw flight', () => {
@@ -229,7 +225,7 @@ describe('TableScreen owner hand', () => {
     });
 
     const flightCard = container.querySelector<HTMLElement>(
-      '[data-flight-card] > [aria-label="4 of clubs"]',
+      '[data-flight-card] > [aria-label="۴ گشنیز"]',
     );
     expect(flightCard).not.toBeNull();
     expect(flightCard?.className).not.toMatch(/cardCompact/);

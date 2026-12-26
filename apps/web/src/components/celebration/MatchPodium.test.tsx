@@ -47,11 +47,11 @@ afterEach(() => {
 describe('MatchPodium result copy', () => {
   it('uses second-person grammar when the local player wins', () => {
     act(() => root.render(createElement(MatchPodium, { snapshot: snapshot(0) })));
-    expect(container.querySelector('h1')?.textContent).toBe('You won the match');
+    expect(container.querySelector('h1')?.textContent).toBe('شما مسابقه را برد');
   });
 
   it('names an opponent who wins', () => {
     act(() => root.render(createElement(MatchPodium, { snapshot: snapshot(1) })));
-    expect(container.querySelector('h1')?.textContent).toBe('Slate won the match');
+    expect(container.querySelector('h1')?.textContent).toBe('Slate مسابقه را برد');
   });
 });

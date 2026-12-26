@@ -1,3 +1,4 @@
+import { translate as t } from '@/lib/i18n';
 import type { LegalMove } from '@parlour/engine';
 import { bestPartition, type GinMeld } from '@parlour/game-gin';
 import type { GinMatchState } from '@parlour/game-gin';
@@ -57,12 +58,12 @@ export interface GinTableView {
 }
 
 const PHASE_LABELS: Record<string, string> = {
-  option: 'The upcard',
-  turn: 'Your draw',
-  act: 'Discard or knock',
-  'showdown.reveal': 'Opening hands',
-  'hand-end': 'Hand over',
-  over: 'Match over',
+  option: t('table.upcardOption'),
+  turn: t('table.yourDraw'),
+  act: t('table.discardOrKnock'),
+  'showdown.reveal': t('table.openHands'),
+  'hand-end': t('table.handOver'),
+  over: t('table.matchOver'),
 };
 
 /**
@@ -140,7 +141,7 @@ export function ginTableView(
     stockCount: hand.stock.length,
     discard: hand.discard.slice(0, 3),
     upcard: hand.discard[0] ?? null,
-    phaseLabel: PHASE_LABELS[sessionPhase(snapshot.session)] ?? 'Gin rummy',
+    phaseLabel: PHASE_LABELS[sessionPhase(snapshot.session)] ?? t('table.inPlay'),
     decision,
     hand: localHand,
     meldPreview: preview,

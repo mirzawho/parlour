@@ -46,7 +46,7 @@ describe('useTableAudio', () => {
     { kind: 'wildpile.last-card', payload: { seat: 1 }, at: 0 },
   ];
 
-  it('speaks a callout the next burst arrives on top of', () => {
+  it('plays the last-card signal even when the next burst arrives', () => {
     act(() => {
       root.render(createElement(Table, { fx: lastCardBurst, fxKey: 1 }));
     });
@@ -65,7 +65,7 @@ describe('useTableAudio', () => {
       vi.advanceTimersByTime(200);
     });
 
-    expect(play.mock.calls.map(([id]) => id)).toContain('wildpile.voice.last-card');
+    expect(play.mock.calls.map(([id]) => id)).toContain('wildpile.last-card');
   });
 
   it('drops pending cues when the table goes away', () => {
@@ -77,7 +77,7 @@ describe('useTableAudio', () => {
       vi.advanceTimersByTime(1_000);
     });
 
-    expect(play.mock.calls.map(([id]) => id)).not.toContain('wildpile.voice.last-card');
+    expect(play.mock.calls.map(([id]) => id)).not.toContain('wildpile.last-card');
 
     root = createRoot(container);
   });

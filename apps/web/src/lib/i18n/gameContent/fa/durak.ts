@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for durak. Untranslated fields fall back to the pack's English. */
+/** Persian copy for durak. */
 export const durakFa: GameCopy = {
   name: 'دوراک (Durak)',
   subtitle: 'دیوانه‌ای که کسی نمی‌خواهد باشد',

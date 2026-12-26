@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
+import { useT } from '@/lib/i18n';
 import styles from '@/styles/table.module.css';
 
 /** The screen every table shows instead of its felt when the transport fails. */
 export function TableErrorScreen({ headline, message }: { headline: string; message: string }) {
+  const t = useT();
   // Every table that dies passes through here, so this is the one place a
   // playtester's "the table errored" report is guaranteed to leave a trace.
   useEffect(() => {
@@ -12,7 +14,7 @@ export function TableErrorScreen({ headline, message }: { headline: string; mess
     <main className={styles.screen}>
       <div className={`${styles.statusPanel} panel-soft`} role="alert">
         <strong>{headline}</strong>
-        <span>{message}</span>
+        <span>{t('table.errorDetail')}</span>
       </div>
     </main>
   );

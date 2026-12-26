@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for golf. Untranslated fields fall back to the pack's English. */
+/** Persian copy for golf. */
 export const golfFa: GameCopy = {
   name: 'گلف',
   subtitle: 'سولیتر سریع',

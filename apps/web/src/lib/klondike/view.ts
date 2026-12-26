@@ -1,3 +1,5 @@
+import { moveHint } from '@/lib/i18n/solitaire';
+import { translate as t } from '@/lib/i18n';
 import type { LegalMove } from '@parlour/engine';
 import {
   SUITS,
@@ -188,8 +190,16 @@ export function cardOfMove(move: LegalMove, view: KlondikeTableView): string | n
   }
 }
 
-export function describeHint(hint: KlondikeHint | null, _view: KlondikeTableView): string | null {
-  return hint?.reason ?? null;
+export function describeHint(hint: KlondikeHint | null, view: KlondikeTableView): string | null {
+  if (!hint) return null;
+  const { move } = hint;
+  if (move.id === 'stock.recycle') return t('solitaire.recycleHint');
+  if (move.id === 'stock.draw') return t('solitaire.stockHint');
+  const card = cardOfMove(move, view);
+  const from = sourceOfMove(move, view);
+  const column = from?.startsWith('tableau:') ? view.tableau[Number(from.split(':')[1])] : null;
+  const reveals = Boolean(column?.down.length && column.up[0] === card);
+  return moveHint('klondike', card, from, targetOfMove(move, view), reveals);
 }
 
 function recordPayload(move: LegalMove): Record<string, unknown> {

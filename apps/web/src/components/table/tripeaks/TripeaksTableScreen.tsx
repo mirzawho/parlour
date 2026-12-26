@@ -18,7 +18,6 @@ import {
 import { useT } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useProfileStore } from '@/stores/profile';
-import { tripeaksCatalog } from '@parlour/game-tripeaks';
 import {
   useTripeaksDealPresentation,
   type TripeaksDealPresentation,
@@ -185,19 +184,7 @@ function ReadyTripeaksTable({
       dealState={deal.sequence ? (deal.dealing ? 'dealing' : 'complete') : undefined}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={
-            t.locale === 'en'
-              ? view.mode === 'daily'
-                ? `Daily · ${view.dailyKey}`
-                : view.wrap
-                  ? 'Relaxed · wraps A–K'
-                  : 'Classic · no wrap'
-              : t('table.inPlay')
-          }
-          className={styles.titlePill}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} className={styles.titlePill}>
           <span className={styles.metrics}>
             <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
             <b>{formatTime(elapsedMs)}</b>
@@ -205,7 +192,7 @@ function ReadyTripeaksTable({
         </TableTitlePill>
       }
       howToPlay={{
-        doc: tripeaksCatalog.howToPlay,
+        doc: game.howToPlay,
         title: game.name,
         subtitle: game.subtitle,
       }}
@@ -319,12 +306,18 @@ function ReadyTripeaksTable({
             role="status"
           >
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
-            <h2>{view.stage === 'won' ? 'Peaks cleared' : 'No more plays'}</h2>
+            <h2>
+              {view.stage === 'won' ? t('solitaire.peaksCleared') : t('solitaire.noMorePlays')}
+            </h2>
             <p>
               {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
               {formatTime(elapsedMs)}
             </p>
-            {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
+            {view.mode === 'daily' ? (
+              <strong>
+                {t('solitaire.dailyComplete')} · {view.dailyKey}
+              </strong>
+            ) : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
               {t('solitaire.playDealAgain')}
             </button>

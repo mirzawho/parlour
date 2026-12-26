@@ -51,7 +51,7 @@ describe('FreeCell table selection', () => {
 });
 
 describe('FreeCell hint copy', () => {
-  it('shows the spoken reason without zone ids', () => {
+  it('describes the public move in Persian without exposing zone ids', () => {
     const table = view([]);
     expect(
       describeHint(
@@ -61,7 +61,7 @@ describe('FreeCell hint copy', () => {
         },
         table,
       ),
-    ).toBe('Move the King of diamonds onto the Queen of clubs.');
+    ).toBe('شاه خشت را از ستون ۱ میز به ستون ۲ میز ببرید.');
     expect(describeHint(null, table)).toBeNull();
   });
 });

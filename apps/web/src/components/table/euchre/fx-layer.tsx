@@ -229,29 +229,4 @@ export function EuchreFxLayer({
   );
 }
 
-export function bannerTitle(reason: string): string {
-  switch (reason) {
-    case 'euchred':
-      return 'EUCHRED!';
-    case 'march':
-      return 'MARCH!';
-    case 'march-alone':
-      return 'LONE MARCH!';
-    default:
-      return 'POINT TAKEN';
-  }
-}
-
-export function bannerSubtitle(reason: string, points: number): string {
-  switch (reason) {
-    case 'euchred':
-      return `defenders score ${points}`;
-    case 'march':
-    case 'march-alone':
-      return `${points} points`;
-    default:
-      return '+1 point';
-  }
-}
-
 export const EUCHRE_SUIT_META = { SUIT_GLYPH, SUIT_COLOR };

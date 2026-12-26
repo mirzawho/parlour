@@ -1,6 +1,8 @@
+import { translate as t } from '@/lib/i18n';
+import { localizedGame } from '@/lib/i18n/gameContent';
 import type { FxEvent, LegalMove } from '@parlour/engine';
 import type { DurakSuit } from '@parlour/game-durak';
-import { getDurakMode, type DurakModeId } from '@/lib/durak/modes';
+import { type DurakModeId } from '@/lib/durak/modes';
 import type { DurakSnapshot } from '@/lib/solo/DurakTransport';
 
 export type DurakDecision = 'attack' | 'defend' | null;
@@ -153,10 +155,15 @@ export function durakTableView(
 }
 
 function phaseLabel(mode: DurakModeId, phase: string): string {
-  const name = getDurakMode(mode).name.toLowerCase();
-  if (phase === 'defend') return `${name} · beat it or take it`;
-  if (phase === 'over') return `${name} · hand over`;
-  return `${name} · attack`;
+  const name = localizedGame('durak').modes.find((entry) => entry.id === mode)?.name;
+  const status = t(
+    phase === 'defend'
+      ? 'table.defendOrTake'
+      : phase === 'over'
+        ? 'table.handOver'
+        : 'table.attack',
+  );
+  return name ? `${name} · ${status}` : status;
 }
 
 // ---------------------------------------------------------------------------
@@ -191,11 +198,11 @@ export function durakAnnouncements(
   fx: readonly FxEvent[],
   players: readonly DurakSeatView[],
 ): DurakAnnouncement[] {
-  const nameOf = (seat: number | null): string | null => {
-    if (seat === null) return null;
+  const nameOf = (seat: number | null): string => {
+    if (seat === null) return t('table.theTable');
     const player = players.find((entry) => entry.seat === seat);
-    if (!player) return null;
-    return player.isLocal ? 'You' : player.name;
+    if (!player) return t('table.seatName', { seat: seat + 1 });
+    return player.isLocal ? t('common.you') : player.name;
   };
 
   const calls = fx.flatMap((event, index): DurakAnnouncement[] => {
@@ -205,11 +212,21 @@ export function durakAnnouncements(
     switch (event.kind) {
       case 'durak.throwIn':
         return [
-          { ...base, kind: 'throw-in', text: 'Thrown in', detail: `${nameOf(seat)} adds a card` },
+          {
+            ...base,
+            kind: 'throw-in',
+            text: t('table.thrownIn'),
+            detail: t('table.addedCard', { name: nameOf(seat) }),
+          },
         ];
       case 'durak.beat':
         return [
-          { ...base, kind: 'beat', text: 'Beat', detail: `${nameOf(seat)} beats the attack` },
+          {
+            ...base,
+            kind: 'beat',
+            text: t('table.beaten'),
+            detail: t('table.beatAttack', { name: nameOf(seat) }),
+          },
         ];
       case 'durak.pickup': {
         const count = numberField(event, 'cards') ?? 0;
@@ -217,8 +234,11 @@ export function durakAnnouncements(
           {
             ...base,
             kind: 'pickup',
-            text: 'Takes the table',
-            detail: `${nameOf(seat)} picks up ${count} card${count === 1 ? '' : 's'}`,
+            text: t('table.takeTable'),
+            detail: t('table.tookCards', {
+              name: nameOf(seat),
+              cards: t.count('table.cardsCount', count),
+            }),
           },
         ];
       }
@@ -228,13 +248,20 @@ export function durakAnnouncements(
           {
             ...base,
             kind: 'transfer',
-            text: 'Transferred',
-            detail: `${nameOf(seat)} passes it to ${nameOf(to) ?? 'the next seat'}`,
+            text: t('table.transferred'),
+            detail: t('table.passedTo', { name: nameOf(seat), target: nameOf(to) }),
           },
         ];
       }
       case 'durak.out':
-        return [{ ...base, kind: 'out', text: 'Out!', detail: `${nameOf(seat)} is clear` }];
+        return [
+          {
+            ...base,
+            kind: 'out',
+            text: t('table.outNow'),
+            detail: t('table.cleared', { name: nameOf(seat) }),
+          },
+        ];
       default:
         return [];
     }

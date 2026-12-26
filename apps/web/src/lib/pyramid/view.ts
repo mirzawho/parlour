@@ -1,3 +1,5 @@
+import { zoneName } from '@/lib/i18n/solitaire';
+import { translate as t } from '@/lib/i18n';
 import type { LegalMove } from '@parlour/engine';
 import {
   leftoverOf,
@@ -146,7 +148,15 @@ export function targetOfMove(move: LegalMove): PyramidZone | null {
 }
 
 export function describeHint(hint: PyramidHint | null): string | null {
-  return hint?.reason ?? null;
+  if (!hint) return null;
+  const { move } = hint;
+  if (move.id === 'pyramid.remove') return t('solitaire.removeKing');
+  if (move.id === 'stock.recycle') return t('solitaire.recycleHint');
+  if (move.id === 'stock.draw') return t('solitaire.stockHint');
+  return t('solitaire.pairHint', {
+    from: zoneName('pyramid', sourceOfMove(move) ?? '', t),
+    to: zoneName('pyramid', targetOfMove(move) ?? '', t),
+  });
 }
 
 export function freeSources(view: PyramidTableView): readonly PyramidSource[] {

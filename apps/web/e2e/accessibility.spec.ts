@@ -128,7 +128,7 @@ test('a player can move a Klondike card to its foundation with only the keyboard
   await expect(winnableOnly).toHaveAttribute('aria-checked', 'false');
 
   const start = page.getByTestId('start-klondike');
-  await expect(start).toHaveText('Play Relaxed');
+  await expect(start).toHaveText('بازی آرام');
   await tabTo(page, start, browserName);
   await expect(start).toBeFocused();
   // page.keyboard.press after Tab is swallowed on WebKit iPhone when the
@@ -157,7 +157,7 @@ test('a player can move a Klondike card to its foundation with only the keyboard
   await page.waitForTimeout(250);
   const [announcement] = await announcements(page);
   expect(announcement).toMatch(
-    /ace of diamonds moved from tableau column 4 to the diamonds foundation\. 2 of diamonds revealed in tableau column 4\./i,
+    /آس خشت از ستون ۴ میز به پایهٔ خشت رفت\. ۲ خشت در ستون ۴ میز رو شد\./,
   );
   await expect(announcer).toHaveText(announcement!);
 });
@@ -190,8 +190,8 @@ test('a player can bid and play a Spades card with only the keyboard', async ({
   await expect.poll(() => announcements(page)).not.toHaveLength(0);
   await page.waitForTimeout(300);
   const turnAnnouncements = await announcements(page);
-  expect(turnAnnouncements[0]).toMatch(/Seat 2.+turn/i);
-  expect(turnAnnouncements.filter((line) => /turn/i.test(line))).toHaveLength(1);
+  expect(turnAnnouncements[0]).toMatch(/نوبت صندلی ۲ است\./);
+  expect(turnAnnouncements.filter((line) => /نوبت/.test(line))).toHaveLength(1);
 
   const hand = page.locator('[role="list"][data-zone^="hand:"]').first();
   const playableCards = hand.locator('button[data-card-chassis]:not(:disabled)');
@@ -225,7 +225,7 @@ test('a player can bid and play a Spades card with only the keyboard', async ({
 
   await expect(hand.locator('[data-hand-card]')).toHaveCount(12);
   await expectFocusWithinTable(page);
-  expect(initialCard).toMatch(/^Play /);
+  expect(initialCard).toMatch(/^بازی /);
 });
 
 test('focus stays on the Hearts table when the pass rail closes', async ({ page, browserName }) => {
@@ -260,12 +260,12 @@ test('the table menu and nested rules sheet trap and restore keyboard focus', as
   browserName,
 }) => {
   await page.goto('/klondike/table/');
-  const menuTrigger = page.getByRole('button', { name: /table menu/i });
+  const menuTrigger = page.getByRole('button', { name: 'منوی میز' });
   await tabTo(page, menuTrigger, browserName);
   await page.keyboard.press('Enter');
 
   const menu = page.getByTestId('table-menu').getByRole('dialog');
-  const resume = menu.getByRole('button', { name: /back to the table/i });
+  const resume = menu.getByRole('button', { name: 'بازگشت به میز' });
   await expect(menu).toBeVisible();
   await expect(resume).toBeFocused();
 
@@ -290,7 +290,7 @@ test('the table menu and nested rules sheet trap and restore keyboard focus', as
     expect(await menu.evaluate((dialog) => dialog.contains(document.activeElement))).toBe(true);
   }
 
-  const rulesTrigger = menu.getByTestId('how-to-play-klondike');
+  const rulesTrigger = menu.getByRole('button', { name: 'چطور کلوندایک بازی کنیم' });
   await tabTo(page, rulesTrigger, browserName);
   await page.keyboard.press('Enter');
   const rules = page.getByTestId('how-to-play');

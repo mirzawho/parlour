@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { orderedHand, type FxEvent } from '@parlour/engine';
-import { cribbageCatalog, cribbageHowToPlay } from '@parlour/game-cribbage';
+import { cribbageCatalog } from '@parlour/game-cribbage';
 import { AnimatePresence, motion } from 'motion/react';
 import { AvatarBadge } from '@/components/AvatarBadge';
 import { getAvatar } from '@/lib/avatars';
@@ -97,13 +97,8 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
         className={styles.screen}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? phaseCopy(view) : t('table.inPlay')}
-          />
-        }
-        howToPlay={{ doc: cribbageHowToPlay, title: game.name, subtitle: game.subtitle }}
+        hud={<TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />}
+        howToPlay={{ doc: game.howToPlay, title: game.name, subtitle: game.subtitle }}
       >
         <TablePlayfield label={t('table.playfield', { game: game.name })}>
           <div className={styles.feltMonogram} aria-hidden="true">
@@ -152,15 +147,6 @@ export function CribbageTableScreen(props: CribbageTableScreenProps) {
       </TableScreenFrame>
     </ArrivalProvider>
   );
-}
-
-function phaseCopy(view: CribbageTableView): string {
-  const target = view.targetGames > 1 ? ` · first to ${view.targetGames} games` : '';
-  if (view.phase === 'discard') return `Choose two for the crib${target}`;
-  if (view.phase === 'cut') return `Deal ${view.dealNo + 1} · cut the starter${target}`;
-  if (view.phase === 'peg') return `Pegging · count ${view.runningCount}${target}`;
-  if (view.phase.startsWith('show')) return `The show${target}`;
-  return `${view.phaseLabel}${target}`;
 }
 
 function OpponentSeat({ view, deal }: { view: CribbageTableView; deal: DealPresentation }) {
@@ -571,6 +557,15 @@ function CribCue({ cue, localSeat }: { cue: FxCue; localSeat: number }) {
 
 type CribCall = { id: string; kind: string; text: string; detail: string | null; atMs: number };
 
+const PEG_REASONS: Record<string, string> = {
+  fifteen: 'پانزده',
+  pair: 'جفت',
+  trip: 'سه‌تایی',
+  quad: 'چهارتایی',
+  run: 'دنباله',
+  thirtyone: 'سی و یک',
+};
+
 function cribbageCalls(fx: readonly FxEvent[]): CribCall[] {
   return fx.flatMap((event, index): CribCall[] => {
     const atMs = Math.max(0, event.at ?? 0);
@@ -584,19 +579,21 @@ function cribbageCalls(fx: readonly FxEvent[]): CribCall[] {
           {
             ...base,
             text: `+${points}`,
-            detail: reason ? reason.replace('thirtyone', 'thirty-one') : null,
+            detail: reason ? (PEG_REASONS[reason] ?? null) : null,
           },
         ];
       case 'cribbage.go':
-        return [{ ...base, text: 'GO', detail: 'count resets when nobody can play' }];
+        return [
+          { ...base, text: 'پاس', detail: 'وقتی کسی نتواند بازی کند، شمارش از نو شروع می‌شود' },
+        ];
       case 'cribbage.thirtyone':
-        return [{ ...base, text: '31', detail: 'two points' }];
+        return [{ ...base, text: '31', detail: 'دو امتیاز' }];
       case 'cribbage.heels':
-        return [{ ...base, text: 'His heels!', detail: 'jack cut · dealer +2' }];
+        return [{ ...base, text: 'پاشنه!', detail: 'سرباز رو شد · پخش‌کننده ۲ امتیاز می‌گیرد' }];
       case 'cribbage.muggins':
-        return [{ ...base, text: 'Muggins!', detail: `${points} stolen` }];
+        return [{ ...base, text: 'ماگینز!', detail: `${points} امتیاز دزدیده شد` }];
       case 'cribbage.skunk':
-        return [{ ...base, text: 'SKUNKED', detail: 'held below the 90 line' }];
+        return [{ ...base, text: 'اسکانک', detail: 'زیر خط ۹۰ امتیاز' }];
       default:
         return [];
     }

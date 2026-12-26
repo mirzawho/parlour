@@ -1,3 +1,4 @@
+import { translate as t } from '@/lib/i18n';
 import type { FxEvent, LegalMove } from '@parlour/engine';
 import { activeLayer, type PalaceLayer } from '@parlour/game-palace';
 import type { PalaceSnapshot } from '@/lib/solo/PalaceTransport';
@@ -52,9 +53,9 @@ function payloadCards(move: LegalMove): readonly string[] {
 }
 
 function phaseLabel(roundNumber: number, winsTo: number, phase: string): string {
-  if (phase === 'swap') return `round ${roundNumber} · swap & ready`;
-  if (phase === 'ended') return `first to ${winsTo} round wins`;
-  return `round ${roundNumber} · first to ${winsTo}`;
+  if (phase === 'swap') return t('table.swapRound', { round: roundNumber });
+  if (phase === 'ended') return t('table.winsGoal', { wins: winsTo });
+  return t('table.roundGoal', { round: roundNumber, wins: winsTo });
 }
 
 /**
@@ -134,11 +135,11 @@ export function palaceAnnouncements(
   fx: readonly FxEvent[],
   players: readonly PalaceSeatView[],
 ): PalaceAnnouncement[] {
-  const nameOf = (seat: number | null): string | null => {
-    if (seat === null) return null;
+  const nameOf = (seat: number | null): string => {
+    if (seat === null) return t('table.theTable');
     const player = players.find((entry) => entry.seat === seat);
-    if (!player) return null;
-    return player.isLocal ? 'You' : player.name;
+    if (!player) return t('table.seatName', { seat: seat + 1 });
+    return player.isLocal ? t('common.you') : player.name;
   };
 
   const calls = fx.flatMap((event, index): PalaceAnnouncement[] => {
@@ -152,11 +153,11 @@ export function palaceAnnouncements(
           {
             ...base,
             kind: 'burn',
-            text: 'Burn!',
+            text: t('table.burned'),
             detail:
               reason === 'four-kind'
-                ? `Four of a kind — ${nameOf(seat)} plays again`
-                : `${nameOf(seat)} plays again`,
+                ? `${t('table.fourOfKind')} — ${t('table.playsAgain', { name: nameOf(seat) })}`
+                : t('table.playsAgain', { name: nameOf(seat) }),
           },
         ];
       }
@@ -166,8 +167,8 @@ export function palaceAnnouncements(
           {
             ...base,
             kind: 'pickup',
-            text: reason === 'down-miss' ? 'No good!' : 'Picked up',
-            detail: `${nameOf(seat)} takes the pile`,
+            text: reason === 'down-miss' ? t('table.missed') : t('table.pickedUp'),
+            detail: t('table.tookPile', { name: nameOf(seat) }),
           },
         ];
       }
@@ -176,8 +177,8 @@ export function palaceAnnouncements(
           {
             ...base,
             kind: 'out',
-            text: 'Out!',
-            detail: `${nameOf(seat)} cleared the table`,
+            text: t('table.outNow'),
+            detail: t('table.cleared', { name: nameOf(seat) }),
           },
         ];
       default:

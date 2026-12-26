@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for gin. Untranslated fields fall back to the pack's English. */
+/** Persian copy for gin. */
 export const ginFa: GameCopy = {
   name: 'جین رامی',
   subtitle: 'کلاسیک رامی',

@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for pyramid. Untranslated fields fall back to the pack's English. */
+/** Persian copy for pyramid. */
 export const pyramidFa: GameCopy = {
   name: 'هرم (Pyramid)',
   subtitle: 'جفت‌های سیزده',
