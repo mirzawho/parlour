@@ -44,7 +44,9 @@ describe('Klondike setup', () => {
   });
 
   it('starts the selected fresh mode and routes to the solo table', async () => {
+    const start = container.querySelector('[data-testid="start-klondike"]');
     act(() => click('klondike-relaxed'));
+    expect(container.querySelector('[data-testid="start-klondike"]')).toBe(start);
     await act(async () => click('start-klondike'));
 
     expect(useKlondikeSetupStore.getState().run?.mode).toBe('relaxed');
