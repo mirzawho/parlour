@@ -282,7 +282,11 @@ function Seat({
             ? t('table.notBid', { name: player.name })
             : player.bid.nil
               ? t('table.nilTaken', { name: player.name, count: player.tricksWon })
-              : `${player.name} bid ${player.bid.tricks}, ${player.tricksWon} taken`
+              : t('table.bidTaken', {
+                  name: player.name,
+                  bid: player.bid.tricks,
+                  taken: player.tricksWon,
+                })
         }
       >
         <b aria-hidden="true">{bidLabel(player.bid)}</b>

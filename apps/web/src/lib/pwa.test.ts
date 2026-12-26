@@ -54,7 +54,7 @@ describe('installable offline shell', () => {
     expect(worker).toContain("matchCurrent('/offline.html')");
     expect(worker).toContain('async function matchNavigation(request)');
     expect(readFileSync(join(process.cwd(), 'public/offline.html'), 'utf8')).toContain(
-      'You’re still at the table',
+      'هنوز سر میز هستید.',
     );
   });
 
@@ -96,7 +96,7 @@ describe('installable offline shell', () => {
 
     const globalError = readFileSync(join(process.cwd(), 'src/app/global-error.tsx'), 'utf8');
     expect(globalError).toContain('recoverPwa()');
-    expect(globalError).toContain('Reload clean copy');
+    expect(globalError).toContain('بازخوانی نسخهٔ تازه');
   });
 
   it('precaches routes and lightweight game audio without eagerly caching music', () => {

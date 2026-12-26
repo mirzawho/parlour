@@ -81,6 +81,7 @@ describe('SeatNameplate', () => {
     expect(container.querySelector('small')!.textContent).toBe('بات');
 
     act(() => root.render(<SeatNameplate name="You" />));
+    expect(container.querySelector('strong')!.textContent).toBe('You');
     expect(container.querySelector('small')).toBeNull();
   });
 });

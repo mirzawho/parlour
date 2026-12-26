@@ -67,7 +67,7 @@ export function MusicControls() {
         data-testid="music-track-title"
         aria-live="polite"
       >
-        {track?.title ?? 'parlour'}
+        {track?.title ?? t('music.parlour')}
       </p>
 
       {packs.length > 1 ? (

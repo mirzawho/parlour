@@ -21,14 +21,14 @@ describe('EightsTransport', () => {
     expect(new Set(players.slice(1).map((player) => player.avatarId)).size).toBe(4);
   });
 
-  it('falls back to "You" for a blank profile name', () => {
+  it('falls back to the Persian player label for a blank profile name', () => {
     const transport = new EightsTransport({
       mode: 'classic',
       seats: 2,
       seed: 1,
       player: { name: '   ', avatarId: 'ember' },
     });
-    expect(transport.getSnapshot().players[0]!.name).toBe('You');
+    expect(transport.getSnapshot().players[0]!.name).toBe('شما');
   });
 
   it('offers the human a play or a draw once the turn reaches them', () => {

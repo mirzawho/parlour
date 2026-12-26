@@ -41,6 +41,7 @@ describe('WipeOverlay', () => {
     expect(shown?.getAttribute('data-status')).toBe('cover');
     expect(shown?.textContent).toContain('پیک (اسپیدز)');
     expect(shown?.textContent).toContain('بازی هم‌تیمی');
+    expect(shown?.textContent).toContain('در حال پخش');
   });
 
   it('tracks the status the sequence is driving', () => {

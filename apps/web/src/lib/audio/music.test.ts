@@ -49,8 +49,8 @@ describe('music library', () => {
 
   it('resolves lookups across songs, packs, menu theme, and fallback', () => {
     expect(MUSIC_TRACKS.length).toBe(17);
-    expect(getMusicTrack('campfire-1')?.title).toBe('Ember Watch');
-    expect(getMusicTrack('beach-1')?.title).toBe('Palm Court Shuffle');
+    expect(getMusicTrack('campfire-1')?.title).toBe('نگهبان اخگر');
+    expect(getMusicTrack('beach-1')?.title).toBe('بر زدن زیر نخل‌ها');
     expect(getMusicTrack('title-1')?.src).toContain('music-title.m4a');
     expect(getMusicTrack('tense-campfire')?.src).toContain('music-tense-campfire.m4a');
     expect(getMusicTrack('tense-casino')?.src).toContain('music-tense-casino.m4a');

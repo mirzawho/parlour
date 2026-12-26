@@ -27,7 +27,7 @@ describe('the poker mode catalog', () => {
 
 describe('chip counts', () => {
   it('groups the thousands so a stack is readable at a glance', () => {
-    expect(formatChips(12450)).toBe('12,450');
-    expect(formatChips(0)).toBe('0');
+    expect(formatChips(12450)).toBe('۱۲٬۴۵۰');
+    expect(formatChips(0)).toBe('۰');
   });
 });

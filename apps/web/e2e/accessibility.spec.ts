@@ -290,7 +290,7 @@ test('the table menu and nested rules sheet trap and restore keyboard focus', as
     expect(await menu.evaluate((dialog) => dialog.contains(document.activeElement))).toBe(true);
   }
 
-  const rulesTrigger = menu.getByTestId('how-to-play-klondike');
+  const rulesTrigger = menu.getByRole('button', { name: 'چطور کلوندایک بازی کنیم' });
   await tabTo(page, rulesTrigger, browserName);
   await page.keyboard.press('Enter');
   const rules = page.getByTestId('how-to-play');

@@ -107,7 +107,7 @@ export function WipeOverlay() {
           <p className={s.title}>{game?.name ?? 'پارلور'}</p>
           <div className={s.rule} />
           <p className={s.sub}>
-            dealing you in
+            در حال پخش
             <span className={s.subDot}>.</span>
             <span className={s.subDot}>.</span>
             <span className={s.subDot}>.</span>

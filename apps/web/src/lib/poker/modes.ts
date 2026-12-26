@@ -79,5 +79,5 @@ export function pokerModeForRules(rules: PokerRules): PokerModeId {
 
 /** Chip counts read better grouped: 12,450 rather than 12450. */
 export function formatChips(amount: number): string {
-  return amount.toLocaleString('en-US');
+  return amount.toLocaleString('fa-IR');
 }
