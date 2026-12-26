@@ -1,3 +1,4 @@
+import { moveHint } from '@/lib/i18n/solitaire';
 import type { LegalMove } from '@parlour/engine';
 import {
   SUITS,
@@ -191,8 +192,15 @@ export function cardOfMove(move: LegalMove, view: FreecellTableView): string | n
   }
 }
 
-export function describeHint(hint: FreecellHint | null, _view: FreecellTableView): string | null {
-  return hint?.reason ?? null;
+export function describeHint(hint: FreecellHint | null, view: FreecellTableView): string | null {
+  if (!hint) return null;
+  const { move } = hint;
+  return moveHint(
+    'freecell',
+    cardOfMove(move, view),
+    sourceOfMove(move, view),
+    targetOfMove(move, view),
+  );
 }
 
 function recordPayload(move: LegalMove): Record<string, unknown> {

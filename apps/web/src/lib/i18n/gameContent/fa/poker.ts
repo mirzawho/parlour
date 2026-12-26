@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for poker. Untranslated fields fall back to the pack's English. */
+/** Persian copy for poker. */
 export const pokerFa: GameCopy = {
   name: 'پوکر',
   subtitle: 'هولدم بدون محدودیت شرط',

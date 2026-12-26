@@ -2,8 +2,8 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FxEvent } from '@parlour/engine';
-import { translatorFor } from '@/lib/i18n';
-import { useLocaleStore } from '@/stores/locale';
+import { translate } from '@/lib/i18n';
+
 import { TableScreenFrame } from './TableScreenFrame';
 import {
   narrateSolitaireFx,
@@ -29,7 +29,6 @@ describe('solitaire narration', () => {
   let root: Root;
 
   beforeEach(() => {
-    useLocaleStore.setState({ locale: 'en', chosen: false });
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
@@ -69,32 +68,32 @@ describe('solitaire narration', () => {
     );
 
     expect(container.querySelector('[data-table-announcer]')?.textContent).toBe(
-      'ace of spades moved from tableau column 1 to the spades foundation. king of hearts revealed in tableau column 1.',
+      'آس پیک از ستون ۱ میز به پایهٔ پیک رفت. شاه دل در ستون ۱ میز رو شد.',
     );
   });
 
   it('summarises the distinct stock and removal actions without reading their flights', () => {
-    const t = translatorFor('en');
+    const t = translate;
     expect(
       narrateSolitaireFx(
         'golf',
         [{ kind: 'golf.stock-draw', payload: { card: 'D7', count: 1 } }],
         t,
       ),
-    ).toBe('7 of diamonds moved from the stock to the hole.');
+    ).toBe('۷ خشت از دستهٔ اصلی به چاله رفت.');
     expect(
       narrateSolitaireFx(
         'spider',
         [{ kind: 'spider.stock-deal', payload: { cards: [], count: 10 } }],
         t,
       ),
-    ).toBe('10 cards dealt across the tableau.');
+    ).toBe('۱۰ کارت روی میز پخش شد.');
     expect(
       narrateSolitaireFx(
         'pyramid',
         [{ kind: 'pyramid.pair', payload: { cards: ['C5', 'H8'] } }],
         t,
       ),
-    ).toBe('5 of clubs and 8 of hearts removed.');
+    ).toBe('۵ گشنیز و ۸ دل برداشته شدند.');
   });
 });

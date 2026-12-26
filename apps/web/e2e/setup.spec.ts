@@ -13,7 +13,7 @@ const seatCount = (page: import('@playwright/test').Page) => page.locator('[data
 
 test('a chosen seat count survives a reload at the table', async ({ page }) => {
   await page.goto('/wild/');
-  await page.getByRole('group', { name: 'Seats' }).getByRole('button', { name: '2' }).click();
+  await page.getByRole('group', { name: 'صندلی‌ها' }).getByRole('button', { name: '2' }).click();
   await page.getByTestId('deal-me-in').click();
 
   await expect(page).toHaveURL(/\/wild\/table\/?$/, { timeout: 15_000 });
@@ -25,7 +25,7 @@ test('a chosen seat count survives a reload at the table', async ({ page }) => {
 
 test('the setup screen reopens on the table you last picked', async ({ page }) => {
   await page.goto('/wild/');
-  await page.getByRole('group', { name: 'Seats' }).getByRole('button', { name: '3' }).click();
+  await page.getByRole('group', { name: 'صندلی‌ها' }).getByRole('button', { name: '3' }).click();
   await expect(page.getByRole('button', { name: '3' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/wild/');

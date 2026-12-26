@@ -68,7 +68,7 @@ describe('ginTableView', () => {
     expect(view.deadwood).toBe(bestPartition(localHand).deadwood);
     expect(view.canKnock).toBe(bestPartition(localHand).deadwood <= 10);
     expect(view.meldPreview.length).toBeGreaterThan(0);
-    expect(view.phaseLabel).toBe('Discard or knock');
+    expect(view.phaseLabel).toBe('کارت بیندازید یا دست را ببندید');
     expect(view.activeSeat).toBe(0);
     expect(view.players[1]!.dealer).toBe(false);
     expect(view.players[0]!.score).toBe(0);
@@ -80,7 +80,7 @@ describe('ginTableView', () => {
     expect(view.decision).toBeNull();
     expect(view.legal.takeUpcard).toBe(false);
     expect(view.legal.drawStock).toBe(false);
-    expect(view.phaseLabel).toBe('The upcard');
+    expect(view.phaseLabel).toBe('گزینهٔ کارت رویی');
     expect(view.stockCount + view.discard.length).toBeGreaterThan(0);
   });
 });

@@ -30,7 +30,7 @@ function makeView(overrides: Partial<SpadesTableView> = {}): SpadesTableView {
       tricksWon: 0,
     })),
     activeSeat: 0,
-    stageLabel: 'classic · bidding 0 of 4',
+    stageLabel: 'classic · bidding ۰ از ۴',
     stage: 'bidding',
     scores: [0, 0],
     bags: [0, 0],
@@ -672,7 +672,7 @@ describe('SpadesTableScreen last-hand summary', () => {
     const panel = container.querySelector('[data-testid="spades-last-hand"]')!;
     expect(panel).not.toBeNull();
     expect(panel.getAttribute('role')).toBe('status');
-    expect(panel.getAttribute('aria-label')).toContain('Hand 3');
+    expect(panel.getAttribute('aria-label')).toContain('دست ۳');
     expect(container.querySelectorAll('[data-testid="spades-last-hand-team"]')).toHaveLength(2);
   });
 
@@ -691,17 +691,17 @@ describe('SpadesTableScreen last-hand summary', () => {
     expect(us).toContain('4/4');
     expect(us).toContain('+40');
     expect(us).toContain('-100');
-    expect(us).toContain('2 tricks taken');
+    expect(us).toContain('۲ دست گرفته‌شده');
     expect(us).toContain('-160');
     expect(us).toContain('140');
-    expect(us).toContain('2 this hand');
-    expect(us).toContain('1 on the card');
+    expect(us).toContain('۲ این دست');
+    expect(us).toContain('۱ روی کارت');
     // A bag penalty must name itself as points, not read as "-100 bags".
     const penalty = rows[0]!.querySelector('[data-testid="spades-bag-penalty"]')!;
-    expect(penalty.textContent).toContain('bag penalty');
+    expect(penalty.textContent).toContain('جریمهٔ کیسه');
     // A typographic minus, matching the rest of the table's numerals.
-    expect(penalty.textContent).toContain('\u2212100 points');
-    expect(penalty.textContent).not.toContain('bags');
+    expect(penalty.textContent).toContain('−۱۰۰ امتیاز');
+    expect(penalty.textContent).not.toContain('کیسه‌ها');
 
     const them = rows[1]!.textContent ?? '';
     expect(them).toContain('7/6');
@@ -792,7 +792,7 @@ describe('SpadesTableScreen last-hand summary', () => {
     expect(container.querySelector('[data-testid="spades-last-hand"]')).toBeNull();
   });
 
-  it('says the match is playing on when both teams cross the target', () => {
+  it('says the match is ادامهٔ بازی when both teams cross the target', () => {
     act(() =>
       root.render(
         createElement(SpadesTableScreen, {
@@ -804,7 +804,7 @@ describe('SpadesTableScreen last-hand summary', () => {
     );
     const flag = container.querySelector('[data-testid="spades-overtime"]')!;
     expect(flag.textContent).toContain('250');
-    expect(flag.textContent).toContain('playing on');
+    expect(flag.textContent).toContain('ادامهٔ بازی');
   });
 
   it('publishes targetScore, matchOver, overtime and lastHand in the text surface', () => {

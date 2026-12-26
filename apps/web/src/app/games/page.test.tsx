@@ -60,37 +60,41 @@ describe('game library', () => {
     expect(input.disabled).toBe(false);
     searchFor('hearts');
     expect(container.querySelector('[data-testid="game-spades"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Clear game search"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="پاک کردن جستجوی بازی"]')).not.toBeNull();
   });
 
   it('starts with every game and an accessible catalog search', () => {
     const input = container.querySelector<HTMLInputElement>('#game-search');
 
     expect(input?.type).toBe('search');
-    expect(container.querySelector('label[for="game-search"]')?.textContent).toBe('Search games');
+    expect(container.querySelector('label[for="game-search"]')?.textContent).toBe('جستجوی بازی‌ها');
     expect(gameTiles()).toHaveLength(SHELF_SIZE);
-    expect(container.textContent).toContain(`${SHELF_SIZE} games ready to play`);
+    expect(container.textContent).toContain(
+      `${SHELF_SIZE.toLocaleString('fa-IR')} بازی آمادهٔ بازی`,
+    );
   });
 
   it('filters instantly across catalog metadata and keeps selection working', () => {
-    searchFor('rummy');
+    searchFor('gin');
 
     expect(gameTiles().map((tile) => tile.dataset.testid)).toEqual(['game-gin']);
-    expect(container.textContent).toContain('1 game found');
+    expect(container.textContent).toContain('۱ بازی پیدا شد');
 
     act(() => gameTiles()[0]!.click());
     expect(router.push).toHaveBeenCalledWith('/gin');
   });
 
   it('clears a query and restores the complete shelf', () => {
-    searchFor('shedding');
+    searchFor('wild');
     expect(gameTiles().map((tile) => tile.dataset.testid)).toEqual(['game-wild']);
 
-    const clear = container.querySelector<HTMLButtonElement>('[aria-label="Clear game search"]');
+    const clear = container.querySelector<HTMLButtonElement>('[aria-label="پاک کردن جستجوی بازی"]');
     act(() => clear?.click());
 
     expect(gameTiles()).toHaveLength(SHELF_SIZE);
-    expect(container.textContent).toContain(`${SHELF_SIZE} games ready to play`);
+    expect(container.textContent).toContain(
+      `${SHELF_SIZE.toLocaleString('fa-IR')} بازی آمادهٔ بازی`,
+    );
   });
 
   it('offers a friendly recovery when no game matches', () => {
@@ -100,6 +104,6 @@ describe('game library', () => {
     expect(container.querySelector('[data-testid="game-search-empty"]')?.getAttribute('role')).toBe(
       'status',
     );
-    expect(container.textContent).toContain('No game on the shelf matches “bridge”');
+    expect(container.textContent).toContain('هیچ بازی‌ای در قفسه با «bridge» جور نیست');
   });
 });

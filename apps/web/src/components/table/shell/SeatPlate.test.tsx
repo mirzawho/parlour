@@ -43,7 +43,7 @@ describe('OpponentFan', () => {
     expect(seen).toHaveLength(5);
     expect(
       container.querySelector(`.${tableStyles.opponentCards}`)!.getAttribute('aria-label'),
-    ).toBe('13 hidden cards');
+    ).toBe('۱۳ کارت پنهان');
   });
 
   it('splays the fan symmetrically across the full spread', () => {
@@ -78,7 +78,7 @@ describe('SeatNameplate', () => {
   it('marks bots and leaves humans unlabelled', () => {
     act(() => root.render(<SeatNameplate name="Marge" isBot />));
     expect(container.querySelector('strong')!.textContent).toBe('Marge');
-    expect(container.querySelector('small')!.textContent).toBe('bot');
+    expect(container.querySelector('small')!.textContent).toBe('بات');
 
     act(() => root.render(<SeatNameplate name="You" />));
     expect(container.querySelector('small')).toBeNull();
@@ -116,7 +116,7 @@ describe('TablePiles', () => {
     expect(piles.hasAttribute('data-center-piles')).toBe(true);
 
     const stock = piles.querySelector<HTMLButtonElement>('[data-zone="stock"]')!;
-    expect(stock.getAttribute('aria-label')).toBe('Draw from stock, 42 cards remain');
+    expect(stock.getAttribute('aria-label')).toBe('کشیدن از دستهٔ اصلی، ۴۲ کارت مانده');
     expect(stock.querySelector(`.${tableStyles.pileCount}`)!.textContent).toBe('42');
     expect(stock.querySelector('[data-back]')).not.toBeNull();
     // Tables that never light the pile up must not publish the attribute at all.

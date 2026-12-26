@@ -6,7 +6,7 @@ import {
   type browseOpenTables,
   type OpenTableListing,
 } from '@/lib/multiplayer/RoomDirectory';
-import { useLocaleStore } from '@/stores/locale';
+
 import { OpenTables } from './OpenTables';
 
 const NOW = 1_800_000_000;
@@ -67,7 +67,6 @@ describe('OpenTables', () => {
   let root: Root;
 
   beforeEach(() => {
-    useLocaleStore.setState({ locale: 'en', chosen: true });
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
@@ -101,9 +100,9 @@ describe('OpenTables', () => {
    */
   it('says it is still looking until the relays have replayed', () => {
     const harness = render();
-    expect(container.textContent).toContain('Looking for open tables');
+    expect(container.textContent).toContain('در جستجوی میزهای باز');
     harness.settle();
-    expect(container.textContent).toContain('No open tables right now');
+    expect(container.textContent).toContain('هیچ میز بازی نیست');
   });
 
   it('names the game, the host and the chairs still free', () => {
@@ -111,9 +110,9 @@ describe('OpenTables', () => {
     harness.push([listing()]);
 
     const row = container.querySelector('[data-testid="open-table"]');
-    expect(row?.textContent).toContain('Spades');
-    expect(row?.textContent).toContain('Hosted by Rosa');
-    expect(row?.textContent).toContain('1 chair open');
+    expect(row?.textContent).toContain('پیک (اسپیدز)');
+    expect(row?.textContent).toContain('میزبان: Rosa');
+    expect(row?.textContent).toContain('۱ صندلی خالی');
   });
 
   /**
@@ -125,12 +124,12 @@ describe('OpenTables', () => {
     const harness = render();
     harness.push([listing({ security: 'veil' })]);
     expect(container.querySelector('[data-testid="open-table"]')?.textContent).not.toContain(
-      'Open hands',
+      'دست‌های در جریان',
     );
 
     harness.push([listing({ security: 'open' })]);
     expect(container.querySelector('[data-testid="open-table"]')?.textContent).toContain(
-      'Open hands',
+      'دست‌های در جریان',
     );
   });
 
@@ -143,7 +142,7 @@ describe('OpenTables', () => {
     harness.push([listing({ gameId: 'wildpile', seats: 4, filled: 2 })]);
     const row = container.querySelector('[data-testid="open-table"]');
     expect(row?.textContent).not.toContain('wildpile');
-    expect(row?.textContent).toContain('Wild');
+    expect(row?.textContent).toContain('وایلد');
   });
 
   /**
@@ -194,18 +193,17 @@ describe('OpenTables', () => {
         ),
       );
       expect(browse).not.toHaveBeenCalled();
-      expect(container.textContent).toContain('No open tables right now');
+      expect(container.textContent).toContain('هیچ میز بازی نیست');
     } finally {
       delete marker.__PARLOUR_E2E_SIGNALING__;
     }
   });
 
   it('translates with the rest of the join screen', () => {
-    useLocaleStore.setState({ locale: 'es', chosen: true });
     const harness = render();
     harness.push([listing()]);
-    expect(container.textContent).toContain('Mesas abiertas');
-    expect(container.textContent).toContain('Anfitrión: Rosa');
-    expect(container.textContent).toContain('1 silla libre');
+    expect(container.textContent).toContain('میزهای باز');
+    expect(container.textContent).toContain('میزبان: Rosa');
+    expect(container.textContent).toContain('۱ صندلی خالی');
   });
 });

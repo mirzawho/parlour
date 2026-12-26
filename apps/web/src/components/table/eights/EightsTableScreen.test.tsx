@@ -78,7 +78,7 @@ describe('EightsTableScreen', () => {
     render({ view: view({ activeSuit: 'C' }), fx: [], fxKey: 0 });
     const chip = container.querySelector('[data-testid="active-suit"]')!;
     expect(chip.textContent).toContain('♣');
-    expect(chip.textContent).toContain('clubs');
+    expect(chip.textContent).toContain('گشنیز');
   });
 
   it('carries the local score in the HUD, since the local seat plate is hidden', () => {
@@ -145,9 +145,9 @@ describe('EightsTableScreen', () => {
 
     const sheet = container.querySelector('[data-testid="round-end-sheet"]')!;
     expect(sheet.getAttribute('role')).toBe('dialog');
-    expect(sheet.textContent).toContain('Juniper went out');
+    expect(sheet.textContent).toContain('Juniper دستش را خالی کرد');
     expect(sheet.textContent).toContain('+62');
-    expect(sheet.textContent).toContain('62 pts held');
+    expect(sheet.textContent).toContain('۶۲ امتیاز در دست');
 
     const next = container.querySelector<HTMLButtonElement>('[data-testid="eights-next-round"]')!;
     expect(next.disabled).toBe(false);
@@ -175,8 +175,8 @@ describe('EightsTableScreen', () => {
     });
 
     const sheet = container.querySelector('[data-testid="round-end-sheet"]')!;
-    expect(sheet.textContent).toContain('Table blocked');
-    expect(sheet.textContent).toContain('Waiting for 1');
+    expect(sheet.textContent).toContain('میز قفل شد');
+    expect(sheet.textContent).toContain('منتظر ۱');
     expect(
       container.querySelector<HTMLButtonElement>('[data-testid="eights-next-round"]')!.disabled,
     ).toBe(true);
@@ -191,7 +191,7 @@ describe('EightsTableScreen', () => {
       onPass,
     });
     const pass = container.querySelector<HTMLButtonElement>('[data-testid="eights-pass"]')!;
-    expect(pass.textContent).toBe('Nothing to play');
+    expect(pass.textContent).toBe('چیزی برای بازی نیست');
     act(() => pass.click());
     expect(onPass).toHaveBeenCalledTimes(1);
   });

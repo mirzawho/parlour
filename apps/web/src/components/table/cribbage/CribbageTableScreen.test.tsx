@@ -76,7 +76,7 @@ describe('CribbageTableScreen', () => {
 
   it('renders the signature board, skunk line, scores and local hand rail', () => {
     act(() => root.render(createElement(CribbageTableScreen, { view: VIEW, fx: [], fxKey: 0 })));
-    expect(container.textContent).toContain('90 · skunk');
+    expect(container.textContent).toContain('90 · اسکنک');
     expect(container.textContent).toContain('42');
     expect(container.textContent).toContain('37');
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(6);
@@ -92,7 +92,7 @@ describe('CribbageTableScreen', () => {
     act(() => cards[0]?.click());
     act(() => cards[1]?.click());
     const commit = [...container.querySelectorAll<HTMLButtonElement>('button')].find((button) =>
-      button.textContent?.includes('Slide to your crib'),
+      button.textContent?.includes('به گهوارهٔ شما'),
     );
     expect(commit?.disabled).toBe(false);
     act(() => commit?.click());
@@ -117,9 +117,9 @@ describe('CribbageTableScreen', () => {
     const cards = container.querySelectorAll<HTMLButtonElement>('[data-hand-card] button');
     expect([...cards].map((card) => card.disabled)).toEqual([false, false, true]);
     expect([...cards].map((card) => card.getAttribute('aria-label'))).toEqual([
-      'Play A of spades',
-      'Play 5 of hearts',
-      'Play 7 of diamonds',
+      'بازی آس پیک',
+      'بازی ۵ دل',
+      'بازی ۷ خشت',
     ]);
     act(() => cards[1]?.click());
     expect(onPlay).toHaveBeenCalledWith('H5');

@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for tripeaks. Untranslated fields fall back to the pack's English. */
+/** Persian copy for tripeaks. */
 export const tripeaksFa: GameCopy = {
   name: 'تری‌پیکس (TriPeaks)',
   subtitle: 'سه قله را پاک کن',

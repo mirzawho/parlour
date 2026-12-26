@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { FxEvent } from '@parlour/engine';
-import { isFree, PyramidFx, pyramidCatalog } from '@parlour/game-pyramid';
+import { isFree, PyramidFx } from '@parlour/game-pyramid';
 import { PlayingCard } from '@/components/table/PlayingCard';
 import {
   TableActionRail,
@@ -190,19 +190,7 @@ function ReadyPyramidTable({
       dealState={deal.sequence ? (deal.dealing ? 'dealing' : 'complete') : undefined}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={
-            t.locale === 'en'
-              ? view.mode === 'daily'
-                ? `Daily · ${view.dailyKey}`
-                : view.recyclesLimit === -1
-                  ? 'Relaxed · unlimited passes'
-                  : 'Classic · two recycles'
-              : t('table.inPlay')
-          }
-          className={styles.titlePill}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} className={styles.titlePill}>
           <span className={styles.metrics}>
             <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
             <b>{formatTime(elapsedMs)}</b>
@@ -210,7 +198,7 @@ function ReadyPyramidTable({
         </TableTitlePill>
       }
       howToPlay={{
-        doc: pyramidCatalog.howToPlay,
+        doc: game.howToPlay,
         title: game.name,
         subtitle: game.subtitle,
       }}
@@ -234,7 +222,9 @@ function ReadyPyramidTable({
                 onClick={() => stockMove && onDispatch?.(stockMove.id, stockMove.payload)}
                 disabled={!ready || !stockMove}
                 aria-label={
-                  stockMove?.id === 'stock.recycle' ? 'Recycle the waste' : t('table.nextWasteCard')
+                  stockMove?.id === 'stock.recycle'
+                    ? t('solitaire.recycle')
+                    : t('table.nextWasteCard')
                 }
               >
                 {view.stockCount > 0 ? (
@@ -346,12 +336,20 @@ function ReadyPyramidTable({
             role="status"
           >
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
-            <h2>{view.stage === 'won' ? 'Pyramid cleared' : 'Pyramid complete'}</h2>
+            <h2>
+              {view.stage === 'won'
+                ? t('solitaire.pyramidCleared')
+                : t('solitaire.pyramidComplete')}
+            </h2>
             <p>
               {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
               {formatTime(elapsedMs)}
             </p>
-            {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
+            {view.mode === 'daily' ? (
+              <strong>
+                {t('solitaire.dailyComplete')} · {view.dailyKey}
+              </strong>
+            ) : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
               {t('solitaire.playPyramidAgain')}
             </button>

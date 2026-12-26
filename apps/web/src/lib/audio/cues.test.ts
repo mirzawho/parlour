@@ -42,7 +42,7 @@ describe('fx-driven table audio', () => {
     ]);
   });
 
-  it('layers Wild Pile action-card Foley with human callouts', () => {
+  it('plays the Wild Pile action effects without English speech', () => {
     expect(
       soundCuesForFx(
         [
@@ -53,26 +53,18 @@ describe('fx-driven table audio', () => {
       ),
     ).toEqual([
       { id: 'wildpile.reverse', atMs: 140 },
-      { id: 'wildpile.voice.reverse', atMs: 320 },
       { id: 'wildpile.skip', atMs: 150 },
-      { id: 'wildpile.voice.skip', atMs: 330 },
     ]);
   });
 
-  it('distinguishes draw-two, stacked, and wild-draw-four announcements', () => {
+  it('keeps the draw-stack sound for two, stacked and wild draws', () => {
     expect(
       soundCuesForFx([{ kind: 'wildpile.draw-stack', payload: { amount: 2 }, at: 0 }], 'wildpile'),
-    ).toEqual([
-      { id: 'wildpile.draw-stack', atMs: 120 },
-      { id: 'wildpile.voice.draw-two', atMs: 320 },
-    ]);
+    ).toEqual([{ id: 'wildpile.draw-stack', atMs: 120 }]);
 
     expect(
       soundCuesForFx([{ kind: 'wildpile.draw-stack', payload: { amount: 6 }, at: 0 }], 'wildpile'),
-    ).toEqual([
-      { id: 'wildpile.draw-stack', atMs: 120 },
-      { id: 'wildpile.voice.stacked', atMs: 320 },
-    ]);
+    ).toEqual([{ id: 'wildpile.draw-stack', atMs: 120 }]);
 
     expect(
       soundCuesForFx(
@@ -84,12 +76,11 @@ describe('fx-driven table audio', () => {
       ),
     ).toEqual([
       { id: 'wildpile.draw-stack', atMs: 120 },
-      { id: 'wildpile.voice.draw-four', atMs: 320 },
       { id: 'wildpile.wild.surge', atMs: 120 },
     ]);
   });
 
-  it('announces wild color switches and the last-card moment', () => {
+  it('keeps the color and delayed last-card signals', () => {
     expect(
       soundCuesForFx(
         [
@@ -101,10 +92,8 @@ describe('fx-driven table audio', () => {
       ),
     ).toEqual([
       { id: 'wildpile.wild.surge', atMs: 120 },
-      { id: 'wildpile.voice.wild', atMs: 320 },
       { id: 'wildpile.color', atMs: 500 },
-      { id: 'wildpile.voice.blue', atMs: 600 },
-      { id: 'wildpile.voice.last-card', atMs: 950 },
+      { id: 'wildpile.last-card', atMs: 950 },
     ]);
   });
 

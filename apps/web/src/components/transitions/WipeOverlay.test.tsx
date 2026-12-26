@@ -39,8 +39,8 @@ describe('WipeOverlay', () => {
     const shown = overlay();
     expect(shown).not.toBeNull();
     expect(shown?.getAttribute('data-status')).toBe('cover');
-    expect(shown?.textContent).toContain('Spades');
-    expect(shown?.textContent).toContain('the partner game');
+    expect(shown?.textContent).toContain('پیک (اسپیدز)');
+    expect(shown?.textContent).toContain('بازی هم‌تیمی');
   });
 
   it('tracks the status the sequence is driving', () => {

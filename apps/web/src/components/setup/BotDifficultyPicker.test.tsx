@@ -23,7 +23,7 @@ describe('BotDifficultyPicker', () => {
     act(() => root.render(createElement(BotDifficultyPicker, { value: 2, onChange })));
 
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('button')];
-    expect(buttons.map((button) => button.textContent)).toEqual(['Easy', 'Medium', 'Hard']);
+    expect(buttons.map((button) => button.textContent)).toEqual(['آسان', 'متوسط', 'سخت']);
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
       'false',
       'true',

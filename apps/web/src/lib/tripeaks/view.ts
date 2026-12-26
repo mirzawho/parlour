@@ -1,3 +1,5 @@
+import { moveHint } from '@/lib/i18n/solitaire';
+import { translate as t } from '@/lib/i18n';
 import type { LegalMove } from '@parlour/engine';
 import {
   isFree,
@@ -96,9 +98,10 @@ export function cardOfMove(move: LegalMove, view: TripeaksTableView): string | n
 
 export function describeHint(hint: TripeaksHint | null, view: TripeaksTableView): string | null {
   if (!hint) return null;
-  const from = sourceOfMove(hint.move);
-  const card = cardOfMove(hint.move, view);
-  return [hint.reason, card && `${card}:`, from, '→ hole'].filter(Boolean).join(' ');
+  const { move } = hint;
+  if (move.id === 'stock.recycle') return t('solitaire.recycleHint');
+  if (move.id === 'stock.flip') return t('solitaire.stockHint');
+  return moveHint('tripeaks', cardOfMove(move, view), sourceOfMove(move), targetOfMove(move));
 }
 
 /** A tap on a playable tableau card dispatches immediately; there is no pairing step. */

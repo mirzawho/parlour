@@ -66,7 +66,7 @@ describe('RuleSettings', () => {
     expect(container.querySelector('[data-field="seats"] output')?.textContent).toBe('3');
     expect(container.querySelectorAll('[data-field="pace"] [role="group"] button')).toHaveLength(2);
     expect(container.textContent).toContain('Table');
-    expect(container.textContent).toContain('House rules');
+    expect(container.textContent).toContain('قواعد خانه');
   });
 
   it('reports edits by key without owning the value', () => {
@@ -79,9 +79,7 @@ describe('RuleSettings', () => {
 
     act(() =>
       container
-        .querySelector<HTMLButtonElement>(
-          '[data-field="seats"] button[aria-label="Increase Seats"]',
-        )
+        .querySelector<HTMLButtonElement>('[data-field="seats"] button[aria-label="افزایش Seats"]')
         ?.click(),
     );
     expect(onChange).toHaveBeenCalledWith('seats', 4);
@@ -95,7 +93,7 @@ describe('RuleSettings', () => {
   it('clamps the stepper at the field bounds', () => {
     render({ values: { ...DEMO.defaults(), seats: 4 } });
     const increase = container.querySelector<HTMLButtonElement>(
-      '[data-field="seats"] button[aria-label="Increase Seats"]',
+      '[data-field="seats"] button[aria-label="افزایش Seats"]',
     );
     expect(increase?.disabled).toBe(true);
   });
@@ -103,7 +101,7 @@ describe('RuleSettings', () => {
   it('folds away until opened and counts how far the table has drifted', () => {
     render({ defaultOpen: false, values: { ...DEMO.defaults(), loud: true } });
     expect(container.querySelector('[data-field="loud"]')).toBeNull();
-    expect(container.querySelector('[data-testid="rules-changed"]')?.textContent).toBe('1 changed');
+    expect(container.querySelector('[data-testid="rules-changed"]')?.textContent).toBe('۱ تغییر');
 
     act(() => container.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click());
     expect(container.querySelector('[data-field="loud"]')).not.toBeNull();

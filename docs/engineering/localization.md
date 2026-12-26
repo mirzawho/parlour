@@ -1,14 +1,16 @@
 # Localization and the Persian glossary
 
-Parlour keeps player-facing text in two typed layers:
+Persian is the sole application language. The exported HTML and standalone pages
+set `lang="fa-IR"` and `dir="rtl"` before JavaScript runs. Browser languages
+and obsolete `parlour.locale.v1` entries have no effect on the UI. Leave all
+other saved data alone. The sole web font is Vazirmatn, served from the local
+font directory and precached with the offline shell.
 
-- `apps/web/src/lib/i18n/messages/<locale>.ts` — chrome, menus, narration and errors.
-- `apps/web/src/lib/i18n/gameContent/<locale>/` — a per-game overlay on the English copy that
-  each game pack owns. English lives in the packs; a translation is overlaid field by field.
-
-Both layers are checked by `i18n.test.ts` and `gameContent.test.ts`. A locale is listed in
-`LOCALES` only when its catalogue is complete, and the tests reject missing keys, wrong
-placeholders, copied English sentences and game copy whose arrays do not match the pack.
+- `apps/web/src/lib/i18n/messages/fa.ts` defines the typed key and plural contracts.
+- `apps/web/src/lib/i18n/gameContent/fa/` supplies Persian shelf, mode, rule and
+  configuration copy for all 23 game packs. English pack names remain search aliases.
+- `i18n.test.ts` checks the message and placeholder contract. `gameContent.test.ts`
+  checks all overlay fields, list lengths and option identities against the packs.
 
 ## Persian (fa-IR)
 
@@ -86,8 +88,10 @@ still read RTL.
 
 ## Fonts and offline
 
-Vazirmatn is bundled locally through the existing Next font pipeline (`next/font/local`)
-and is covered by the static export and PWA cache. The file and its OFL license live in
-`apps/web/public/fonts/`, so the standalone offline and recovery shells can also load the same
-face from a stable URL. No runtime CDN is used; the font, its license and the Persian catalogue
-all ship offline.
+The sole web font is Vazirmatn. The app and standalone pages use
+`/fonts/Vazirmatn-Variable.woff2` from the static export. The PWA caches it
+locally alongside its OFL license. The display and body CSS variables both
+point to this face, including when used directly by table styles.
+
+Wild Pile uses nonverbal effects for actions and a chime for the last card.
+There is no Persian voice library. The accessible table status remains text.

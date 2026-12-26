@@ -1,3 +1,4 @@
+import { translate as t, type MessageKey } from '@/lib/i18n';
 import type { FxEvent, LegalMove } from '@parlour/engine';
 import {
   EIGHTS_SUIT_GLYPHS,
@@ -62,6 +63,13 @@ export interface EightsTableView {
   roundEnd: EightsRoundEndView | null;
   matchOver: boolean;
 }
+
+export const SUIT_KEY: Record<EightsSuit, MessageKey> = {
+  S: 'solitaire.suit.spades',
+  H: 'solitaire.suit.hearts',
+  D: 'solitaire.suit.diamonds',
+  C: 'solitaire.suit.clubs',
+};
 
 export const SUIT_GLYPH = EIGHTS_SUIT_GLYPHS;
 export const SUIT_NAME = EIGHTS_SUIT_NAMES;
@@ -152,7 +160,7 @@ function roundEndView(
     reason: outcome.reason,
     winner: outcome.winner,
     // "Bea went out" reads like someone else did it when Bea is you.
-    winnerName: winner?.isLocal ? 'You' : (winner?.name ?? 'The table'),
+    winnerName: winner?.isLocal ? t('common.you') : (winner?.name ?? t('table.theTable')),
     points: outcome.points,
     handValues: outcome.handValues,
     handCounts: outcome.handCounts,
@@ -209,11 +217,11 @@ export function eightsAnnouncements(
   fx: readonly FxEvent[],
   players: readonly EightsSeatView[],
 ): EightsAnnouncement[] {
-  const nameOf = (seat: number | null): string | null => {
-    if (seat === null) return null;
+  const nameOf = (seat: number | null): string => {
+    if (seat === null) return t('table.theTable');
     const player = players.find((entry) => entry.seat === seat);
-    if (!player) return null;
-    return player.isLocal ? 'You' : player.name;
+    if (!player) return t('table.seatName', { seat: seat + 1 });
+    return player.isLocal ? t('common.you') : player.name;
   };
 
   const calls = fx.flatMap((event, index): EightsAnnouncement[] => {
@@ -226,8 +234,8 @@ export function eightsAnnouncements(
           {
             ...base,
             kind: 'skip',
-            text: 'Skipped',
-            detail: nameOf(seat) === 'You' ? 'You lose this turn' : `${nameOf(seat)} loses a turn`,
+            text: t('table.skipped'),
+            detail: t('table.loseTurn', { name: nameOf(seat) }),
           },
         ];
       case 'eights.reverse':
@@ -236,14 +244,21 @@ export function eightsAnnouncements(
             ...base,
             kind: 'reverse',
             seat: null,
-            text: 'Reverse',
-            detail: numberField(event, 'direction') === 1 ? 'Play goes left' : 'Play goes right',
+            text: t('table.reverse'),
+            detail:
+              numberField(event, 'direction') === 1 ? t('table.playLeft') : t('table.playRight'),
           },
         ];
       case 'eights.draw-stack': {
         const amount = numberField(event, 'amount') ?? 0;
         return [
-          { ...base, kind: 'draw-stack', seat: null, text: `+${amount}`, detail: 'Pick it up' },
+          {
+            ...base,
+            kind: 'draw-stack',
+            seat: null,
+            text: `+${amount}`,
+            detail: t('table.takeIt'),
+          },
         ];
       }
       case 'eights.suit': {
@@ -256,7 +271,7 @@ export function eightsAnnouncements(
             kind: 'suit',
             seat: null,
             text: SUIT_GLYPH[named],
-            detail: `${nameOf(seat) ?? 'The table'} called ${SUIT_NAME[named]}`,
+            detail: t('table.suitCalled', { name: nameOf(seat), suit: t(SUIT_KEY[named]) }),
           },
         ];
       }
@@ -265,8 +280,8 @@ export function eightsAnnouncements(
           {
             ...base,
             kind: 'out',
-            text: 'Out!',
-            detail: `${nameOf(seat)} shed the lot`,
+            text: t('table.outNow'),
+            detail: t('table.cleared', { name: nameOf(seat) }),
           },
         ];
       case 'eights.blocked':
@@ -274,8 +289,8 @@ export function eightsAnnouncements(
           {
             ...base,
             kind: 'blocked',
-            text: 'Blocked',
-            detail: `Nothing left to play — ${nameOf(seat)} was lightest`,
+            text: t('table.blocked'),
+            detail: t('table.lightest', { name: nameOf(seat) }),
           },
         ];
       default:

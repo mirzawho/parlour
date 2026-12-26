@@ -37,7 +37,7 @@ function click(testId: string) {
 describe('FreeCell setup', () => {
   it('offers daily, classic and relaxed without multiplayer copy', () => {
     expect(container.querySelectorAll('[data-testid^="freecell-"][role="radio"]')).toHaveLength(3);
-    expect(container.textContent).not.toMatch(/friend room|join|bot/i);
+    expect(container.textContent).not.toMatch(/اتاق دوستان|پیوستن|بات/i);
   });
 
   it('starts the selected fresh mode and routes to the solo table', () => {

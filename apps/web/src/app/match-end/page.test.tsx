@@ -104,10 +104,10 @@ describe('match end screen', () => {
     play('m3', 3_000, 2);
     render();
     expect(container.querySelector('[data-testid="match-rivalry"]')?.textContent).toContain(
-      'Today · 3 games',
+      'امروز · ۳ بازی',
     );
     expect(container.querySelector('[data-testid="rivalry-verdict"]')?.textContent).toBe(
-      'You lead 2–1',
+      'شما ۲–۱ جلو هستید',
     );
   });
 
@@ -206,7 +206,7 @@ describe('match end screen', () => {
     render();
 
     expect(container.querySelector('[data-testid="rejoining-room"]')?.textContent).toMatch(
-      /Reconnecting/,
+      /در حال اتصال دوباره/,
     );
     expect(container.querySelector('[data-testid="play-again"]')).toBeNull();
   });

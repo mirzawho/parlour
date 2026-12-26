@@ -180,8 +180,8 @@ export function SpadesFxLayer({
               data-broken
               style={{ '--banner-accent': '#cfd8e0' } as CSSProperties}
             >
-              <strong>♠ BROKEN</strong>
-              <span>spades may be led</span>
+              <strong>{t('table.broken', { suit: '♠' })}</strong>
+              <span>{t('table.spadesLead')}</span>
             </div>
           );
         }
@@ -194,7 +194,7 @@ export function SpadesFxLayer({
               className={styles.fxSeatPop}
               style={{ '--pop-accent': made ? '#5fae7b' : '#c8566b' } as CSSProperties}
             >
-              {made ? 'NIL MADE +100' : 'NIL BROKEN −100'}
+              {made ? t('table.nilMade') : t('table.nilBroken')}
             </div>
           );
         }
@@ -206,7 +206,8 @@ export function SpadesFxLayer({
               className={styles.fxSeatPop}
               style={{ '--pop-accent': '#c8566b' } as CSSProperties}
             >
-              bag penalty −{cue.penalty} points · {cue.bags} bag{cue.bags === 1 ? '' : 's'} left
+              {t('table.bagPenalty')} {t('table.bagPenaltyPoints', { points: cue.penalty })} ·{' '}
+              {t('table.bagRemainder', { bags: t.count('table.bags', cue.bags) })}
             </div>
           );
         }

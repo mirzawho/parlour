@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for palace. Untranslated fields fall back to the pack's English. */
+/** Persian copy for palace. */
 export const palaceFa: GameCopy = {
   name: 'کاخ (Palace)',
   subtitle: 'بازی لایه‌به‌لایه',

@@ -1,3 +1,4 @@
+import { describeHint } from '@/lib/pyramid/view';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, createElement } from 'react';
@@ -71,7 +72,7 @@ describe('PyramidTableScreen', () => {
     render(view);
     expect(container.querySelectorAll('[data-testid^="pyramid-row-"]')).toHaveLength(7);
     expect(container.querySelector('[data-testid="pyramid-undo"]')?.textContent).toBe(
-      'Undo · 0 moves',
+      'بازگرداندن · ۰ حرکت',
     );
     const serialised = JSON.stringify(textSurface());
     expect(serialised).not.toContain('seed');
@@ -176,9 +177,7 @@ describe('PyramidTableScreen', () => {
       },
     );
     expect(container.querySelectorAll('[data-card-flight]')).toHaveLength(1);
-    expect(
-      container.querySelector('[data-card-flight] [aria-label="K of diamonds"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-card-flight] [aria-label="شاه خشت"]')).not.toBeNull();
     expect(container.querySelector('[data-just-drawn]')).toBeNull();
   });
 
@@ -232,8 +231,11 @@ describe('PyramidTableScreen', () => {
     const { view } = table();
     render(view);
     act(() => container.querySelector<HTMLButtonElement>('[data-testid="pyramid-hint"]')!.click());
-    expect(container.querySelector('[role="status"]')?.textContent).toContain(view.hint!.reason);
-    expect(textSurface().hint).toContain(view.hint!.reason);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+      describeHint(view.hint)!,
+    );
+    expect(textSurface().hint).toMatch(/[آ-ی]/);
+    expect(textSurface().hint).toContain(describeHint(view.hint)!);
 
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(textSurface().hint).toBeNull();

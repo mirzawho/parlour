@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/lib/i18n';
 
 import { useEffect, useMemo, type CSSProperties, type RefObject } from 'react';
 import { type FxEvent } from '@parlour/engine';
@@ -117,6 +118,7 @@ export function PinochleFxLayer({
   fxKey: string | number;
   rootRef: RefObject<HTMLElement | null>;
 }) {
+  const t = useT();
   const cues = usePinochleFxAnimation(fx, rootRef, fxKey);
   return (
     <div className={tableStyles.fxLayer} aria-live="polite">
@@ -133,14 +135,14 @@ export function PinochleFxLayer({
                 } as CSSProperties
               }
             >
-              {cue.bid === null ? 'Pass' : `Bid ${cue.bid}`}
+              {cue.bid === null ? t('table.pass') : t('table.bidNumber', { bid: cue.bid })}
             </div>
           );
         }
         if (cue.type === 'auction-won') {
           return (
             <div key={`${fxKey}:${cue.id}`} data-fx-cue={cue.id} className={styles.fxSeatPop}>
-              Won the bid at {cue.bid}!
+              {t('table.wonAuction', { bid: cue.bid })}
             </div>
           );
         }
@@ -153,14 +155,14 @@ export function PinochleFxLayer({
               className={styles.fxSeatPop}
               style={{ '--pop-accent': SUIT_COLOR[suit] } as CSSProperties}
             >
-              Trump: {SUIT_GLYPH[suit]}
+              {t('table.trumpIs', { suit: SUIT_GLYPH[suit] })}
             </div>
           );
         }
         if (cue.type === 'meld') {
           return (
             <div key={`${fxKey}:${cue.id}`} data-fx-cue={cue.id} className={styles.fxSeatPop}>
-              +{cue.total} meld
+              {t('table.meldStatus', { points: cue.total })}
             </div>
           );
         }
@@ -179,8 +181,8 @@ export function PinochleFxLayer({
               className={styles.fxBanner}
               style={{ '--banner-accent': cue.set ? '#a06bb4' : '#5fae7b' } as CSSProperties}
             >
-              <strong>{cue.set ? 'SET!' : 'MADE!'}</strong>
-              <span>bid was {cue.bid}</span>
+              <strong>{t(cue.set ? 'table.set' : 'table.made')}</strong>
+              <span>{t('table.bidWas', { bid: cue.bid })}</span>
             </div>
           );
         }

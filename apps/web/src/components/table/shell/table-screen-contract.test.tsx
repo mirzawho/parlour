@@ -1,3 +1,4 @@
+import { localizedGame } from '@/lib/i18n/gameContent';
 import { act, createElement, type ComponentType } from 'react';
 import { Fx, type FxEvent } from '@parlour/engine';
 import { createRoot, type Root } from 'react-dom/client';
@@ -64,9 +65,9 @@ type ScreenCase = {
   Screen: ComponentType<never>;
   view: unknown;
   /** The eyebrow the HUD pill must show. */
-  eyebrow: string;
+
   /** aria-label on the felt. */
-  playfield: string;
+
   /** The felt glyph, or null for tables that paint their own monogram. */
   feltMark: string | null;
   errorHeadline: string;
@@ -687,11 +688,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'blitz',
     Screen: TableScreen as ComponentType<never>,
     view: BLITZ_VIEW,
-    eyebrow: 'Blitz',
-    playfield: 'Blitz table',
+
     feltMark: '31',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Setting the table…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن میز…',
     dealState: true,
     gameText: 'blitz',
   },
@@ -699,11 +699,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'cribbage',
     Screen: CribbageTableScreen as ComponentType<never>,
     view: CRIBBAGE_VIEW,
-    eyebrow: 'Cribbage',
-    playfield: 'Cribbage table',
+
     feltMark: null,
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Setting the pegs…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن مهره‌ها…',
     dealState: true,
     gameText: 'cribbage',
   },
@@ -711,11 +710,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'euchre',
     Screen: EuchreTableScreen as ComponentType<never>,
     view: EUCHRE_VIEW,
-    eyebrow: 'Euchre',
-    playfield: 'Euchre table',
+
     feltMark: 'E',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Cutting for the deal…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بریدن کارت‌ها برای پخش…',
     dealState: true,
     gameText: 'euchre',
   },
@@ -723,11 +721,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'spades',
     Screen: SpadesTableScreen as ComponentType<never>,
     view: SPADES_VIEW,
-    eyebrow: 'Spades',
-    playfield: 'Spades table',
+
     feltMark: '♠',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Cutting for the deal…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بریدن کارت‌ها برای پخش…',
     dealState: true,
     gameText: 'spades',
   },
@@ -735,11 +732,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'klondike',
     Screen: KlondikeTableScreen as ComponentType<never>,
     view: KLONDIKE_VIEW,
-    eyebrow: 'Klondike',
-    playfield: 'Klondike table',
+
     feltMark: 'K',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Laying out the table…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن میز…',
     dealState: true,
     handRail: false,
     dealFx: KLONDIKE_DEAL_FX,
@@ -749,11 +745,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'golf',
     Screen: GolfTableScreen as ComponentType<never>,
     view: GOLF_VIEW,
-    eyebrow: 'Golf',
-    playfield: 'Golf table',
+
     feltMark: 'G',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Laying out the table…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن میز…',
     dealState: true,
     handRail: false,
     dealFx: GOLF_DEAL_FX,
@@ -763,11 +758,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'freecell',
     Screen: FreecellTableScreen as ComponentType<never>,
     view: FREECELL_VIEW,
-    eyebrow: 'FreeCell',
-    playfield: 'FreeCell table',
+
     feltMark: 'F',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Laying out the table…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن میز…',
     dealState: true,
     handRail: false,
     dealFx: FREECELL_DEAL_FX,
@@ -777,11 +771,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'spider',
     Screen: SpiderTableScreen as ComponentType<never>,
     view: SPIDER_VIEW,
-    eyebrow: 'Spider',
-    playfield: 'Spider table',
+
     feltMark: 'S',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Laying out the table…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن میز…',
     dealState: true,
     handRail: false,
     dealFx: SPIDER_DEAL_FX,
@@ -791,11 +784,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'pyramid',
     Screen: PyramidTableScreen as ComponentType<never>,
     view: PYRAMID_VIEW,
-    eyebrow: 'Pyramid',
-    playfield: 'Pyramid table',
+
     feltMark: 'P',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Laying out the cards…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن کارت‌ها…',
     dealState: true,
     handRail: false,
     dealFx: PYRAMID_DEAL_FX,
@@ -805,11 +797,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'gin',
     Screen: GinTableScreen as ComponentType<never>,
     view: GIN_VIEW,
-    eyebrow: 'Gin',
-    playfield: 'Gin table',
+
     feltMark: '♣',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Shuffling up…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بُر زدن…',
     dealState: true,
     gameText: 'gin',
   },
@@ -817,11 +808,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'hearts',
     Screen: HeartsTableScreen as ComponentType<never>,
     view: HEARTS_VIEW,
-    eyebrow: 'Hearts',
-    playfield: 'Hearts table',
+
     feltMark: '♥',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Shuffling up…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بُر زدن…',
     dealState: true,
     gameText: 'hearts',
   },
@@ -829,11 +819,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'president',
     Screen: PresidentTableScreen as ComponentType<never>,
     view: PRESIDENT_VIEW,
-    eyebrow: 'President',
-    playfield: 'President table',
+
     feltMark: '♛',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Cutting the deck…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بریدن دسته…',
     dealState: true,
     gameText: 'president',
   },
@@ -841,11 +830,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'ratscrew',
     Screen: RatscrewTableScreen as ComponentType<never>,
     view: RATSCREW_VIEW,
-    eyebrow: 'Rat Screw',
-    playfield: 'Rat Screw table',
+
     feltMark: '♣',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Shuffling up…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بُر زدن…',
     dealState: false,
     gameText: 'ratscrew',
   },
@@ -853,11 +841,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'eights',
     Screen: EightsTableScreen as ComponentType<never>,
     view: EIGHTS_VIEW,
-    eyebrow: 'Crazy Eights',
-    playfield: 'Crazy Eights table',
+
     feltMark: '8',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Shuffling up…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بُر زدن…',
     dealState: true,
     gameText: 'eights',
   },
@@ -865,11 +852,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'wild',
     Screen: WildTableScreen as ComponentType<never>,
     view: WILD_VIEW,
-    eyebrow: 'Wild',
-    playfield: 'Wild table',
+
     feltMark: 'W',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Shuffling the pile…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بُر زدن دسته…',
     dealState: true,
     gameText: 'wild',
   },
@@ -877,11 +863,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'durak',
     Screen: DurakTableScreen as ComponentType<never>,
     view: DURAK_VIEW,
-    eyebrow: 'Durak',
-    playfield: 'Durak table',
+
     feltMark: 'D',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Turning up the trump…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال رو کردن حکم…',
     dealState: true,
     gameText: 'durak',
   },
@@ -889,11 +874,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'palace',
     Screen: PalaceTableScreen as ComponentType<never>,
     view: PALACE_VIEW,
-    eyebrow: 'Palace',
-    playfield: 'Palace table',
+
     feltMark: '♜',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Stacking the piles…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال روی‌هم‌چیدن دسته‌ها…',
     dealState: true,
     gameText: 'palace',
   },
@@ -901,11 +885,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'pinochle',
     Screen: PinochleTableScreen as ComponentType<never>,
     view: PINOCHLE_VIEW,
-    eyebrow: 'Pinochle',
-    playfield: 'Pinochle table',
+
     feltMark: 'P',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Cutting for the deal…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال بریدن کارت‌ها برای پخش…',
     dealState: true,
     gameText: 'pinochle',
   },
@@ -913,11 +896,10 @@ const SCREENS: readonly ScreenCase[] = [
     name: 'tripeaks',
     Screen: TripeaksTableScreen as ComponentType<never>,
     view: TRIPEAKS_VIEW,
-    eyebrow: 'TriPeaks',
-    playfield: 'TriPeaks table',
+
     feltMark: 'T',
-    errorHeadline: 'The table lost the thread.',
-    loadingCopy: 'Laying out the cards…',
+    errorHeadline: 'میز از کار افتاد.',
+    loadingCopy: 'در حال چیدن کارت‌ها…',
     dealState: true,
     handRail: false,
     dealFx: TRIPEAKS_DEAL_FX,
@@ -995,11 +977,11 @@ describe('table shell contract across every shipped screen', () => {
 
       const header = main!.querySelector<HTMLElement>(`header.${tableStyles.hud}`);
       expect(header).not.toBeNull();
-      expect(header!.querySelector(`.${tableStyles.eyebrow}`)!.textContent).toBe(entry.eyebrow);
-
-      const menuButton = header!.querySelector<HTMLButtonElement>(
-        'button[aria-label="Table menu"]',
+      expect(header!.querySelector(`.${tableStyles.eyebrow}`)!.textContent).toBe(
+        localizedGame(entry.gameText).name,
       );
+
+      const menuButton = header!.querySelector<HTMLButtonElement>('button[aria-label="منوی میز"]');
       expect(menuButton).not.toBeNull();
       expect(menuButton!.getAttribute('aria-haspopup')).toBe('dialog');
       expect(menuButton!.textContent).toBe('•••');
@@ -1008,7 +990,9 @@ describe('table shell contract across every shipped screen', () => {
 
       const playfield = main!.querySelector<HTMLElement>(`section.${tableStyles.playfield}`);
       expect(playfield).not.toBeNull();
-      expect(playfield!.getAttribute('aria-label')).toBe(entry.playfield);
+      expect(playfield!.getAttribute('aria-label')).toBe(
+        `میز ${localizedGame(entry.gameText).name}`,
+      );
 
       const feltMark = playfield!.querySelector<HTMLElement>(`.${tableStyles.feltMark}`);
       if (entry.feltMark === null) {
@@ -1062,7 +1046,7 @@ describe('table shell contract across every shipped screen', () => {
       expect(container.querySelector('[data-testid="table-menu"]')).toBeNull();
 
       act(() =>
-        container.querySelector<HTMLButtonElement>('button[aria-label="Table menu"]')!.click(),
+        container.querySelector<HTMLButtonElement>('button[aria-label="منوی میز"]')!.click(),
       );
       expect(container.querySelector('[data-testid="table-menu"]')).not.toBeNull();
 
@@ -1089,7 +1073,9 @@ describe('table shell contract across every shipped screen', () => {
       expect(alert).not.toBeNull();
       expect(alert!.classList.contains(tableStyles.statusPanel!)).toBe(true);
       expect(alert!.querySelector('strong')!.textContent).toBe(entry.errorHeadline);
-      expect(alert!.querySelector('span')!.textContent).toBe('transport died');
+      expect(alert!.querySelector('span')!.textContent).toBe(
+        'اتصال به میز برقرار نشد. دوباره تلاش کنید.',
+      );
 
       render(entry, { view: null, fx: [], fxKey: 0 });
 

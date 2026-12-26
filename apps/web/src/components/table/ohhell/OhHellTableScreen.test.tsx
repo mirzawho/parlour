@@ -77,12 +77,12 @@ afterEach(() => {
 describe('OhHellTableScreen', () => {
   it('shows a loading table before the deal', () => {
     render(null);
-    expect(container.textContent).toContain('Turning up the trump…');
+    expect(container.textContent).toContain('در حال رو کردن حکم…');
   });
 
   it('surfaces an error instead of a board', () => {
     render(null, { error: 'the relay dropped' });
-    expect(container.textContent).toContain('the relay dropped');
+    expect(container.textContent).toContain('اتصال به میز برقرار نشد');
     expect(container.querySelector('[data-testid="ohhell-board"]')).toBeNull();
   });
 
@@ -104,7 +104,7 @@ describe('OhHellTableScreen', () => {
     expect(buttons.map((button) => Number(button.textContent))).toEqual([...view.bidOptions]);
     if (view.forbiddenBid !== null) {
       expect(view.bidOptions).not.toContain(view.forbiddenBid);
-      expect(container.textContent).toContain('hooked');
+      expect(container.textContent).toContain('قلاب شده');
     }
   });
 
@@ -113,8 +113,8 @@ describe('OhHellTableScreen', () => {
     const view = advanceTo(transport, 'bid');
     render(view);
     const contract = container.querySelector('[data-testid="ohhell-contract"]')!;
-    expect(contract.textContent).toContain(String(view.bidTotal));
-    expect(contract.textContent).toContain(String(view.handSize));
+    expect(contract.textContent).toContain(view.bidTotal.toLocaleString('fa-IR'));
+    expect(contract.textContent).toContain(view.handSize.toLocaleString('fa-IR'));
   });
 
   it('only lets the player click a card the rules allow', () => {
@@ -240,7 +240,7 @@ describe('OhHellTableScreen', () => {
       // local plate and the bid rail ended up piled on the seats.
       const { transport } = { transport: table() };
       render(viewOf(transport));
-      const playfield = container.querySelector('section[aria-label="Oh Hell table"]')!;
+      const playfield = container.querySelector('section[aria-label="میز او هل"]')!;
       for (const sel of [
         '[data-testid="ohhell-board"]',
         '[data-zone^="hand:"]',

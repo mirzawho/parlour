@@ -32,7 +32,7 @@ describe('TableCountdown', () => {
     act(() => void vi.advanceTimersByTime(800));
     expect(digit()).toBe('1');
     act(() => void vi.advanceTimersByTime(800));
-    expect(digit()).toBe('Deal!');
+    expect(digit()).toBe('پخش!');
     // The veil lingers a beat to fade instead of vanishing, then it is gone.
     act(() => void vi.advanceTimersByTime(700));
     expect(

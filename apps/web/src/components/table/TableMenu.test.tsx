@@ -7,7 +7,7 @@ import { MUSIC_STORAGE_KEY, resetMusicControllerForTests } from '@/lib/audio/Mus
 import { SCENE_STORAGE_KEY, DEFAULT_SCENE, useSceneStore } from '@/stores/scene';
 import { resetMusicBindingsForTests } from '@/stores/audio';
 import { DEFAULT_APP_COLOR_MODE, DEFAULT_DROP_EFFECTS, useTableFxStore } from '@/stores/tableFx';
-import { useLocaleStore } from '@/stores/locale';
+
 import { TableMenu } from './TableMenu';
 
 const HOW_TO_PLAY: HowToPlayDoc = {
@@ -56,7 +56,7 @@ describe('TableMenu', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    useLocaleStore.setState({ locale: 'en', chosen: false });
+
     useSceneStore.setState({ sceneId: DEFAULT_SCENE });
     useTableFxStore.setState({
       dropEffects: DEFAULT_DROP_EFFECTS,
@@ -91,13 +91,13 @@ describe('TableMenu', () => {
     const onClose = vi.fn();
     await render({ open: true, onClose, onQuit });
 
-    const quitToMenu = buttonByText('Quit to main menu');
+    const quitToMenu = buttonByText('خروج به منوی اصلی');
     expect(quitToMenu).toBeDefined();
     act(() => quitToMenu?.click());
     expect(onQuit).not.toHaveBeenCalled();
 
     const confirm = container.querySelector<HTMLButtonElement>('[data-testid="confirm-quit"]');
-    expect(confirm?.textContent).toContain('Quit match');
+    expect(confirm?.textContent).toContain('خروج از مسابقه');
     expect(confirm?.className).toContain('btn-fat--danger');
     act(() => confirm?.click());
     expect(onQuit).toHaveBeenCalledTimes(1);
@@ -108,11 +108,11 @@ describe('TableMenu', () => {
     const onQuit = vi.fn();
     await render({ open: true, onClose: () => {}, onQuit });
 
-    act(() => buttonByText('Quit to main menu')?.click());
-    act(() => buttonByText('Keep playing')?.click());
+    act(() => buttonByText('خروج به منوی اصلی')?.click());
+    act(() => buttonByText('ادامهٔ بازی')?.click());
 
     expect(onQuit).not.toHaveBeenCalled();
-    expect(buttonByText('Quit to main menu')).toBeDefined();
+    expect(buttonByText('خروج به منوی اصلی')).toBeDefined();
   });
 
   it('closes without quitting via the resume button and Escape', async () => {
@@ -120,7 +120,7 @@ describe('TableMenu', () => {
     const onClose = vi.fn();
     await render({ open: true, onClose, onQuit });
 
-    act(() => buttonByText('Back to the table')?.click());
+    act(() => buttonByText('بازگشت به میز')?.click());
     expect(onClose).toHaveBeenCalledTimes(1);
 
     act(() => {
@@ -231,14 +231,11 @@ describe('TableMenu', () => {
   });
 
   it('renders every table-menu control in the selected language', async () => {
-    useLocaleStore.setState({ locale: 'es', chosen: true });
     await render({ open: true, onClose: () => {}, onQuit: () => {} });
 
-    expect(container.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe(
-      'Menú de la mesa',
-    );
-    expect(buttonByText('Volver a la mesa')).toBeDefined();
-    expect(buttonByText('Salir al menú principal')).toBeDefined();
-    expect(container.textContent).toContain('Efectos de las cartas');
+    expect(container.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('منوی میز');
+    expect(buttonByText('بازگشت به میز')).toBeDefined();
+    expect(buttonByText('خروج به منوی اصلی')).toBeDefined();
+    expect(container.textContent).toContain('جلوه‌های کارت');
   });
 });

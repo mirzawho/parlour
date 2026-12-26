@@ -195,7 +195,7 @@ export function RoomLobby({
 
       {error && (
         <p className="mt-4 text-sm text-hearth-200" role="alert">
-          {error}
+          {t('room.connectionFailed')}
         </p>
       )}
 

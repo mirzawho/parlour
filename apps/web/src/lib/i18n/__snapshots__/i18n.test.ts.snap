@@ -1,0 +1,969 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Persian catalogue > keeps the complete message and placeholder contract 1`] = `
+"browse.empty
+browse.heading
+browse.hostedBy host
+browse.openHands
+browse.searching
+browse.seatsOpen_one count
+browse.seatsOpen_other count
+browse.strangersNote
+card.action action card
+card.attack
+card.beat
+card.discard
+card.discardAll
+card.drawTwo
+card.faceDown
+card.flip
+card.label rank suit
+card.moveTo
+card.pair
+card.play card
+card.playVerb
+card.rank.ace
+card.rank.jack
+card.rank.king
+card.rank.queen
+card.reverse
+card.select
+card.skip
+card.swap
+card.wild
+card.wildDrawFour
+card.wildShuffle
+card.wildSwap
+color.blue
+color.green
+color.red
+color.yellow
+common.back
+common.backArrow
+common.cancel
+common.close
+common.goHome
+common.leaveArrow
+common.loading
+common.notFound
+common.quit
+common.you
+direction.across
+direction.hold
+direction.left
+direction.right
+emote.gg
+emote.hello
+emote.hurry
+emote.nice
+emote.oops
+emote.quick
+emote.wow
+euchre.euchred
+euchre.goingAlone
+euchre.loneMarch
+euchre.march
+euchre.point
+euchre.pointTaken
+euchre.points points
+home.eyebrow
+home.joinPrompt
+home.play
+home.profileFallback
+home.profileLabel
+home.shelfNote
+home.tagline
+howto.close
+howto.heading
+howto.objective
+howto.playTitle title
+install.add
+install.addToHome
+install.choose target
+install.closeInstructions
+install.confirm target
+install.either
+install.homeBody
+install.homeTitle
+install.install
+install.installApp
+install.keepSeat
+install.menuStep
+install.shareStep
+install.tapEither add install
+join.codeLabel entered total
+join.connecting
+join.heading
+join.hint
+join.knocking
+join.lobbyClosed
+join.seated
+join.submit
+join.unreachable code
+join.unreachableGeneric
+matchEnd.complete
+matchEnd.hostDeals
+matchEnd.none
+matchEnd.noneHint
+matchEnd.playAgain
+matchEnd.playSolo
+matchEnd.won name
+music.next
+music.pause
+music.pauseShort
+music.play
+music.playShort
+music.previous
+music.shuffle
+music.shuffleOff
+music.shuffleOn
+music.soundtrack
+narration.allIn seat
+narration.bet seat
+narration.bigGin seat
+narration.called seat
+narration.calledBlitz seat
+narration.captured seat
+narration.card
+narration.checked seat
+narration.discarded card seat
+narration.drew seat
+narration.folded seat
+narration.gin seat
+narration.knocked seat
+narration.lostLife lives seat
+narration.passed seat
+narration.played card seat
+narration.postedAnte seat
+narration.postedBlind seat
+narration.raised seat
+narration.seat seat
+narration.seatScore score seat
+narration.showdown seat
+narration.teamScore score team
+narration.tookTrick seat
+narration.turn seat
+narration.undercut seat
+podium.cardsLeft
+podium.first
+podium.gamesWon
+podium.knockWins
+podium.lastBoard
+podium.lives
+podium.mode.classic
+podium.mode.cribbageClassic
+podium.mode.cribbageCutthroat
+podium.mode.cribbageMatch
+podium.mode.euchre
+podium.mode.euchreClassic
+podium.mode.euchreLongGame
+podium.mode.euchreOldSchool
+podium.mode.euchreQuickCut
+podium.mode.fast
+podium.mode.house
+podium.mode.timed
+podium.mode.wildClassic
+podium.mode.wildParty
+podium.nth rank
+podium.roundsWon
+podium.second
+podium.teamScore
+podium.third
+podium.youSuffix
+poker.ante amount
+poker.bet amount
+poker.blind amount
+poker.flop
+poker.flush first
+poker.fullHouse first second
+poker.halfPot
+poker.handOver
+poker.highCard first
+poker.min
+poker.pair first
+poker.preflop
+poker.quads first
+poker.river
+poker.royal
+poker.showdown
+poker.straight first
+poker.straightFlush first
+poker.threeQuarters
+poker.trips first
+poker.turn
+poker.twoPair first second
+profile.character
+profile.clearHistory
+profile.comfort
+profile.comfortLabel
+profile.confirmForget
+profile.confirmReset
+profile.friend
+profile.headToHead rate
+profile.heading
+profile.houseBot
+profile.identity
+profile.lifetime
+profile.lifetimeLabel
+profile.matches_one count
+profile.matches_other count
+profile.namePlaceholder
+profile.noRegulars
+profile.pickAvatar
+profile.record losses ties wins
+profile.reduceMotion
+profile.reduceMotionHint
+profile.regulars
+profile.regularsHint
+profile.regularsLabel
+profile.resetStats
+profile.yourName
+pwa.dismissUpdate
+pwa.offline
+pwa.offlineSolo
+pwa.refresh
+pwa.refreshing
+pwa.updateReady
+rivalry.allTime record
+rivalry.lead losses wins
+rivalry.matches_one count
+rivalry.matches_other count
+rivalry.rowAllTime record
+rivalry.square losses wins
+rivalry.standingsLabel
+rivalry.today
+rivalry.todayGames count
+rivalry.trails losses name wins
+rivalry.versus matches name record
+room.addBot
+room.backToGame game
+room.bot
+room.codeLabel
+room.connected
+room.connectionFailed
+room.copied
+room.copyLink
+room.createFailed
+room.cribbage
+room.euchre
+room.finding
+room.fullTable capacity
+room.gin
+room.hearts
+room.invite capacity friends max
+room.listPublicly
+room.listPubliclyDetail
+room.listedDetail
+room.lobbyClosed
+room.ohhell
+room.openChair
+room.pinochle
+room.ratscrew capacity
+room.ready
+room.reconnecting
+room.rejoining
+room.rematchFailed
+room.scopa capacity
+room.seatsLabel
+room.sendFailed
+room.share
+room.shareFailed url
+room.shareText code
+room.shareTitle
+room.spades
+room.start
+room.waitingFor_one count
+room.waitingFor_other count
+roundEnd.blitz
+roundEnd.blitzSub name
+roundEnd.knockSub name
+roundEnd.knocked
+roundEnd.lives_one count
+roundEnd.lives_other count
+roundEnd.out
+roundEnd.ready
+roundEnd.showdown
+roundEnd.showdownSub
+roundEnd.skip
+roundEnd.someone
+roundEnd.waiting
+scene.beach
+scene.campfire
+scene.casino
+scene.label
+scene.snug
+scopa.suit.clubs
+scopa.suit.coins
+scopa.suit.cups
+scopa.suit.swords
+security.disputed
+security.fairDeal
+security.recovered_one seats
+security.recovered_other seats
+security.seat seat
+security.seatDropped seat
+security.veiled
+security.verified
+security.waitingPlayers
+setup.advancedOptions
+setup.backToGames
+setup.botSkill
+setup.busy.cuttingDeal
+setup.busy.cuttingDeck
+setup.busy.findingWinnable
+setup.busy.layingCards
+setup.busy.layingTable
+setup.busy.settingPegs
+setup.busy.settingTable
+setup.busy.shuffling
+setup.busy.shufflingPack
+setup.busy.shufflingPile
+setup.busy.shufflingStacks
+setup.busy.stackingPiles
+setup.busy.turningTrump
+setup.changed_one count
+setup.changed_other count
+setup.createFriendRoom
+setup.createRoom
+setup.cribbageHint
+setup.cribbageRoomsLocked
+setup.cribbageSeats
+setup.dayStreak_one count
+setup.dayStreak_other count
+setup.dealMeIn
+setup.decrease label
+setup.easy
+setup.eyebrow.beatTheAttack
+setup.eyebrow.callSuit
+setup.eyebrow.chooseBoard
+setup.eyebrow.claimCrown
+setup.eyebrow.clearTable
+setup.eyebrow.dodgeEverything
+setup.eyebrow.emptyEveryLayer
+setup.eyebrow.handsOnPile
+setup.eyebrow.pairToThirteen
+setup.eyebrow.pickMode
+setup.eyebrow.pickPile
+setup.eyebrow.pickTable
+setup.eyebrow.playOntoHole
+setup.freecell.best moves time
+setup.freecell.bestMoves
+setup.freecell.bestTime
+setup.freecell.cleared
+setup.freecell.deals
+setup.freecell.note
+setup.freecell.waiting
+setup.freecell.waitingHint
+setup.ginHint
+setup.ginSeats
+setup.golf.best score time
+setup.golf.bestClear
+setup.golf.bestScore
+setup.golf.clears
+setup.golf.holes
+setup.golf.note
+setup.golf.posted
+setup.golf.waiting
+setup.golf.waitingHint
+setup.hard
+setup.heartsHint
+setup.heartsSeats
+setup.houseRules
+setup.houseRulesNote
+setup.increase label
+setup.joinRoom
+setup.joinWithCode
+setup.klondike.best moves time
+setup.klondike.bestMoves
+setup.klondike.bestTime
+setup.klondike.cleared
+setup.klondike.deals
+setup.klondike.note
+setup.klondike.waiting
+setup.klondike.waitingShuffle
+setup.klondike.waitingWinnable
+setup.klondike.winnableOff
+setup.klondike.winnableOn
+setup.klondike.winnableOnly
+setup.matchFormat
+setup.matchRules
+setup.medium
+setup.modes.cribbageFormat
+setup.modes.freecellDeal
+setup.modes.golfHole
+setup.modes.klondikeDeal
+setup.modes.pyramidDeal
+setup.modes.spiderDeal
+setup.modes.tripeaksDeal
+setup.note.blitzRooms
+setup.note.cribbage
+setup.note.cribbageMatch
+setup.note.friendRooms
+setup.note.friendRoomsBlitz
+setup.note.friendRoomsEight
+setup.note.friendRoomsGin
+setup.note.hearts
+setup.note.ohhell
+setup.note.pinochle
+setup.note.poker
+setup.note.ratscrew
+setup.note.scopa
+setup.note.spite
+setup.partnershipsHint
+setup.partnershipsValue
+setup.playMode mode
+setup.playSolo
+setup.playTodayDeal
+setup.playTodayHole
+setup.pyramid.best score time
+setup.pyramid.bestClear
+setup.pyramid.bestScore
+setup.pyramid.clears
+setup.pyramid.note
+setup.pyramid.posted
+setup.pyramid.pyramids
+setup.pyramid.waiting
+setup.pyramid.waitingHint
+setup.resetDefault
+setup.rules
+setup.scopaAlwaysFour
+setup.scopaOthers count
+setup.seatCount_one count
+setup.seatCount_other count
+setup.seats
+setup.spider.best moves time
+setup.spider.bestMoves
+setup.spider.bestTime
+setup.spider.cleared
+setup.spider.deals
+setup.spider.note
+setup.spider.waiting
+setup.spider.waitingHint
+setup.startSoloMatch
+setup.table
+setup.tableSetup
+setup.todayDate date
+setup.tripeaks.best score time
+setup.tripeaks.bestClear
+setup.tripeaks.bestScore
+setup.tripeaks.clears
+setup.tripeaks.deals
+setup.tripeaks.note
+setup.tripeaks.posted
+setup.tripeaks.waiting
+setup.tripeaks.waitingHint
+setup.youPlusBotsReflexes_one count
+setup.youPlusBotsReflexes_other count
+setup.youPlusBots_one count
+setup.youPlusBots_other count
+setup.youPlusOpponents_one count
+setup.youPlusOpponents_other count
+setup.youPlusOthersHand_one count
+setup.youPlusOthersHand_other count
+setup.youPlusPresident count
+setup.youPlusSpite count
+shelf.choose
+shelf.clearSearch
+shelf.gamesLabel
+shelf.heading
+shelf.libraryCopy
+shelf.moreSoon
+shelf.noMatch
+shelf.noMatchTitle query
+shelf.oneEngine
+shelf.pickTable
+shelf.readyToPlay count
+shelf.resultsFound_one count
+shelf.resultsFound_other count
+shelf.search
+shelf.searchLabel
+shelf.showEvery
+shelf.soon
+slap.double
+slap.marriage
+slap.run
+slap.sandwich
+slap.ten
+slap.top-bottom
+solitaire.card rank suit
+solitaire.daily
+solitaire.dailyComplete
+solitaire.dealRow
+solitaire.emptyFoundation suit
+solitaire.emptyFoundationSlot slot
+solitaire.emptyFreeCell cell
+solitaire.emptyHole
+solitaire.emptyWaste
+solitaire.finish
+solitaire.foundations
+solitaire.freeCells
+solitaire.fxClear
+solitaire.fxCleared
+solitaire.hint
+solitaire.holeComplete
+solitaire.holeInOne
+solitaire.movableRuns
+solitaire.moveCardHere
+solitaire.moveCardsHere
+solitaire.moveHint card from to
+solitaire.moveRevealHint card from to
+solitaire.narration.moved card from to
+solitaire.narration.movedRun count from to
+solitaire.narration.pairRemoved first second
+solitaire.narration.recycled
+solitaire.narration.removed card
+solitaire.narration.revealed card zone
+solitaire.narration.stockDeal count
+solitaire.newDeal
+solitaire.newHole
+solitaire.newPyramid
+solitaire.nextHoleCard
+solitaire.noMorePlays
+solitaire.pairHint from to
+solitaire.peaks
+solitaire.peaksCleared
+solitaire.playDealAgain
+solitaire.playHoleAgain
+solitaire.playPyramidAgain
+solitaire.pyramid
+solitaire.pyramidCleared
+solitaire.pyramidComplete
+solitaire.rank.ace
+solitaire.rank.jack
+solitaire.rank.king
+solitaire.rank.queen
+solitaire.recycle
+solitaire.recycleHint
+solitaire.recycleHole
+solitaire.removeKing
+solitaire.restart
+solitaire.selectTableau card cards column
+solitaire.stockHint
+solitaire.stockReady
+solitaire.suit.clubs
+solitaire.suit.diamonds
+solitaire.suit.hearts
+solitaire.suit.spades
+solitaire.tableCleared
+solitaire.tableau
+solitaire.tableauColumn column
+solitaire.undoMoves_one count
+solitaire.undoMoves_other count
+solitaire.wasteCard
+solitaire.zone.cell cell
+solitaire.zone.foundation foundation
+solitaire.zone.hole
+solitaire.zone.pyramid card row
+solitaire.zone.stock
+solitaire.zone.suitFoundation suit
+solitaire.zone.table
+solitaire.zone.tableau column
+solitaire.zone.waste
+sound.enabled
+sound.heading
+sound.master
+sound.music
+sound.mute
+sound.muted
+sound.off
+sound.on
+sound.playing
+sound.sfx
+sound.toggle label
+sound.unmute
+sound.volume label
+sound.waiting
+spite.buildOnto needs pile
+spite.discardToEnd pile
+spite.handCount cards
+spite.payoffLeft count
+spite.payoffPile label
+spite.pileWants needs pile
+spite.playPayoff card
+spite.stock
+spite.wants needs
+spite.winOther name
+spite.winYou
+spite.yourDiscard cards pile
+splash.continue
+splash.hint
+stats.bestStreak
+stats.blitzes
+stats.games
+stats.knockSuccess
+stats.winRate
+stats.wins
+table.addedCard name
+table.allIn
+table.alone
+table.amountToRaise
+table.attack
+table.backIn
+table.bagPenalty
+table.bagPenaltyPoints points
+table.bagRemainder bags
+table.bagsLabel
+table.bagsThisHand taken total
+table.bags_one count
+table.bags_other count
+table.beatAttack name
+table.beatBid bid
+table.beatRank rank
+table.beatRankCards cards rank
+table.beaten
+table.bet
+table.bidAmount amount
+table.bidHooked bid
+table.bidLabel
+table.bidNil
+table.bidNumber bid
+table.bidOf bid hand
+table.bidTook bid took
+table.bidWas bid
+table.biddingDecision
+table.bidsCount bid
+table.bidsIn
+table.blinds
+table.blitz
+table.blitzBang
+table.blitzName
+table.blitzSubtitle
+table.blocked
+table.brokeSuitAudit
+table.broken suit
+table.burned
+table.buryCard
+table.callAmount amount
+table.callBluff
+table.callIt
+table.callSuitOption suit
+table.captureOptions count
+table.cardOfSuit suit value
+table.cardsBurnedTitle
+table.cardsCount_one count
+table.cardsCount_other count
+table.cardsHeld cards points
+table.cardsInCrib cards
+table.cardsInStock cards
+table.cardsOnTable
+table.cardsPts cards points
+table.catchLast name
+table.cellLabel cell
+table.centerPile cards
+table.challengeDrawFour
+table.challengeRight amount
+table.challengeWrong amount
+table.chancesLeft count
+table.check
+table.choose
+table.chooseColor
+table.chooseColorName color
+table.chooseHandToTake
+table.choosePass
+table.chooseToTake
+table.choosing
+table.chosenOf chosen
+table.claimPoints
+table.cleared name
+table.communityCards
+table.confirmMeld
+table.contract
+table.contractsLine them us
+table.crib
+table.currentTrick
+table.cut
+table.cutStarter
+table.deadwood
+table.deal
+table.dealNextHand
+table.dealNextRound
+table.dealRound round
+table.dealRow count
+table.dealShort
+table.dealer
+table.dealerButton
+table.dealing
+table.dealsLabel count
+table.defend
+table.defendOrTake
+table.defendersScore points
+table.discardOrKnock
+table.discardPile
+table.downCount count
+table.drawCount count
+table.drawFromDiscard
+table.drawFromStock count
+table.eightSuit
+table.errorDetail
+table.errorHeadline
+table.euchreOrderPrompt
+table.everyoneFolded
+table.exactMatchJump
+table.exchangeGetHint
+table.exchangeGiveHint
+table.exchangePay
+table.exchangeSend
+table.faceDown
+table.faceDownStack cards name
+table.faceUp
+table.firstTo target
+table.flip
+table.flipBlindHint
+table.flipHere
+table.flipWizard
+table.fold
+table.foundationSuit suit
+table.fourOfKind
+table.fxSkipped
+table.game
+table.gameClock
+table.give count
+table.goAlone
+table.handLabel
+table.handOver
+table.handResult
+table.handScored
+table.handScoring hand
+table.handWins hand wins
+table.hasBet name
+table.heartsBroken
+table.hiddenCards_one count
+table.hiddenCards_other count
+table.houseBot
+table.howManyOf count
+table.inFront
+table.inPlay
+table.keepIt
+table.kitty
+table.knock
+table.knockAction
+table.knocked
+table.lastCard
+table.layItDown
+table.leadAnything
+table.left
+table.leftRight direction
+table.lightest name
+table.liveStandings
+table.lives_one count
+table.lives_other count
+table.loneHand
+table.loseTurn name
+table.lowerBid
+table.made
+table.matchOver
+table.meldStatus points
+table.melding
+table.menu
+table.missed
+table.missedSlap
+table.moon
+table.moonShort
+table.moves
+table.muggins
+table.myCount
+table.myCountLabel count
+table.myLives
+table.myLivesLabel count
+table.nameSuit
+table.nameSuitTrump suit
+table.nameTrump
+table.nameTrumpPrompt
+table.nextWasteCard
+table.nilBang
+table.nilBroken
+table.nilHint
+table.nilMade
+table.nilTaken count name
+table.noBags
+table.noMelds
+table.noScore
+table.noTrump
+table.nobody
+table.nobodySafe
+table.notBid name
+table.notBroken suit
+table.nothingMatches
+table.nothingToPlay
+table.nothingToThrow
+table.ofCount count
+table.onThePile count
+table.oneCapture
+table.openHands
+table.openers
+table.orderItUp
+table.orderedItUp
+table.out
+table.outNow
+table.outPlace place
+table.overtricks
+table.ownerTheir
+table.ownerYour
+table.partnerAlone name
+table.partnershipLine bags contract points team tricks
+table.partnershipScores target
+table.pass
+table.passCards count direction
+table.passedLabel
+table.passedTo name target
+table.passing direction
+table.peggingBoard
+table.peggingRace
+table.pickMore count
+table.pickUp
+table.pickUpInstead
+table.pickedUp
+table.pickupCaught
+table.pickupChallenge
+table.pickupPenalty
+table.pickupProgress amount taken
+table.pileWon
+table.placeBid
+table.playLeft
+table.playMovesLeft
+table.playMovesRight
+table.playRight
+table.playSet
+table.playedDrawFour name
+table.playfield game
+table.playsAgain name
+table.pointsShort points
+table.pot
+table.protected
+table.pts
+table.putBack
+table.raiseBid
+table.raiseTo amount
+table.ready
+table.readyCheck
+table.return count
+table.reverse
+table.right
+table.rotateBody
+table.rotateTitle
+table.roundGoal round wins
+table.roundScored
+table.roundScoredNo round
+table.runningCount count
+table.runningCountLabel
+table.scopaBang
+table.scope
+table.score score
+table.scores
+table.seatName seat
+table.secondsLeft seconds
+table.set
+table.sittingOut
+table.skipped
+table.skunk
+table.slap
+table.slapWindow
+table.slapWon name pattern
+table.slideToCrib owner
+table.slotLabel slot
+table.spadesLead
+table.stack
+table.stackDraw adds amount
+table.starter
+table.starterCard
+table.stickDealer
+table.stock
+table.stockLabel count
+table.streak count
+table.suitCalled name suit
+table.swapHandsWith cards name
+table.swapReady
+table.swapRound round
+table.swapsPlanned count
+table.tableBlocked
+table.takeAmount amount
+table.takeIt
+table.takeTable
+table.takeUpcard card
+table.taken
+table.takesIt name
+table.tapToDraw
+table.teamEastWest
+table.teamNorthSouth
+table.teamScoreLine score team
+table.teamScoreTricks points team tricks
+table.teamScoresTo target
+table.theShow
+table.theTable
+table.theTableEmpty
+table.theirCrib
+table.theyPickUp name
+table.thrownIn
+table.tookCards cards name
+table.tookPile name
+table.tradeCards
+table.transferred
+table.trickCount_one count
+table.trickCount_other count
+table.tricksTaken_one count
+table.tricksTaken_other count
+table.tricksToBid
+table.trumpIs suit
+table.trumpLabel
+table.turn
+table.turnClock
+table.turnItUp
+table.upcardOption
+table.waitingCount count
+table.waitingForTable
+table.waitingOn names
+table.wasteLabel
+table.wentOut name
+table.whosHand
+table.wins count
+table.winsGoal wins
+table.wonAuction bid
+table.wrong
+table.youAndPartner
+table.youAreOut
+table.youPickUp
+table.youTookEveryChip
+table.youWonBid bid
+table.yourBid
+table.yourChips
+table.yourCrib
+table.yourDeadwood cap deadwood
+table.yourDraw
+table.yourFaceDownStack cards
+table.yourHand
+table.yourMeld
+table.yourStack count
+table.yourStatus
+table.yourTurn
+tableMenu.backToTable
+tableMenu.background
+tableMenu.calmMotionOff
+tableMenu.calmMotionOn
+tableMenu.cardEffects
+tableMenu.cardEffectsFull
+tableMenu.cardEffectsOff
+tableMenu.cardEffectsSubtle
+tableMenu.keepPlaying
+tableMenu.music
+tableMenu.quitHint
+tableMenu.quitMatch
+tableMenu.quitPrompt
+tableMenu.quitToMenu
+wild.badCall
+wild.bluff
+wild.caught
+wild.drop
+wild.forgot amount name
+wild.hadColor amount color name
+wild.matching
+wild.newHands
+wild.noColor amount color name
+wild.rotate
+wild.rotateLeft
+wild.rotateRight
+wild.shed amount color name
+wild.show name
+wild.shuffle
+wild.swapped
+wild.took name target"
+`;

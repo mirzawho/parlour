@@ -3,7 +3,7 @@
 import { useEffect, type CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
 import { seededRandom } from '@/components/backgrounds/primitives';
-import { getGame } from '@/lib/games';
+import { localizedGame } from '@/lib/i18n/gameContent';
 import { normalizePath, tableGameIdFor } from '@/lib/transitions/tableWipe';
 import { useWipeStore } from '@/stores/wipe';
 import s from '@/styles/wipe.module.css';
@@ -78,7 +78,7 @@ export function WipeOverlay() {
   if (status === 'idle' || !target) return null;
 
   const gameId = tableGameIdFor(target);
-  const game = gameId ? getGame(gameId) : null;
+  const game = gameId ? localizedGame(gameId) : null;
 
   return (
     <div className={s.overlay} data-status={status} data-testid="wipe-overlay" aria-hidden="true">
@@ -104,7 +104,7 @@ export function WipeOverlay() {
             ))}
           </div>
           {game?.subtitle ? <p className={s.kicker}>{game.subtitle}</p> : null}
-          <p className={s.title}>{game?.name ?? 'parlour'}</p>
+          <p className={s.title}>{game?.name ?? 'پارلور'}</p>
           <div className={s.rule} />
           <p className={s.sub}>
             dealing you in

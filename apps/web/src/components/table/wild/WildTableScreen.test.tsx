@@ -105,9 +105,9 @@ describe('WildTableScreen turn affordances', () => {
       'dealing',
     );
     expect(container.querySelector('[data-zone="stock"]')?.getAttribute('aria-label')).toContain(
-      '83 cards remain',
+      '۸۳ کارت مانده',
     );
-    expect(container.querySelector('[data-zone="discard"] [aria-label="red 5"]')).toBeNull();
+    expect(container.querySelector('[data-zone="discard"] [aria-label="قرمز ۵"]')).toBeNull();
 
     act(() => vi.advanceTimersByTime(220));
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(1);
@@ -119,9 +119,9 @@ describe('WildTableScreen turn affordances', () => {
     expect(container.querySelector('[data-table-screen]')?.getAttribute('data-deal-state')).toBe(
       'complete',
     );
-    expect(container.querySelector('[data-zone="discard"] [aria-label="red 5"]')).not.toBeNull();
+    expect(container.querySelector('[data-zone="discard"] [aria-label="قرمز ۵"]')).not.toBeNull();
     expect(container.querySelector('[data-zone="stock"]')?.getAttribute('aria-label')).toContain(
-      '80 cards remain',
+      '۸۰ کارت مانده',
     );
   });
 
@@ -130,15 +130,15 @@ describe('WildTableScreen turn affordances', () => {
       root.render(createElement(WildTableScreen, { view: VIEW, fx: [], fxKey: 0 }));
     });
 
-    const legal = container.querySelector<HTMLButtonElement>('button[aria-label="Play red 7"]');
-    const invalid = container.querySelector<HTMLButtonElement>('button[aria-label="Play blue 2"]');
+    const legal = container.querySelector<HTMLButtonElement>('button[aria-label="بازی قرمز ۷"]');
+    const invalid = container.querySelector<HTMLButtonElement>('button[aria-label="بازی آبی ۲"]');
 
     expect(legal?.disabled).toBe(false);
     expect(invalid?.disabled).toBe(true);
     expect(legal?.closest('[data-playable]')?.getAttribute('data-playable')).toBe('true');
     expect(invalid?.closest('[data-playable]')?.getAttribute('data-playable')).toBe('false');
     expect(container.querySelector('[data-local-turn="true"]')).not.toBeNull();
-    expect(container.textContent).toContain('Your turn');
+    expect(container.textContent).toContain('نوبت شماست');
   });
 
   it('keeps the whole hand at full contrast while another player acts', () => {
@@ -178,11 +178,11 @@ describe('WildTableScreen turn affordances', () => {
 
     act(() => root.render(createElement(WildTableScreen, { view, fx: [], fxKey: 0 })));
     expect(labels()).toEqual([
-      'Play wild',
-      'Play red 3',
-      'Play red skip',
-      'Play yellow 9',
-      'Play blue 9',
+      'بازی وایلد',
+      'بازی قرمز ۳',
+      'بازی قرمز رد نوبت',
+      'بازی زرد ۹',
+      'بازی آبی ۹',
     ]);
     const renderGameToText = (window as unknown as { render_game_to_text: () => string })
       .render_game_to_text;
@@ -209,15 +209,15 @@ describe('WildTableScreen turn affordances', () => {
     );
 
     expect(labels()).toEqual([
-      'Play wild',
-      'Play red 3',
-      'Play red skip',
-      'Play yellow 9',
-      'Play green 1',
-      'Play blue 9',
+      'بازی وایلد',
+      'بازی قرمز ۳',
+      'بازی قرمز رد نوبت',
+      'بازی زرد ۹',
+      'بازی سبز ۱',
+      'بازی آبی ۹',
     ]);
     expect(
-      container.querySelector('[aria-label="Play green 1"]')?.closest('[data-just-drawn]'),
+      container.querySelector('[aria-label="بازی سبز ۱"]')?.closest('[data-just-drawn]'),
     ).not.toBeNull();
   });
 
@@ -242,7 +242,7 @@ describe('WildTableScreen turn affordances', () => {
     );
 
     const button = container.querySelector<HTMLButtonElement>('[data-testid="catch-last-card"]');
-    expect(button?.textContent).toBe('Catch Slate!');
+    expect(button?.textContent).toBe('گرفتن Slate!');
     act(() => button?.click());
     expect(onCatchLastCard).toHaveBeenCalledOnce();
   });
@@ -253,18 +253,16 @@ describe('WildTableScreen turn affordances', () => {
       root.render(createElement(WildTableScreen, { view: VIEW, fx: [], fxKey: 0, onQuit }));
     });
 
-    act(() =>
-      container.querySelector<HTMLButtonElement>('button[aria-label="Table menu"]')?.click(),
-    );
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="منوی میز"]')?.click());
 
-    expect(container.querySelector('[role="dialog"][aria-label="Table menu"]')).not.toBeNull();
+    expect(container.querySelector('[role="dialog"][aria-label="منوی میز"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="background-picker"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="music-section"]')).not.toBeNull();
 
     act(() => container.querySelector<HTMLButtonElement>('[data-testid="quit-to-menu"]')?.click());
     expect(onQuit).not.toHaveBeenCalled();
     expect(
-      container.querySelector('[role="dialog"][aria-label="Quit this match?"]'),
+      container.querySelector('[role="dialog"][aria-label="از این مسابقه بیرون بروید؟"]'),
     ).not.toBeNull();
 
     act(() => container.querySelector<HTMLButtonElement>('[data-testid="confirm-quit"]')?.click());
@@ -380,10 +378,10 @@ describe('WildTableScreen turn affordances', () => {
       ),
     );
 
-    const standings = container.querySelector('[aria-label="Live standings"]');
-    expect(standings?.textContent).toContain('59s left');
-    expect(standings?.textContent).toContain('1stYou2 cards');
-    expect(standings?.textContent).toContain('2ndSlate5 cards');
+    const standings = container.querySelector('[aria-label="جدول زنده"]');
+    expect(standings?.textContent).toContain('۵۹ ثانیه مانده');
+    expect(standings?.textContent).toContain('اولشما۲ کارت');
+    expect(standings?.textContent).toContain('دومSlate۵ کارت');
     expect(getMusicController().getState().rate).toBeCloseTo(1.07);
     expect(getMusicController().getState().mood).toBeNull();
   });
@@ -404,8 +402,8 @@ describe('WildTableScreen turn affordances', () => {
       ),
     );
 
-    expect(container.querySelector('[aria-label="Game clock"]')?.textContent).toBe('Game5:00');
-    expect(container.querySelector('[data-testid="turn-clock"]')?.textContent).toBe('You15');
+    expect(container.querySelector('[aria-label="ساعت مسابقه"]')?.textContent).toBe('بازی5:00');
+    expect(container.querySelector('[data-testid="turn-clock"]')?.textContent).toBe('شما15');
     // The ring sweeps from CSS over the turn's own duration rather than from a
     // ten-times-a-second render, so the clock publishes the duration and the
     // stylesheet animates it.
@@ -420,8 +418,8 @@ describe('WildTableScreen turn affordances', () => {
     ).toBe('15000ms');
 
     act(() => vi.advanceTimersByTime(1_000));
-    expect(container.querySelector('[aria-label="Game clock"]')?.textContent).toBe('Game4:59');
-    expect(container.querySelector('[data-testid="turn-clock"]')?.textContent).toBe('You14');
+    expect(container.querySelector('[aria-label="ساعت مسابقه"]')?.textContent).toBe('بازی4:59');
+    expect(container.querySelector('[data-testid="turn-clock"]')?.textContent).toBe('شما14');
   });
 
   it('places a two-player opponent directly across from every local seat', () => {
@@ -470,7 +468,7 @@ describe('WildTableScreen turn affordances', () => {
 
     expect(container.querySelector('[data-fx-cue="0:wildpile.transfer"]')).not.toBeNull();
     expect(
-      container.querySelector('[data-fx-cue="0:wildpile.transfer"] [aria-label="red 7"]'),
+      container.querySelector('[data-fx-cue="0:wildpile.transfer"] [aria-label="قرمز ۷"]'),
     ).not.toBeNull();
   });
 
@@ -537,10 +535,10 @@ describe('WildTableScreen turn affordances', () => {
     );
 
     const announcer = container.querySelector('[data-testid="wild-announcer"]');
-    expect(announcer?.textContent).toContain('Reverse');
-    expect(announcer?.textContent).toContain('Skipped');
-    expect(announcer?.textContent).toContain('Caught!');
-    expect(announcer?.textContent).toContain('Slate loses a turn');
+    expect(announcer?.textContent).toContain('تغییر جهت');
+    expect(announcer?.textContent).toContain('نوبت رد شد');
+    expect(announcer?.textContent).toContain('گیر افتاد!');
+    expect(announcer?.textContent).toContain('نوبت Slate رد شد');
     expect(container.querySelector('[data-seat="1"] [data-stamp]')).not.toBeNull();
     expect(container.querySelector('[data-direction="-1"]')).not.toBeNull();
   });
@@ -592,7 +590,7 @@ describe('WildTableScreen turn affordances', () => {
     const target = container.querySelector<HTMLButtonElement>(
       '[data-testid="swap-chooser"] button',
     );
-    expect(target?.getAttribute('aria-label')).toBe('Swap hands with Slate, 5 cards');
+    expect(target?.getAttribute('aria-label')).toBe('دست‌ها را با Slate عوض کنید، ۵ کارت');
     act(() => target?.click());
     expect(onChooseTarget).toHaveBeenCalledWith(1);
   });
@@ -615,7 +613,7 @@ describe('WildTableScreen turn affordances', () => {
     );
 
     expect(
-      container.querySelector('[aria-label="Play blue 2"]')?.closest('[data-just-drawn]'),
+      container.querySelector('[aria-label="بازی آبی ۲"]')?.closest('[data-just-drawn]'),
     ).not.toBeNull();
     act(() =>
       container.querySelector<HTMLButtonElement>('[data-testid="pass-drawn-card"]')?.click(),
@@ -683,13 +681,13 @@ describe('WildTableScreen turn affordances', () => {
       ),
     );
 
-    expect(container.querySelector('[aria-label="Play red drop all"]')).not.toBeNull();
-    expect(container.querySelector('[data-shape="shockwave"]')?.textContent).toContain('ALL');
+    expect(container.querySelector('[aria-label="بازی قرمز کنار گذاشتن همه"]')).not.toBeNull();
+    expect(container.querySelector('[data-shape="shockwave"]')?.textContent).toContain('همه');
     expect(container.querySelector('[data-testid="wild-announcer"]')?.textContent).toContain(
-      'Drop all!',
+      'همه را بیندازید!',
     );
     expect(container.querySelector('[data-testid="wild-announcer"]')?.textContent).toContain(
-      'You shed 3 red cards',
+      'شما، ۳ کارت قرمز انداخت',
     );
   });
 
@@ -722,11 +720,11 @@ describe('WildTableScreen turn affordances', () => {
     );
 
     const prompt = container.querySelector('[data-testid="challenge-prompt"]');
-    expect(prompt?.textContent).toContain('Slate played a Draw Four');
+    expect(prompt?.textContent).toContain('Slate یک چهار کارت بازی کرد');
     // Both stakes still have to be on screen — the prompt is allowed to be
     // terse, not to hide half of the bet it is asking the seat to take.
-    expect(prompt?.textContent).toContain('Right +4 them');
-    expect(prompt?.textContent).toContain('Wrong +6 you');
+    expect(prompt?.textContent).toContain('درست +۴ برای آن‌ها');
+    expect(prompt?.textContent).toContain('غلط +۶ برای شما');
 
     act(() =>
       container.querySelector<HTMLButtonElement>('[data-testid="accept-draw-four"]')?.click(),
@@ -773,7 +771,7 @@ describe('WildTableScreen turn affordances', () => {
     // What stacking costs the next seat is on the button that does it, rather
     // than in a sentence above three buttons that already carry their numbers.
     const stack = container.querySelector('[data-testid="stack-draw-four"]');
-    expect(stack?.textContent).toContain('8');
+    expect(stack?.textContent).toContain('۸');
 
     act(() =>
       container.querySelector<HTMLButtonElement>('[data-testid="stack-draw-four"]')?.click(),
@@ -808,7 +806,7 @@ describe('WildTableScreen turn affordances', () => {
 
     const prompt = container.querySelector('[data-testid="challenge-prompt"]');
     expect(prompt?.querySelector('[data-testid="stack-draw-four"]')?.textContent).toContain(
-      'Stack +2 → 6',
+      'روی هم +۲ ← ۶',
     );
   });
 
@@ -830,7 +828,7 @@ describe('WildTableScreen turn affordances', () => {
     );
 
     const take = container.querySelector<HTMLButtonElement>('[data-testid="take-pickup"]');
-    expect(take?.textContent).toContain('Take +6');
+    expect(take?.textContent).toContain('بردار +۶');
     act(() => take?.click());
     expect(onDraw).toHaveBeenCalledOnce();
   });
@@ -890,7 +888,7 @@ describe('WildTableScreen turn affordances', () => {
     const prompt = container.querySelector('[data-testid="challenge-prompt"]');
     // A dead button invites a tap that does nothing; absent is the honest answer.
     expect(prompt?.querySelector('[data-testid="stack-draw-four"]')).toBeNull();
-    expect(prompt?.textContent).not.toContain('next seat faces');
+    expect(prompt?.textContent).not.toContain('صندلی بعدی');
     expect(prompt?.querySelector('[data-testid="challenge-draw-four"]')).not.toBeNull();
     expect(prompt?.querySelector('[data-testid="accept-draw-four"]')).not.toBeNull();
   });
@@ -912,17 +910,17 @@ describe('WildTableScreen turn affordances', () => {
     // Nothing until the first card is actually in the air.
     act(() => void vi.advanceTimersByTime(310));
     expect(counter()?.getAttribute('data-active')).toBe('true');
-    expect(counter()?.textContent).toContain('You pick up');
+    expect(counter()?.textContent).toContain('شما برمی‌دارید');
     expect(counter()?.textContent).toContain('+4');
-    expect(counter()?.textContent).toContain('0 of 4');
+    expect(counter()?.textContent).toContain('۰ از ۴');
 
     act(() => void vi.advanceTimersByTime(200));
-    expect(counter()?.textContent).toContain('1 of 4');
+    expect(counter()?.textContent).toContain('۱ از ۴');
     expect(counter()?.querySelectorAll('[data-landed]')).toHaveLength(1);
 
     act(() => void vi.advanceTimersByTime(450));
     expect(counter()?.querySelectorAll('[data-landed]')).toHaveLength(4);
-    expect(counter()?.textContent).toContain('Turn lost');
+    expect(counter()?.textContent).toContain('نوبت از دست رفت');
 
     // ...then it releases the table rather than sitting there.
     act(() => void vi.advanceTimersByTime(900));
@@ -990,7 +988,7 @@ describe('WildTableScreen turn affordances', () => {
     });
 
     const flightCard = container.querySelector<HTMLElement>(
-      '[data-flight-card] > [aria-label="green 4"]',
+      '[data-flight-card] > [aria-label="سبز ۴"]',
     );
     expect(flightCard).not.toBeNull();
     expect(flightCard?.className).not.toMatch(/cardCompact/);

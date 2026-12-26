@@ -2,15 +2,10 @@
 
 import { useMemo, useRef, type CSSProperties } from 'react';
 import { orderedHand, type FxEvent } from '@parlour/engine';
-import {
-  EIGHTS_SUITS,
-  eightsCatalog,
-  eightsHowToPlay,
-  type EightsSuit,
-} from '@parlour/game-eights';
+import { EIGHTS_SUITS, eightsCatalog, type EightsSuit } from '@parlour/game-eights';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
-import { useT, type MessageKey } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { EIGHTS_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
@@ -21,6 +16,7 @@ import { type FxCue } from '@/lib/table/fx-motion';
 import { EIGHTS_MATCH_PACE_MS } from '@/lib/eights/modes';
 import {
   SUIT_GLYPH,
+  SUIT_KEY,
   eightsAnnouncements,
   type EightsAnnouncement,
   type EightsSeatView,
@@ -52,13 +48,6 @@ import {
 import { AvatarBadge } from '@/components/AvatarBadge';
 import tableStyles from '@/styles/table.module.css';
 import styles from '@/styles/eights.module.css';
-
-const SUIT_KEY: Record<EightsSuit, MessageKey> = {
-  S: 'solitaire.suit.spades',
-  H: 'solitaire.suit.hearts',
-  D: 'solitaire.suit.diamonds',
-  C: 'solitaire.suit.clubs',
-};
 
 /** Red suits take the deck's red; black suits take the felt's ink. */
 const SUIT_INK: Record<EightsSuit, string> = {
@@ -147,17 +136,14 @@ export function EightsTableScreen(props: EightsTableScreenProps) {
         dealState={dealStateAttr(deal)}
         menu={menu}
         hud={
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-          >
+          <TableTitlePill eyebrow={game.name} status={t('table.inPlay')}>
             <span className={styles.scoreLine} data-testid="eights-score">
               {t('common.you')} <b>{localScore(view)}</b>
               <small>→ {view.targetScore}</small>
             </span>
           </TableTitlePill>
         }
-        howToPlay={{ doc: eightsHowToPlay, title: game.name, subtitle: view.phaseLabel }}
+        howToPlay={{ doc: game.howToPlay, title: game.name, subtitle: game.subtitle }}
       >
         <TablePlayfield
           label={t('table.playfield', { game: game.name })}
@@ -211,7 +197,7 @@ export function EightsTableScreen(props: EightsTableScreenProps) {
                 transition={{ duration: 0.2 }}
                 onClick={props.onPass}
               >
-                {view.drawnCard ? 'Keep it' : 'Nothing to play'}
+                {t(view.drawnCard ? 'table.keepIt' : 'table.nothingToPlay')}
               </motion.button>
             )}
           </AnimatePresence>
@@ -551,7 +537,7 @@ function RoundEndSheet({
             disabled={readySent || !view.legal.ready}
             onClick={onReady}
           >
-            {readySent ? 'Ready ✓' : 'Deal the next round'}
+            {readySent ? `${t('table.ready')} ✓` : t('table.dealNextRound')}
           </button>
         </div>
       </motion.div>

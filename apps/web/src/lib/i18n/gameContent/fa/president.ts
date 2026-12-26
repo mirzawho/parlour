@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for president. Untranslated fields fall back to the pack's English. */
+/** Persian copy for president. */
 export const presidentFa: GameCopy = {
   name: 'پرزیدنت (President)',
   subtitle: 'بازی نردبان',
