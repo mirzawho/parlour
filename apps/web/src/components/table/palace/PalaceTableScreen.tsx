@@ -317,6 +317,7 @@ function Seat({ player, active }: { player: PalaceTableView['players'][number]; 
       transition={{ duration: 0.24, ease: [0.34, 1.56, 0.64, 1] }}
     >
       <AvatarBadge
+        local={player.isLocal}
         avatarId={player.avatarId}
         size="clamp(2.6rem, 5vw, 4.4rem)"
         className={tableStyles.avatar}

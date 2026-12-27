@@ -290,7 +290,7 @@ function SeatBadge({ player, hideStack }: { player: PokerSeatView; hideStack?: b
             : t('podium.nth', { rank: player.place });
   return (
     <div className={styles.seatBadge}>
-      <AvatarBadge avatarId={player.avatarId} size={28} />
+      <AvatarBadge local={player.isLocal} avatarId={player.avatarId} size={28} />
       <span className={styles.seatText}>
         <strong>{player.name}</strong>
         {!hideStack && (

@@ -301,7 +301,7 @@ function LocalHand(
   return (
     <>
       <div className={styles.localStatus}>
-        <AvatarBadge avatarId={local.avatarId} size={42} />
+        <AvatarBadge local avatarId={local.avatarId} size={42} />
         <ScoreLozenge player={local} target={view.targetGames} dealer={view.dealer} />
       </div>
       <HandRail

@@ -8,7 +8,7 @@ import { ginTableView } from '@/lib/gin/view';
 import { roomMatchId } from '@/lib/table/useMatchReport';
 import { GinTransport, type GinDispatch, type GinSnapshot } from '@/lib/solo/GinTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useGinSetupStore } from '@/stores/ginSetup';
 
 export const ginTablePack = defineTablePack<
@@ -24,8 +24,7 @@ export const ginTablePack = defineTablePack<
   useSoloDeal() {
     const mode = useGinSetupStore((state) => state.mode);
     const botTier = useGinSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new GinTransport({ mode, botTier, seed: Date.now() | 0, player: { name, avatarId } }),

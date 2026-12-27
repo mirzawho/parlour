@@ -2,16 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { AVATARS } from '@/lib/avatars';
+import { AVATARS, DEFAULT_AVATAR_ID } from '@/lib/avatars';
 import { knockSuccessRate, winRate, useProfileStore } from '@/stores/profile';
 import { useAudioStore } from '@/stores/audio';
 import type { AudioChannel } from '@/lib/audio/AudioManager';
 import { AvatarBadge } from '@/components/AvatarBadge';
+import { useAccountStore } from '@/stores/account';
 import { formatNumber, useT } from '@/lib/i18n';
 import { headToHead, useHistoryStore, type HeadToHead } from '@/stores/history';
 
 export default function ProfilePage() {
   const t = useT();
+  const account = useAccountStore((state) => state.account);
   const name = useProfileStore((s) => s.name);
   const avatarId = useProfileStore((s) => s.avatarId);
   const stats = useProfileStore((s) => s.stats);
@@ -49,135 +51,147 @@ export default function ProfilePage() {
 
   return (
     <main className="safe-page mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-6">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-4">
         <Link href="/" className="pill-soft text-sm font-bold text-dusk-100 hover:text-hearth-200">
           {t('common.backArrow')}
         </Link>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-hearth-50">
-          {t('profile.heading')}
+        <h1 className="flex min-w-0 items-center gap-3 font-display text-2xl font-extrabold tracking-tight text-hearth-50">
+          {account ? (
+            <>
+              <AvatarBadge avatarId={DEFAULT_AVATAR_ID} local size={64} />
+              <bdi className="min-w-0 break-words">{account.fullname}</bdi>
+            </>
+          ) : (
+            t('profile.heading')
+          )}
         </h1>
       </header>
 
-      <section
-        className="panel-soft flex flex-wrap items-center gap-5 p-5"
-        aria-label={t('profile.identity')}
-      >
-        <AvatarBadge avatarId={avatarId} size={72} />
-        <label className="flex-1">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-            {t('profile.yourName')}
-          </span>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={16}
-            dir="auto"
-            placeholder={t('profile.namePlaceholder')}
-            className="mt-1.5 w-full rounded-chunky border-2 border-dusk-700/60 bg-dusk-950/70 px-4 py-2.5 font-display text-lg font-bold text-hearth-50 outline-none transition-colors focus:border-hearth-400"
-          />
-        </label>
-      </section>
-
-      <section aria-label={t('profile.pickAvatar')} className="panel-soft p-5">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-          {t('profile.character')}
-        </h2>
-        <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-8">
-          {AVATARS.map((avatar) => (
-            <button
-              key={avatar.id}
-              type="button"
-              onClick={() => setAvatarId(avatar.id)}
-              aria-pressed={avatar.id === avatarId}
-              title={avatar.name}
-              className={`flex flex-col items-center gap-1 rounded-fat border-2 p-2 transition-transform duration-150 ease-pop hover:-translate-y-0.5 ${
-                avatar.id === avatarId ? 'border-hearth-300 bg-hearth-400/15' : 'border-transparent'
-              }`}
-            >
-              <AvatarBadge avatarId={avatar.id} size={44} />
-              <span className="text-xs font-bold text-dusk-100">{avatar.name}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section aria-label={t('profile.lifetimeLabel')} className="panel-soft p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-            {t('profile.lifetime')}
-          </h2>
-          <button
-            type="button"
-            data-testid="reset-stats"
-            onClick={() => {
-              if (confirmingReset) {
-                resetStats();
-                setConfirmingReset(false);
-              } else {
-                setConfirmingReset(true);
-              }
-            }}
-            className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
-              confirmingReset
-                ? 'border-rust bg-rust/30 text-hearth-100'
-                : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
-            }`}
+      {!account && (
+        <>
+          <section
+            className="panel-soft flex flex-wrap items-center gap-5 p-5"
+            aria-label={t('profile.identity')}
           >
-            {confirmingReset ? t('profile.confirmReset') : t('profile.resetStats')}
-          </button>
-        </div>
-        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label={t('stats.games')} value={stats.games} />
-          <Stat label={t('stats.wins')} value={stats.wins} />
-          <Stat label={t('stats.winRate')} value={`${formatNumber(rate)}٪`} />
-          <Stat label={t('stats.blitzes')} value={stats.blitzes} />
-          <Stat label={t('stats.knockSuccess')} value={`${formatNumber(knockRate)}٪`} />
-          <Stat label={t('stats.bestStreak')} value={stats.bestStreak} />
-        </dl>
-      </section>
+            <AvatarBadge avatarId={avatarId} size={72} />
+            <label className="flex-1">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
+                {t('profile.yourName')}
+              </span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={16}
+                dir="auto"
+                placeholder={t('profile.namePlaceholder')}
+                className="mt-1.5 w-full rounded-chunky border-2 border-dusk-700/60 bg-dusk-950/70 px-4 py-2.5 font-display text-lg font-bold text-hearth-50 outline-none transition-colors focus:border-hearth-400"
+              />
+            </label>
+          </section>
 
-      <section aria-label={t('profile.regularsLabel')} className="panel-soft p-5">
-        <div className="flex items-center justify-between gap-3">
-          <div>
+          <section aria-label={t('profile.pickAvatar')} className="panel-soft p-5">
             <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-              {t('profile.regulars')}
+              {t('profile.character')}
             </h2>
-            <p className="mt-1 text-xs text-dusk-200/75">{t('profile.regularsHint')}</p>
-          </div>
-          {standings.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                if (confirmingHistoryReset) {
-                  clearHistory();
-                  setConfirmingHistoryReset(false);
-                } else {
-                  setConfirmingHistoryReset(true);
-                }
-              }}
-              className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
-                confirmingHistoryReset
-                  ? 'border-rust bg-rust/30 text-hearth-100'
-                  : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
-              }`}
-            >
-              {confirmingHistoryReset ? t('profile.confirmForget') : t('profile.clearHistory')}
-            </button>
-          )}
-        </div>
-        {standings.length === 0 ? (
-          <p className="mt-4 rounded-chunky border border-dashed border-dusk-700/60 px-4 py-5 text-center text-sm text-dusk-200/80">
-            {t('profile.noRegulars')}
-          </p>
-        ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {standings.slice(0, 8).map((standing) => (
-              <Standing key={standing.key} standing={standing} />
-            ))}
-          </ul>
-        )}
-      </section>
+            <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-8">
+              {AVATARS.map((avatar) => (
+                <button
+                  key={avatar.id}
+                  type="button"
+                  onClick={() => setAvatarId(avatar.id)}
+                  aria-pressed={avatar.id === avatarId}
+                  title={avatar.name}
+                  className={`flex flex-col items-center gap-1 rounded-fat border-2 p-2 transition-transform duration-150 ease-pop hover:-translate-y-0.5 ${
+                    avatar.id === avatarId
+                      ? 'border-hearth-300 bg-hearth-400/15'
+                      : 'border-transparent'
+                  }`}
+                >
+                  <AvatarBadge avatarId={avatar.id} size={44} />
+                  <span className="text-xs font-bold text-dusk-100">{avatar.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
+          <section aria-label={t('profile.lifetimeLabel')} className="panel-soft p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
+                {t('profile.lifetime')}
+              </h2>
+              <button
+                type="button"
+                data-testid="reset-stats"
+                onClick={() => {
+                  if (confirmingReset) {
+                    resetStats();
+                    setConfirmingReset(false);
+                  } else {
+                    setConfirmingReset(true);
+                  }
+                }}
+                className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
+                  confirmingReset
+                    ? 'border-rust bg-rust/30 text-hearth-100'
+                    : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
+                }`}
+              >
+                {confirmingReset ? t('profile.confirmReset') : t('profile.resetStats')}
+              </button>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <Stat label={t('stats.games')} value={stats.games} />
+              <Stat label={t('stats.wins')} value={stats.wins} />
+              <Stat label={t('stats.winRate')} value={`${formatNumber(rate)}٪`} />
+              <Stat label={t('stats.blitzes')} value={stats.blitzes} />
+              <Stat label={t('stats.knockSuccess')} value={`${formatNumber(knockRate)}٪`} />
+              <Stat label={t('stats.bestStreak')} value={stats.bestStreak} />
+            </dl>
+          </section>
+
+          <section aria-label={t('profile.regularsLabel')} className="panel-soft p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
+                  {t('profile.regulars')}
+                </h2>
+                <p className="mt-1 text-xs text-dusk-200/75">{t('profile.regularsHint')}</p>
+              </div>
+              {standings.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirmingHistoryReset) {
+                      clearHistory();
+                      setConfirmingHistoryReset(false);
+                    } else {
+                      setConfirmingHistoryReset(true);
+                    }
+                  }}
+                  className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
+                    confirmingHistoryReset
+                      ? 'border-rust bg-rust/30 text-hearth-100'
+                      : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
+                  }`}
+                >
+                  {confirmingHistoryReset ? t('profile.confirmForget') : t('profile.clearHistory')}
+                </button>
+              )}
+            </div>
+            {standings.length === 0 ? (
+              <p className="mt-4 rounded-chunky border border-dashed border-dusk-700/60 px-4 py-5 text-center text-sm text-dusk-200/80">
+                {t('profile.noRegulars')}
+              </p>
+            ) : (
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {standings.slice(0, 8).map((standing) => (
+                  <Standing key={standing.key} standing={standing} />
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
       <section aria-label={t('sound.heading')} className="panel-soft p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">

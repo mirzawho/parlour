@@ -26,7 +26,7 @@ import {
 import { roomMatchId, wonByRank } from '@/lib/table/useMatchReport';
 import { LocalTransport, type LocalDispatch, type SoloSnapshot } from '@/lib/solo/LocalTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useSetupStore } from '@/stores/setup';
 import { useSoloTable } from '@/lib/table/useSoloTable';
 
@@ -292,8 +292,7 @@ export const blitzTablePack = defineTablePack<
     const mode = useSetupStore((state) => state.mode);
     const seats = useSetupStore((state) => state.seats);
     const botTier = useSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () => {
         const startedAtMs = Date.now();

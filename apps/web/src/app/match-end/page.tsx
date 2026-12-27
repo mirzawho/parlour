@@ -16,7 +16,7 @@ import { tableRouteFor } from '@/lib/rooms/tableRoute';
 import { useAnyActiveRoom, useResumeActiveRoom } from '@/lib/table/useRoomTable';
 import { useHistoryStore } from '@/stores/history';
 import { useMatchFlowStore } from '@/stores/matchFlow';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import styles from './matchEnd.module.css';
 
 export default function MatchEndPage() {
@@ -29,8 +29,7 @@ export default function MatchEndPage() {
   const snapshot = hydrated ? stored : null;
   const playAgainHandler = useMatchFlowStore((s) => s.playAgain);
   const records = useHistoryStore((s) => s.records);
-  const profileAvatarId = useProfileStore((s) => s.avatarId);
-  const profileName = useProfileStore((s) => s.name);
+  const { name: profileName, avatarId: profileAvatarId } = usePlayerIdentity();
   const { room: activeRoom, snapshot: activeRoomSnapshot } = useAnyActiveRoom();
   const { resuming } = useResumeActiveRoom();
   const [rematching, setRematching] = useState(false);

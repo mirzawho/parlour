@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { catRequired } from '@/lib/cat/account';
 import type { MatchResult } from '@parlour/engine';
 import type { EightsModeId } from '@/lib/eights/modes';
 import type { EuchreModeId } from '@/lib/euchre/modes';
@@ -105,7 +106,7 @@ export const useMatchFlowStore = create<MatchFlowState>()(
       name: MATCH_FLOW_STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() =>
-        typeof window === 'undefined' ? noStorage : window.sessionStorage,
+        typeof window === 'undefined' || catRequired ? noStorage : window.sessionStorage,
       ),
       partialize: (state) => ({ lastMatch: state.lastMatch }),
     },

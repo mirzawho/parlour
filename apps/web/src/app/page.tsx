@@ -9,7 +9,7 @@ import { MainMenuMuteButton } from '@/components/MainMenuMuteButton';
 import { PwaInstall } from '@/components/PwaInstall';
 import { ScenePicker } from '@/components/backgrounds/ScenePicker';
 import { useAudioManager } from '@/stores/audio';
-import { useProfileStore } from '@/stores/profile';
+import { useAccountStore, usePlayerIdentity } from '@/stores/account';
 import { getAvatar } from '@/lib/avatars';
 import { useT } from '@/lib/i18n';
 
@@ -28,8 +28,8 @@ export default function TitlePage() {
   const nav = useMenuRouter();
   const t = useT();
   useAudioManager();
-  const name = useProfileStore((s) => s.name);
-  const avatarId = useProfileStore((s) => s.avatarId);
+  const { name, avatarId } = usePlayerIdentity();
+  const account = useAccountStore((state) => state.account);
 
   useEffect(() => {
     nav.prefetch('/games');
@@ -43,13 +43,13 @@ export default function TitlePage() {
 
       <Link
         href="/profile"
-        aria-label={t('home.profileLabel')}
+        aria-label={account ? account.fullname : t('home.profileLabel')}
         className="pill-soft chrome-ne fixed z-30 flex items-center gap-2 transition-transform duration-150 ease-pop hover:-translate-y-0.5"
       >
-        <AvatarBadge avatarId={avatarId} size={28} />
-        <span className="max-w-[9rem] truncate text-sm font-semibold text-dusk-100">
-          {name || t('home.profileFallback')}
-        </span>
+        <AvatarBadge avatarId={avatarId} size={28} local />
+        <bdi className="max-w-[9rem] truncate text-sm font-semibold text-dusk-100">
+          {account?.fullname || name || t('home.profileFallback')}
+        </bdi>
       </Link>
 
       <h1 aria-label="پارلور" className="-my-8 shortscape:-my-5">
@@ -93,7 +93,7 @@ export default function TitlePage() {
         >
           {t('home.joinPrompt')}
         </Link>
-        <PwaInstall />
+        {!account && <PwaInstall />}
         <span className="pill-soft mt-1 cursor-default select-none text-xs uppercase tracking-[0.25em] text-dusk-200 shortscape:hidden">
           {t('home.shelfNote')}
         </span>
@@ -101,7 +101,7 @@ export default function TitlePage() {
 
       <ScenePicker />
 
-      <span className="sr-only">{getAvatar(avatarId).name}</span>
+      {!account && <span className="sr-only">{getAvatar(avatarId).name}</span>}
     </main>
   );
 }

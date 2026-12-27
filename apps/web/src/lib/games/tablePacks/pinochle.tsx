@@ -13,7 +13,7 @@ import {
   type PinochleSnapshot,
 } from '@/lib/solo/PinochleTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { usePinochleSetupStore } from '@/stores/pinochleSetup';
 
 function matchWinnerTeamOf(session: {
@@ -37,8 +37,7 @@ export const pinochleTablePack = defineTablePack<
   useSoloDeal() {
     const mode = usePinochleSetupStore((state) => state.mode);
     const botTier = usePinochleSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new PinochleTransport({ mode, seed: Date.now() | 0, player: { name, avatarId }, botTier }),

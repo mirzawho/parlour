@@ -23,7 +23,7 @@ import {
   type MultiplayerRoomSnapshot,
 } from '@/app/_multiplayer/roomSession';
 import { isSeatLeftFault } from '@/lib/multiplayer/veil';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { tableHandoffDelayMs } from './fx-motion';
 
 /**
@@ -301,8 +301,7 @@ export function useExpectedRoom(gameId: string): boolean {
  * player out of a live lobby.
  */
 export function useResumeActiveRoom(gameId?: string | null): { resuming: boolean } {
-  const name = useProfileStore((state) => state.name);
-  const avatarId = useProfileStore((state) => state.avatarId);
+  const { name, avatarId } = usePlayerIdentity();
   const resuming = useSyncExternalStore(subscribeRoomResume, isRoomResuming, () => false);
 
   useEffect(() => {

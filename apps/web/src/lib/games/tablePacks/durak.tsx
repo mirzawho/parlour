@@ -8,7 +8,7 @@ import { durakTableView } from '@/lib/durak/view';
 import { roomMatchId } from '@/lib/table/useMatchReport';
 import { DurakTransport, type DurakDispatch, type DurakSnapshot } from '@/lib/solo/DurakTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { durakRulesFor, useDurakSetupStore } from '@/stores/durakSetup';
 
 /** The scoresheet gets its beat before the podium takes the screen. */
@@ -29,8 +29,7 @@ export const durakTablePack = defineTablePack<
     const seats = useDurakSetupStore((state) => state.seats);
     const overrides = useDurakSetupStore((state) => state.overrides);
     const botTier = useDurakSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     // rulesKey stands in for the rules object so a fresh identity per render
     // does not re-deal the table.
     const rulesKey = JSON.stringify(durakRulesFor(mode, overrides));
