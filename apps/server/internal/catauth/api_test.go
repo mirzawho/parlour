@@ -27,8 +27,16 @@ func testAPI(t *testing.T) (*API, *users.Repository) {
 		t.Fatal(err)
 	}
 	api.now = func() time.Time { return fixtureTime }
+	// No fixture may send a signed account or token to a real service.
+	api.client.Transport = roundTrip(func(*http.Request) (*http.Response, error) {
+		return nil, http.ErrNotSupported
+	})
 	return api, repo
 }
+
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (fn roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return fn(r) }
 
 func call(t *testing.T, api *API, repo *users.Repository, method, path, body, origin string, cookie *http.Cookie, status int) *httptest.ResponseRecorder {
 	t.Helper()

@@ -143,7 +143,11 @@ func (a *API) login(w http.ResponseWriter, r *http.Request, repo *users.Reposito
 		return
 	}
 	slog.Info("Cat authentication verified")
-	if id.Avatar != nil && !a.allowedPhoto(*id.Avatar) {
+	slog.Info("Cat launch photo", "present", id.photoPresent, "available", id.Avatar != nil)
+	if !id.photoPresent {
+		id.Avatar = a.appPhoto(r.Context(), id.ID)
+		id.photoPresent = id.Avatar != nil
+	} else if id.Avatar != nil && !a.allowedPhoto(*id.Avatar) {
 		id.Avatar = nil
 		id.photoPresent = false
 		slog.Info("Cat photo unavailable", "reason", "untrusted_reference")
@@ -155,7 +159,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request, repo *users.Reposito
 		fail(w, 500, "account_unavailable")
 		return
 	}
-	slog.Info("Cat account synchronized")
+	slog.Info("Cat account synchronized", "photo_available", a.photoURL(user.Avatar) != "")
 	a.issueSession(w, user.ID)
 	slog.Info("Cat session issued")
 	a.account(w, user)
@@ -163,7 +167,7 @@ func (a *API) login(w http.ResponseWriter, r *http.Request, repo *users.Reposito
 
 func (a *API) account(w http.ResponseWriter, u users.User) {
 	var avatar *string
-	if u.Avatar != nil && a.allowedPhoto(*u.Avatar) {
+	if a.photoURL(u.Avatar) != "" {
 		path := avatarPath
 		avatar = &path
 	}

@@ -1,6 +1,7 @@
 package catauth
 
 import (
+	"encoding/json"
 	"image"
 	"image/png"
 	"net/http"
@@ -30,7 +31,7 @@ func TestAvatar(t *testing.T) {
 			w.Header().Set("Content-Type", "image/png")
 			w.Write(make([]byte, maxAvatarBytes+1))
 		default:
-			w.Header().Set("Content-Type", "image/png")
+			w.Header().Set("Content-Type", "image/png; charset=binary")
 			png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
 		}
 	}))
@@ -52,5 +53,71 @@ func TestAvatar(t *testing.T) {
 		if status == 200 && res.Header().Get("Content-Type") != "image/png" {
 			t.Fatal("missing image")
 		}
+	}
+}
+
+func TestAppPhoto(t *testing.T) {
+	const file = "images/fixture.jpg"
+	for _, tc := range []struct {
+		name, reply string
+		status      int
+	}{
+		{"available", `{"ok":true,"result":{"id":9007199254740993,"photo_id":"images/fixture.jpg"}}`, 200},
+		{"denied", `{"ok":false}`, 403},
+		{"missing", `{"ok":true,"result":{"id":9007199254740993}}`, 200},
+		{"other user", `{"ok":true,"result":{"id":42,"photo_id":"images/fixture.jpg"}}`, 200},
+		{"traversal", `{"ok":true,"result":{"id":9007199254740993,"photo_id":"../other.jpg"}}`, 200},
+		{"wrong file", `{"ok":true,"result":{"id":9007199254740993,"photo_id":"other.jpg"}}`, 200},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			api, repo := testAPI(t)
+			api.client.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+				if req.URL.Host != "cat.example" || req.Header.Get("Cookie") != "" {
+					t.Fatal("invalid outbound request")
+				}
+				w := httptest.NewRecorder()
+				switch req.URL.Path {
+				case "/bot" + fixtureToken + "/getAppUser":
+					var input struct {
+						ID int64 `json:"user_id"`
+					}
+					if json.NewDecoder(req.Body).Decode(&input) != nil || input.ID != 9007199254740993 {
+						t.Fatal("unverified lookup")
+					}
+					w.WriteHeader(tc.status)
+					w.WriteString(tc.reply)
+				case "/bot" + fixtureToken + "/getFile":
+					if tc.name != "available" && tc.name != "wrong file" {
+						t.Fatal("unexpected file request")
+					}
+					w.WriteString(`{"ok":true,"result":{"file_id":"images/fixture.jpg","file_path":"images/fixture.jpg","file_size":100}}`)
+				case "/file/bot" + fixtureToken + "/" + file:
+					if tc.name != "available" {
+						t.Fatal("unverified download")
+					}
+					w.Header().Set("Content-Type", "image/png")
+					png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
+				default:
+					t.Fatal("unexpected endpoint")
+				}
+				return w.Result(), nil
+			})
+			call(t, api, repo, "POST", loginPath, launch(fixtureUser, fixtureTime)+"&x=1", fixtureOrigin, nil, 401)
+			rec := call(t, api, repo, "POST", loginPath, launch(fixtureUser, fixtureTime), fixtureOrigin, nil, 200)
+			cookie := rec.Result().Cookies()[0]
+			if strings.Contains(rec.Body.String(), file) {
+				t.Fatal("file path leaked")
+			}
+			want := 404
+			if tc.name == "available" {
+				want = 200
+				if !strings.Contains(rec.Body.String(), avatarPath) {
+					t.Fatal("missing authenticated route")
+				}
+			}
+			call(t, api, repo, "GET", avatarPath, "", "", cookie, want)
+			replaced := call(t, api, repo, "POST", loginPath, launch(`{"id":42,"first_name":"B","photo_url":null}`, fixtureTime), fixtureOrigin, cookie, 200)
+			call(t, api, repo, "GET", avatarPath, "", "", replaced.Result().Cookies()[0], 404)
+		})
 	}
 }
