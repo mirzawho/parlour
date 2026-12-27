@@ -14,3 +14,19 @@
   height: 92%;
   filter: drop-shadow(0 3px 2px rgba(21, 40, 51, 0.28));
 }
+
+.withPhoto {
+  position: relative;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo[hidden] {
+  display: none;
+}

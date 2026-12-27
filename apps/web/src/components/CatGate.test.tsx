@@ -17,10 +17,18 @@ vi.mock('@/app/_multiplayer/roomSession', () => ({
 }));
 
 const verified = { user_id: '123', fullname: 'علی Smith', avatar: '/api/v1/me/avatar' };
+const photo = () => new Response('fixture', { headers: { 'Content-Type': 'image/png' } });
 let root: Root;
 let container: HTMLDivElement;
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = vi.fn(() => 'blob:fixture');
+      static revokeObjectURL = vi.fn();
+    },
+  );
   container = document.createElement('div');
   root = createRoot(container);
   useAccountStore.setState({ account: null, error: null });
@@ -48,7 +56,10 @@ function Player() {
 
 describe('Cat account gate', () => {
   it('blocks the old profile until authentication and displays only the verified account', async () => {
-    const request = vi.fn().mockResolvedValue(Response.json(verified));
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(verified))
+      .mockImplementation(photo);
     vi.stubGlobal('fetch', request);
     vi.stubGlobal('Telegram', {
       WebApp: { initData: 'signed', initDataUnsafe: { user: { first_name: 'Unsafe' } } },
@@ -67,18 +78,63 @@ describe('Cat account gate', () => {
     expect(container.querySelector('h1 bdi')?.textContent).toBe(verified.fullname);
     expect(container.querySelector('[data-player] bdi')?.textContent).toBe(verified.fullname);
     expect(container.querySelectorAll('[data-player] img')).toHaveLength(1);
-    expect(container.querySelector('h1 img')?.getAttribute('src')).toBe(verified.avatar);
+    expect(request).toHaveBeenCalledWith(
+      verified.avatar,
+      expect.objectContaining({
+        cache: 'no-store',
+        credentials: 'same-origin',
+        redirect: 'error',
+      }),
+    );
+    const image = container.querySelector<HTMLImageElement>('h1 img')!;
+    expect(image.hidden).toBe(true);
+    expect(container.querySelector('h1 svg')).not.toBeNull();
+    act(() => image.dispatchEvent(new Event('load')));
+    expect(image.hidden).toBe(false);
     expect(container.querySelector('input[type=text]')).toBeNull();
     expect(container.textContent).not.toContain('Old Guest');
     expect(localStorage.getItem('parlour.profile.v1')).not.toContain(verified.fullname);
     act(() => container.querySelector('h1 img')!.dispatchEvent(new Event('error')));
+    expect(container.querySelector('h1 img')).toBeNull();
     expect(container.querySelector('h1 svg')).not.toBeNull();
+  });
+
+  it('keeps the fallback visible and discards stale photos across account changes', async () => {
+    let resolvePhoto!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      resolvePhoto = resolve;
+    });
+    const request = vi
+      .fn()
+      .mockReturnValueOnce(pending)
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockImplementation(photo);
+    vi.stubGlobal('fetch', request);
+    useAccountStore.setState({ account: { ...verified, avatar: '/api/v1/me/avatar' } });
+    await act(async () => root.render(<Player />));
+    expect(container.querySelectorAll('svg')).toHaveLength(2);
+    expect(container.querySelector('img')).toBeNull();
+    const changeAccount = (user_id: string) =>
+      useAccountStore.setState({
+        account: { ...verified, user_id, avatar: '/api/v1/me/avatar' },
+      });
+    await act(async () => changeAccount('456'));
+    expect(request.mock.calls[0]?.[1]?.signal.aborted).toBe(true);
+    await act(async () => resolvePhoto(photo()));
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelectorAll('svg')).toHaveLength(2);
+    await act(async () => changeAccount('789'));
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('blob:fixture');
+    await act(async () => useAccountStore.setState({ account: null }));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:fixture');
+    expect(container.querySelector('img')).toBeNull();
   });
 
   it('restores a session and replaces the account on a fresh launch', async () => {
     const request = vi
       .fn()
       .mockResolvedValueOnce(Response.json(verified))
+      .mockImplementationOnce(photo)
       .mockResolvedValueOnce(Response.json({ user_id: '88', fullname: 'مریم', avatar: null }));
     vi.stubGlobal('fetch', request);
     await act(async () =>
@@ -92,7 +148,7 @@ describe('Cat account gate', () => {
     expect(container.textContent).toContain(verified.fullname);
     window.history.replaceState(null, '', '/#tgWebAppData=new');
     await act(async () => window.dispatchEvent(new Event('hashchange')));
-    expect(request).toHaveBeenLastCalledWith(
+    expect(request).toHaveBeenCalledWith(
       '/api/v1/auth/cat',
       expect.objectContaining({ body: 'new' }),
     );
@@ -104,7 +160,8 @@ describe('Cat account gate', () => {
     const request = vi
       .fn()
       .mockResolvedValueOnce(Response.json({}, { status: 401 }))
-      .mockResolvedValueOnce(Response.json(verified));
+      .mockResolvedValueOnce(Response.json(verified))
+      .mockImplementationOnce(photo);
     vi.stubGlobal('fetch', request);
     await act(async () =>
       root.render(

@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAccountStore } from '@/stores/account';
 import { useProfileStore } from '@/stores/profile';
 import { translate as t } from '@/lib/i18n';
@@ -18,6 +18,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  vi.unstubAllGlobals();
   useAccountStore.setState({ account: null, error: null });
   useProfileStore.setState(useProfileStore.getInitialState());
   localStorage.removeItem('parlour.profile.v1');
@@ -25,10 +26,28 @@ afterEach(() => {
 
 describe('profile', () => {
   it('shows a read-only verified account and keeps local preferences', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValue(new Response('fixture', { headers: { 'Content-Type': 'image/jpeg' } }));
+    vi.stubGlobal('fetch', request);
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static createObjectURL = () => 'blob:fixture';
+        static revokeObjectURL = vi.fn();
+      },
+    );
     useAccountStore.setState({ account });
-    act(() => root.render(<ProfilePage />));
+    await act(async () => root.render(<ProfilePage />));
     expect(container.querySelector('h1 bdi')?.textContent).toBe(account.fullname);
-    expect(container.querySelector('h1 img')?.getAttribute('src')).toBe(account.avatar);
+    expect(request).toHaveBeenCalledWith(
+      account.avatar,
+      expect.objectContaining({ cache: 'no-store' }),
+    );
+    const image = container.querySelector<HTMLImageElement>('h1 img')!;
+    expect(image.hidden).toBe(true);
+    act(() => image.dispatchEvent(new Event('load')));
+    expect(image.hidden).toBe(false);
     expect(container.querySelector('input[placeholder], [data-testid="reset-stats"]')).toBeNull();
     for (const key of [
       'profile.character',
@@ -49,6 +68,16 @@ describe('profile', () => {
     expect(localStorage.getItem('parlour.profile.v1')).not.toContain(account.fullname);
     act(() => container.querySelector('h1 img')!.dispatchEvent(new Event('error')));
     expect(container.querySelector('h1 svg')).not.toBeNull();
+  });
+
+  it('shows an illustrated badge without fetching a missing photo', () => {
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+    useAccountStore.setState({ account: { ...account, avatar: null } });
+    act(() => root.render(<ProfilePage />));
+    expect(container.querySelector('h1 svg')).not.toBeNull();
+    expect(container.querySelector('h1 img')).toBeNull();
+    expect(request).not.toHaveBeenCalled();
   });
 
   it('keeps the standalone profile controls and history when no Cat account is active', () => {
