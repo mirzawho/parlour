@@ -588,6 +588,7 @@ const Seat = memo(function Seat({
         />
       )}
       <AvatarBadge
+        local={player.isLocal}
         avatarId={player.avatarId}
         size="clamp(3.2rem, 5.6vw, 4.8rem)"
         className={tableStyles.avatar}
@@ -1011,7 +1012,7 @@ function SwapChooser({
               })}
               onClick={() => onChooseTarget?.(player.seat)}
             >
-              <AvatarBadge avatarId={player.avatarId} size="2.8rem" />
+              <AvatarBadge local={player.isLocal} avatarId={player.avatarId} size="2.8rem" />
               <strong>{player.name}</strong>
               <small>
                 {player.handCount} card{player.handCount === 1 ? '' : 's'}

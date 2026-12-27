@@ -15,7 +15,7 @@ import {
   type HeartsSnapshot,
 } from '@/lib/solo/HeartsTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { heartsRulesFor, useHeartsSetupStore } from '@/stores/heartsSetup';
 import type { HeartsRules, HeartsState } from '@parlour/game-hearts';
 
@@ -56,8 +56,7 @@ export const heartsTablePack = defineTablePack<
     const mode = useHeartsSetupStore((state) => state.mode);
     const overrides = useHeartsSetupStore((state) => state.overrides);
     const botTier = useHeartsSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new HeartsTransport({

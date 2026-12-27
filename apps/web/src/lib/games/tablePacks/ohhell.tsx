@@ -12,7 +12,7 @@ import {
   type OhHellSnapshot,
 } from '@/lib/solo/OhHellTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useOhHellSetupStore } from '@/stores/ohhellSetup';
 
 export const ohhellTablePack = defineTablePack<
@@ -29,8 +29,7 @@ export const ohhellTablePack = defineTablePack<
     const mode = useOhHellSetupStore((state) => state.mode);
     const seats = useOhHellSetupStore((state) => state.seats);
     const botTier = useOhHellSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new OhHellTransport({

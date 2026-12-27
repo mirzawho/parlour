@@ -8,7 +8,7 @@ import { HostRoomMatch } from '@/lib/games/RoomGameTable';
 import { useT } from '@/lib/i18n';
 import { createScreenFor, type CreateScreen } from '@/lib/rooms/createScreens';
 import type { MultiplayerGameId } from '@/lib/rooms/gameIds';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { usePersistHydrated } from '@/stores/usePersistHydrated';
 import {
   activateMultiplayerSession,
@@ -28,8 +28,7 @@ import {
  */
 export function CreateRoomScreen({ gameId }: { gameId: MultiplayerGameId }) {
   const screen = createScreenFor(gameId);
-  const name = useProfileStore((state) => state.name);
-  const avatarId = useProfileStore((state) => state.avatarId);
+  const { name, avatarId } = usePlayerIdentity();
   const ready = usePersistHydrated(screen.hydrate);
   const sessionRef = useRef<MultiplayerRoomSession | null>(null);
   // A live room this profile already hosts is adopted, not replaced: a

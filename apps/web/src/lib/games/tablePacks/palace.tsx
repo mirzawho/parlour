@@ -12,7 +12,7 @@ import {
   type PalaceSnapshot,
 } from '@/lib/solo/PalaceTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { palaceRulesFor, usePalaceSetupStore } from '@/stores/palaceSetup';
 
 /** The scoresheet gets its beat before the podium takes the screen. */
@@ -33,8 +33,7 @@ export const palaceTablePack = defineTablePack<
     const seats = usePalaceSetupStore((state) => state.seats);
     const overrides = usePalaceSetupStore((state) => state.overrides);
     const botTier = usePalaceSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     // rulesKey stands in for the rules object so a fresh identity per render
     // does not re-deal the table.
     const rulesKey = JSON.stringify(palaceRulesFor(mode, overrides));

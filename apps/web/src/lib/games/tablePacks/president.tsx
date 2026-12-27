@@ -13,7 +13,7 @@ import {
   type PresidentSnapshot,
 } from '@/lib/solo/PresidentTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { presidentRulesFor, usePresidentSetupStore } from '@/stores/presidentSetup';
 
 /** The rank parade runs past the usual beat before the podium takes over. */
@@ -53,8 +53,7 @@ export const presidentTablePack = defineTablePack<
     const seats = usePresidentSetupStore((state) => state.seats);
     const overrides = usePresidentSetupStore((state) => state.overrides);
     const botTier = usePresidentSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new PresidentTransport({

@@ -15,7 +15,7 @@ import { RoomCodeInput } from '@/components/multiplayer/RoomCodeInput';
 import { OpenTables } from '@/components/multiplayer/OpenTables';
 import { RoomLobby } from '@/components/multiplayer/RoomLobby';
 import { RoomGameTable } from '@/lib/games/RoomGameTable';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import {
   activateMultiplayerSession,
   clearActiveMultiplayerSession,
@@ -48,8 +48,7 @@ function useRoomSnapshot(session: MultiplayerRoomSession | null) {
 
 export default function JoinPage() {
   const t = useT();
-  const name = useProfileStore((state) => state.name);
-  const avatarId = useProfileStore((state) => state.avatarId);
+  const { name, avatarId } = usePlayerIdentity();
   const linkCode = useSyncExternalStore(subscribeNoop, readLinkCode, () => '');
   const linkHost = useSyncExternalStore(subscribeNoop, readLinkHost, () => '');
   const [typed, setTyped] = useState<string | null>(null);

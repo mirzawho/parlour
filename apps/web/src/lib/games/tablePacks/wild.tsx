@@ -20,7 +20,7 @@ import { wildTableView } from '@/lib/wild/view';
 import { roomMatchId } from '@/lib/table/useMatchReport';
 import { WildTransport, type WildDispatch, type WildSnapshot } from '@/lib/solo/WildTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useWildSetupStore, wildRulesFor } from '@/stores/wildSetup';
 
 type WildSoloContext = SoloTableContext<WildTransport, WildSnapshot, WildDispatch>;
@@ -144,8 +144,7 @@ export const wildTablePack = defineTablePack<
     const seats = useWildSetupStore((state) => state.seats);
     const overrides = useWildSetupStore((state) => state.overrides);
     const botTier = useWildSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     // rulesKey stands in for the rules object so a fresh identity per render
     // does not re-deal the table.
     const rulesKey = JSON.stringify(wildRulesFor(mode, overrides));

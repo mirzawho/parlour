@@ -317,6 +317,7 @@ function Seat({
         />
       )}
       <AvatarBadge
+        local={player.isLocal}
         avatarId={player.avatarId}
         size="clamp(2.6rem, 5vw, 4.4rem)"
         className={tableStyles.avatar}

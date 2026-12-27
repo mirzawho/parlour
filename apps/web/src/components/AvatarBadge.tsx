@@ -1,15 +1,20 @@
+import { useEffect, useState } from 'react';
+import { useAccountStore } from '@/stores/account';
 import { AVATARS, getAvatar } from '@/lib/avatars';
 import styles from '@/styles/avatar.module.css';
 
 export function AvatarBadge({
   avatarId,
+  local = false,
   size = 56,
   className = '',
 }: {
   avatarId: string;
+  local?: boolean;
   size?: number | string;
   className?: string;
 }) {
+  const account = useAccountStore((s) => (local ? s.account : null));
   const avatar = getAvatar(avatarId);
   const character = Math.max(
     0,
@@ -17,7 +22,7 @@ export function AvatarBadge({
   );
   return (
     <span
-      className={`${styles.badge} ${className}`}
+      className={`${styles.badge} ${account?.avatar ? styles.withPhoto : ''} ${className}`}
       style={{
         width: size,
         height: size,
@@ -57,7 +62,61 @@ export function AvatarBadge({
           <path d="M21 30h9m4 0h9m-13 0h4" fill="none" stroke="#244a5c" strokeWidth="2" />
         ) : null}
       </svg>
+      {account?.avatar && <AccountPhoto key={account.user_id} path={account.avatar} />}
     </span>
+  );
+}
+
+// The endpoint is shared by all sessions. Fetch a fresh, private image for
+// this account and keep the illustrated badge visible until decoding succeeds.
+function AccountPhoto({ path }: { path: string }) {
+  const [src, setSrc] = useState<string>();
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let url: string | undefined;
+    const load = async () => {
+      try {
+        const response = await fetch(path, {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          redirect: 'error',
+          referrerPolicy: 'no-referrer',
+          signal,
+        });
+        if (!response.ok) throw new Error();
+        const blob = await response.blob();
+        if (signal.aborted) return;
+        if (!blob.size || !['image/png', 'image/jpeg'].includes(blob.type)) throw new Error();
+        url = URL.createObjectURL(blob);
+        setSrc(url);
+      } catch {
+        if (!signal.aborted) console.warn('Cat avatar unavailable');
+      }
+    };
+    void load();
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [path]);
+
+  if (!src) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      className={styles.photo}
+      hidden={!loaded}
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        setSrc(undefined);
+        console.warn('Cat avatar decoding failed');
+      }}
+    />
   );
 }
 
