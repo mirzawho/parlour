@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -32,6 +33,12 @@ func TestLaunch(t *testing.T) {
 		t.Fatal("independent HMAC fixture rejected")
 	}
 	raw := launch(fixtureUser, fixtureTime)
+	check := "auth_date=1750000000\nquery_id=q+1\nuser=" + fixtureUser + "\nx=1\nx2=2"
+	key := sign([]byte("WebAppData"), []byte(fixtureToken))
+	prefix := strings.Split(raw, "&hash=")[0] + "&x2=2&x=1&hash=" + hex.EncodeToString(sign(key, []byte(check)))
+	if _, err := verify(prefix, fixtureToken, fixtureTime); err != nil {
+		t.Fatal("prefix keys must be sorted before concatenation")
+	}
 	id, err := verify(raw, fixtureToken, fixtureTime)
 	if err != nil || id.ID != 9007199254740993 || id.Fullname != "علی R+Z" || id.photoPresent {
 		t.Fatal("verified identity lost precision or original text")

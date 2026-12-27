@@ -120,11 +120,13 @@ func (a *API) Handler(repo *users.Repository) http.Handler {
 func (a *API) login(w http.ResponseWriter, r *http.Request, repo *users.Repository) {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || media != "text/plain" {
+		clearSession(w)
 		fail(w, 415, "invalid_content_type")
 		return
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxLaunchBytes))
 	if err != nil {
+		clearSession(w)
 		fail(w, 400, "invalid_request")
 		return
 	}

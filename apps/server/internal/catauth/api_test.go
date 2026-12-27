@@ -72,6 +72,22 @@ func TestAccount(t *testing.T) {
 		return c
 	}
 	cookie := login(fixtureUser, nil)
+	oversize := call(t, api, repo, "POST", post, strings.Repeat("x", maxLaunchBytes+1), fixtureOrigin, cookie, 400)
+	if oversize.Result().Cookies()[0].MaxAge >= 0 {
+		t.Fatal("oversized launch left a previous account active")
+	}
+	badType := httptest.NewRequest("POST", post, strings.NewReader("bad"))
+	badType.Header.Set("Origin", fixtureOrigin)
+	badType.Header.Set("Content-Type", "application/json")
+	badType.AddCookie(cookie)
+	rec := httptest.NewRecorder()
+	api.Handler(repo).ServeHTTP(rec, badType)
+	if rec.Code != 415 || rec.Result().Cookies()[0].MaxAge >= 0 {
+		t.Fatal("invalid content type left a previous account active")
+	}
+	if len(call(t, api, repo, "POST", post, "bad", "https://other.example", cookie, 403).Result().Cookies()) != 0 {
+		t.Fatal("cross-origin request modified a session")
+	}
 	res := call(t, api, repo, "GET", me, "", "", cookie, 200)
 	var result map[string]any
 	if json.Unmarshal(res.Body.Bytes(), &result) != nil || len(result) != 3 || result["user_id"] != "9007199254740993" || result["fullname"] != "علی R+Z" || result["avatar"] != nil {

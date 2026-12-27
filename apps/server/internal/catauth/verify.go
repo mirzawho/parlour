@@ -44,17 +44,21 @@ func verify(raw, token string, now time.Time) (identity, error) {
 	if err != nil || len(fields) > 64 || token == "" {
 		return identity{}, errLaunch
 	}
-	lines := make([]string, 0, len(fields))
+	names := make([]string, 0, len(fields))
 	for key, values := range fields {
 		if len(values) != 1 || !launchKey.MatchString(key) ||
 			strings.ContainsAny(values[0], "\r\n\x00") || !utf8.ValidString(values[0]) {
 			return identity{}, errLaunch
 		}
 		if key != "hash" {
-			lines = append(lines, key+"="+values[0])
+			names = append(names, key)
 		}
 	}
-	sort.Strings(lines)
+	sort.Strings(names)
+	lines := make([]string, len(names))
+	for i, name := range names {
+		lines[i] = name + "=" + fields.Get(name)
+	}
 	hash, err := hex.DecodeString(fields.Get("hash"))
 	key := sign([]byte("WebAppData"), []byte(token))
 	if err != nil || !hmac.Equal(hash, sign(key, []byte(strings.Join(lines, "\n")))) {
