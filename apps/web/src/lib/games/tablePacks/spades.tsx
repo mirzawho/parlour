@@ -13,7 +13,7 @@ import {
   type SpadesSnapshot,
 } from '@/lib/solo/SpadesTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useSpadesSetupStore } from '@/stores/spadesSetup';
 
 function matchWinnerTeamOf(session: {
@@ -37,8 +37,7 @@ export const spadesTablePack = defineTablePack<
   useSoloDeal() {
     const mode = useSpadesSetupStore((state) => state.mode);
     const botTier = useSpadesSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new SpadesTransport({ mode, seed: Date.now() | 0, player: { name, avatarId }, botTier }),

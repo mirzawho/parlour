@@ -13,7 +13,7 @@ import {
   type EuchreSnapshot,
 } from '@/lib/solo/EuchreTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useEuchreSetupStore } from '@/stores/euchreSetup';
 
 function matchWinnerTeamOf(session: {
@@ -37,8 +37,7 @@ export const euchreTablePack = defineTablePack<
   useSoloDeal() {
     const mode = useEuchreSetupStore((state) => state.mode);
     const botTier = useEuchreSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new EuchreTransport({ mode, seed: Date.now() | 0, player: { name, avatarId }, botTier }),

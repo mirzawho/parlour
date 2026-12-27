@@ -13,7 +13,7 @@ import {
   type CribbageSnapshot,
 } from '@/lib/solo/CribbageTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { cribbageRulesFor, useCribbageSetupStore } from '@/stores/cribbageSetup';
 
 /** The last peg lands before the podium takes the table. */
@@ -47,8 +47,7 @@ export const cribbageTablePack = defineTablePack<
     const mode = useCribbageSetupStore((state) => state.mode);
     const botTier = useCribbageSetupStore((state) => state.botTier);
     const overrides = useCribbageSetupStore((state) => state.overrides);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     // The resolved rules are a fresh object every render, so a new deal is
     // keyed on their content rather than their identity.
     const rulesKey = JSON.stringify(cribbageRulesFor(mode, overrides));

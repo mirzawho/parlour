@@ -234,7 +234,7 @@ export function ScopaTableScreen({
 
           {local ? (
             <div className={styles.localRow}>
-              <AvatarBadge avatarId={local.avatarId} size="clamp(2.2rem, 3.8vw, 3.2rem)" />
+              <AvatarBadge local avatarId={local.avatarId} size="clamp(2.2rem, 3.8vw, 3.2rem)" />
               <SeatNameplate name={local.name} />
               <p className={styles.pips} data-testid="scopa-seat-0">
                 <span>

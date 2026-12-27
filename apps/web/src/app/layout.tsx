@@ -9,9 +9,12 @@ import { MenuShell } from '@/components/menu/MenuShell';
 import { WipeOverlay } from '@/components/transitions/WipeOverlay';
 import { PwaRegister } from '@/components/PwaRegister';
 import { Analytics } from '@vercel/analytics/next';
+import { CatGate } from '@/components/CatGate';
+import { catRequired } from '@/lib/cat/account';
 import './globals.css';
 
 export const metadata: Metadata = {
+  referrer: catRequired ? 'no-referrer' : undefined,
   title: {
     default: 'پارلور',
     template: '%s · پارلور',
@@ -102,15 +105,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             dangerouslySetInnerHTML={{ __html: developmentPwaReset }}
           />
         ) : null}
-        <SceneStage />
-        <MenuShell>{children}</MenuShell>
-        <WipeOverlay />
-        <SplashScreen />
-        <ComfortSync />
-        <ColorModeSync />
-        <AudioDirector />
-        <PwaRegister />
-        <Analytics />
+        <CatGate>
+          <SceneStage />
+          <MenuShell>{children}</MenuShell>
+          <WipeOverlay />
+          <SplashScreen />
+          <ComfortSync />
+          <ColorModeSync />
+          <AudioDirector />
+          {!catRequired && <PwaRegister />}
+          {!catRequired && <Analytics />}
+        </CatGate>
       </body>
     </html>
   );

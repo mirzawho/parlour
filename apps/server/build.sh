@@ -2,7 +2,8 @@
 set -eu
 cd "$(dirname "$0")"
 
-pnpm --filter @parlour/web build "$@"
+# The embedded Cat build requires account verification. A standalone export remains available.
+NEXT_PUBLIC_CAT_MODE="${NEXT_PUBLIC_CAT_MODE:-required}" pnpm --filter @parlour/web build "$@"
 # Stage a fresh export, including dotfiles and _next, without stale chunks.
 stage=$(mktemp -d ./dist.XXXXXX)
 trap 'rm -rf "$stage"' EXIT

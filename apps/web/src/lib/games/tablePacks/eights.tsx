@@ -12,7 +12,7 @@ import {
   type EightsSnapshot,
 } from '@/lib/solo/EightsTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { eightsRulesFor, useEightsSetupStore } from '@/stores/eightsSetup';
 
 /** The scoresheet gets its beat before the podium takes the screen. */
@@ -33,8 +33,7 @@ export const eightsTablePack = defineTablePack<
     const seats = useEightsSetupStore((state) => state.seats);
     const overrides = useEightsSetupStore((state) => state.overrides);
     const botTier = useEightsSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     // rulesKey stands in for the rules object so a fresh identity per render
     // does not re-deal the table.
     const rulesKey = JSON.stringify(eightsRulesFor(mode, overrides));

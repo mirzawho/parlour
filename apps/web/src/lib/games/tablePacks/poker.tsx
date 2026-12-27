@@ -9,7 +9,7 @@ import { pokerTableView, type PokerTableView } from '@/lib/poker/view';
 import { roomMatchId } from '@/lib/table/useMatchReport';
 import { PokerTransport, type PokerDispatch, type PokerSnapshot } from '@/lib/solo/PokerTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { usePokerSetupStore } from '@/stores/pokerSetup';
 
 export const pokerTablePack = defineTablePack<
@@ -26,8 +26,7 @@ export const pokerTablePack = defineTablePack<
     const mode = usePokerSetupStore((state) => state.mode);
     const botTier = usePokerSetupStore((state) => state.botTier);
     const seats = usePokerSetupStore((state) => state.seats);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new PokerTransport({

@@ -9,7 +9,7 @@ import { spiteTableView } from '@/lib/spite/view';
 import { roomMatchId } from '@/lib/table/useMatchReport';
 import { SpiteTransport, type SpiteDispatch, type SpiteSnapshot } from '@/lib/solo/SpiteTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useSpiteSetupStore } from '@/stores/spiteSetup';
 
 export const spiteTablePack = defineTablePack<
@@ -27,8 +27,7 @@ export const spiteTablePack = defineTablePack<
     const mode = useSpiteSetupStore((state) => state.mode);
     const seats = useSpiteSetupStore((state) => state.seats);
     const botTier = useSpiteSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new SpiteTransport({

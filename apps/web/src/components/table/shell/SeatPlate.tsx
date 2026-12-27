@@ -46,7 +46,9 @@ export function SeatNameplate({ name, isBot }: { name: ReactNode; isBot?: boolea
   const t = useT();
   return (
     <div className={styles.nameplate}>
-      <strong>{name}</strong>
+      <strong>
+        <bdi>{name}</bdi>
+      </strong>
       {isBot && <small>{t('room.bot')}</small>}
     </div>
   );

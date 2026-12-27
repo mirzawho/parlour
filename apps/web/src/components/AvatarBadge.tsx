@@ -1,15 +1,21 @@
+import { useState } from 'react';
+import { useAccountStore } from '@/stores/account';
 import { AVATARS, getAvatar } from '@/lib/avatars';
 import styles from '@/styles/avatar.module.css';
 
 export function AvatarBadge({
   avatarId,
+  local = false,
   size = 56,
   className = '',
 }: {
   avatarId: string;
+  local?: boolean;
   size?: number | string;
   className?: string;
 }) {
+  const account = useAccountStore((s) => (local ? s.account : null));
+  const [failedUser, setFailedUser] = useState<string | null>(null);
   const avatar = getAvatar(avatarId);
   const character = Math.max(
     0,
@@ -26,37 +32,48 @@ export function AvatarBadge({
       }}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 64 64" role="presentation">
-        <path d="M10 64c1-13 9-20 22-20s21 7 22 20" fill={avatar.shade} />
-        <circle cx="32" cy="31" r="17" fill="#f4c49a" />
-        <path d={HAIR[character % HAIR.length]!} fill="#432b27" />
-        <circle cx="26" cy="31" r="1.7" fill="#25333a" />
-        <circle cx="38" cy="31" r="1.7" fill="#25333a" />
-        {character % 2 === 0 ? (
-          <path
-            d="M27 38c3 3 7 3 10 0"
-            fill="none"
-            stroke="#8b4d45"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        ) : (
-          <path d="M28 39h8" fill="none" stroke="#8b4d45" strokeWidth="2" strokeLinecap="round" />
-        )}
-        {character === 1 || character === 7 ? (
-          <path
-            d="M18 19c-6-8-8-1-3 3M46 19c6-8 8-1 3 3"
-            fill="none"
-            stroke={avatar.accent}
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-        ) : null}
-        {character === 4 ? <circle cx="32" cy="15" r="5" fill="#f9e8d2" /> : null}
-        {character === 6 ? (
-          <path d="M21 30h9m4 0h9m-13 0h4" fill="none" stroke="#244a5c" strokeWidth="2" />
-        ) : null}
-      </svg>
+      {account?.avatar && account.user_id !== failedUser ? (
+        // The authenticated, same-origin photo must bypass image proxies and caches.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={account.avatar}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={() => setFailedUser(account.user_id)}
+        />
+      ) : (
+        <svg viewBox="0 0 64 64" role="presentation">
+          <path d="M10 64c1-13 9-20 22-20s21 7 22 20" fill={avatar.shade} />
+          <circle cx="32" cy="31" r="17" fill="#f4c49a" />
+          <path d={HAIR[character % HAIR.length]!} fill="#432b27" />
+          <circle cx="26" cy="31" r="1.7" fill="#25333a" />
+          <circle cx="38" cy="31" r="1.7" fill="#25333a" />
+          {character % 2 === 0 ? (
+            <path
+              d="M27 38c3 3 7 3 10 0"
+              fill="none"
+              stroke="#8b4d45"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          ) : (
+            <path d="M28 39h8" fill="none" stroke="#8b4d45" strokeWidth="2" strokeLinecap="round" />
+          )}
+          {character === 1 || character === 7 ? (
+            <path
+              d="M18 19c-6-8-8-1-3 3M46 19c6-8 8-1 3 3"
+              fill="none"
+              stroke={avatar.accent}
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          ) : null}
+          {character === 4 ? <circle cx="32" cy="15" r="5" fill="#f9e8d2" /> : null}
+          {character === 6 ? (
+            <path d="M21 30h9m4 0h9m-13 0h4" fill="none" stroke="#244a5c" strokeWidth="2" />
+          ) : null}
+        </svg>
+      )}
     </span>
   );
 }

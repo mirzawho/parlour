@@ -18,7 +18,7 @@ import {
   type RatscrewSnapshot,
 } from '@/lib/solo/RatscrewTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { ratscrewRulesFor, useRatscrewSetupStore } from '@/stores/ratscrewSetup';
 
 /**
@@ -116,8 +116,7 @@ export const ratscrewTablePack = defineTablePack<
     const seats = useRatscrewSetupStore((state) => state.seats);
     const overrides = useRatscrewSetupStore((state) => state.overrides);
     const botTier = useRatscrewSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     // rulesKey stands in for the rules object so a fresh identity per render
     // does not re-deal the table.
     const rulesKey = JSON.stringify(ratscrewRulesFor(mode, overrides));

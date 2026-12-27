@@ -215,7 +215,7 @@ export function OhHellTableScreen({
 
           {local ? (
             <div className={styles.localRow}>
-              <AvatarBadge avatarId={local.avatarId} size="clamp(2.6rem, 4.4vw, 3.6rem)" />
+              <AvatarBadge local avatarId={local.avatarId} size="clamp(2.6rem, 4.4vw, 3.6rem)" />
               <SeatNameplate name={local.name} />
               <ScorePips seat={local} handSize={view.handSize} />
             </div>

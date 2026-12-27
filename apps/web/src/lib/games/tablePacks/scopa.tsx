@@ -9,7 +9,7 @@ import { scopaTableView } from '@/lib/scopa/view';
 import { roomMatchId } from '@/lib/table/useMatchReport';
 import { ScopaTransport, type ScopaDispatch, type ScopaSnapshot } from '@/lib/solo/ScopaTransport';
 import { botKey, friendKey } from '@/stores/history';
-import { useProfileStore } from '@/stores/profile';
+import { usePlayerIdentity } from '@/stores/account';
 import { useScopaSetupStore } from '@/stores/scopaSetup';
 
 export const scopaTablePack = defineTablePack<
@@ -26,8 +26,7 @@ export const scopaTablePack = defineTablePack<
     const mode = useScopaSetupStore((state) => state.mode);
     const seats = useScopaSetupStore((state) => state.seats);
     const botTier = useScopaSetupStore((state) => state.botTier);
-    const name = useProfileStore((state) => state.name);
-    const avatarId = useProfileStore((state) => state.avatarId);
+    const { name, avatarId } = usePlayerIdentity();
     return {
       create: () =>
         new ScopaTransport({

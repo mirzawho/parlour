@@ -114,6 +114,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has('tgWebAppData')) return;
   // The HTTP server decodes escaped separators before routing.
   let pathname;
   try {
