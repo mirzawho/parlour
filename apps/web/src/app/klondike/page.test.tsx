@@ -40,7 +40,7 @@ function click(testId: string) {
 describe('Klondike setup', () => {
   it('offers daily, classic and relaxed without multiplayer copy', () => {
     expect(container.querySelectorAll('[data-testid^="klondike-"][role="radio"]')).toHaveLength(3);
-    expect(container.textContent).not.toMatch(/friend room|join|bot/i);
+    expect(container.textContent).not.toMatch(/اتاق دوستان|پیوستن|بات/i);
   });
 
   it('starts the selected fresh mode and routes to the solo table', async () => {
@@ -69,13 +69,13 @@ describe('Klondike setup', () => {
   });
 
   it('owns the dead-deal caveat only while winnable-only is off', async () => {
-    expect(container.textContent).toMatch(/one table in five cannot be cleared/i);
+    expect(container.textContent).toMatch(/یکی از هر پنج میز پاک نمی‌شود/i);
 
     await act(async () => click('klondike-winnable-only'));
 
     expect(useKlondikeSetupStore.getState().winnableOnly).toBe(true);
-    expect(container.textContent).not.toMatch(/cannot be cleared/i);
-    expect(container.textContent).toMatch(/checked all the way through/i);
+    expect(container.textContent).not.toMatch(/یکی از هر پنج میز پاک نمی‌شود/i);
+    expect(container.textContent).toMatch(/بررسی/i);
   });
 
   it('deals a proven table when winnable-only is on', async () => {

@@ -45,7 +45,7 @@ describe('Spider table selection', () => {
 });
 
 describe('Spider hint copy', () => {
-  it('shows the spoken reason without zone ids', () => {
+  it('describes the public move in Persian without exposing zone ids', () => {
     const table = view([]);
     expect(
       describeHint(
@@ -55,7 +55,7 @@ describe('Spider hint copy', () => {
         },
         table,
       ),
-    ).toBe('Move the King of spades to an empty column to turn a hidden card.');
+    ).toBe('شاه پیک را از ستون ۱ میز به ستون ۳ میز ببرید.');
     expect(describeHint(null, table)).toBeNull();
   });
 });

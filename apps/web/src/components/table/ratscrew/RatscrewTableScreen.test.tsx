@@ -77,10 +77,12 @@ describe('RatscrewTableScreen', () => {
     );
 
     expect(container.querySelector('[data-zone="hand:0"]')?.getAttribute('aria-label')).toBe(
-      'Your face-down stack, 13 cards. Faces stay hidden until flipped.',
+      'پشتهٔ پشت‌روی شما، ۱۳ کارت. چهره‌ها تا رو شدن پنهان می‌مانند.',
     );
-    expect(container.querySelector('[data-zone="discard"]')?.textContent).toContain('Flip here');
-    expect(container.textContent).toContain('Your stack · 13');
+    expect(container.querySelector('[data-zone="discard"]')?.textContent).toContain(
+      'اینجا رو کنید',
+    );
+    expect(container.textContent).toContain('پشتهٔ شما · ۱۳');
     const stackCard = container.querySelector('[data-zone="hand:0"] [data-card-chassis]');
     expect(stackCard?.classList.contains(tableStyles.cardCompact!)).toBe(false);
   });
@@ -118,8 +120,8 @@ describe('RatscrewTableScreen', () => {
 
     expect(container.querySelector('[data-zone="discard"]')).not.toBeNull();
     const alert = container.querySelector('[role="alertdialog"]');
-    expect(alert?.getAttribute('aria-label')).toBe('Slap window open');
-    expect(alert?.textContent).toContain('Double!');
+    expect(alert?.getAttribute('aria-label')).toBe('پنجرهٔ سیلی باز است');
+    expect(alert?.textContent).toContain('جفت');
   });
 
   it('keeps every setup flight face-down and gates actions until the deal lands', () => {
@@ -140,44 +142,42 @@ describe('RatscrewTableScreen', () => {
       root.render(createElement(RatscrewTableScreen, { view: viewFor(2), fx, fxKey: 'deal' })),
     );
 
-    expect(container.querySelectorAll('[data-fx-cue] [aria-label="Face-down card"]')).toHaveLength(
-      2,
-    );
-    expect(container.querySelector('[data-fx-cue] [aria-label="K of spades"]')).toBeNull();
+    expect(container.querySelectorAll('[data-fx-cue] [aria-label="کارت پشت‌رو"]')).toHaveLength(2);
+    expect(container.querySelector('[data-fx-cue] [aria-label="شاه پیک"]')).toBeNull();
     const dealingButtons = [...container.querySelectorAll<HTMLButtonElement>('button')];
-    expect(dealingButtons.find((button) => button.textContent === 'Flip')?.disabled).toBe(true);
-    expect(dealingButtons.find((button) => button.textContent === 'SLAP!')?.disabled).toBe(true);
+    expect(dealingButtons.find((button) => button.textContent === 'رو کردن')?.disabled).toBe(true);
+    expect(dealingButtons.find((button) => button.textContent === 'سیلی!')?.disabled).toBe(true);
     const before = JSON.parse(
       (window as unknown as { render_game_to_text: () => string }).render_game_to_text(),
     );
     expect(before).toMatchObject({ dealing: true, canFlip: false, canSlap: false });
     expect(container.querySelector('[data-zone="hand:2"]')?.getAttribute('aria-label')).toContain(
-      '12 cards',
+      '۱۲ کارت',
     );
     expect(container.querySelector('[data-zone="hand:1"]')?.getAttribute('aria-label')).toContain(
-      '12 cards',
+      '۱۲ کارت',
     );
 
     act(() => vi.advanceTimersByTime(140));
     expect(container.querySelector('[data-zone="hand:2"]')?.getAttribute('aria-label')).toContain(
-      '13 cards',
+      '۱۳ کارت',
     );
     expect(container.querySelector('[data-zone="hand:1"]')?.getAttribute('aria-label')).toContain(
-      '12 cards',
+      '۱۲ کارت',
     );
 
     act(() => vi.advanceTimersByTime(1223));
     expect(
       [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-        (button) => button.textContent === 'Flip',
+        (button) => button.textContent === 'رو کردن',
       )?.disabled,
     ).toBe(true);
 
     act(() => vi.advanceTimersByTime(1));
 
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.btn-fat')];
-    expect(buttons.find((button) => button.textContent === 'Flip')?.disabled).toBe(false);
-    expect(buttons.find((button) => button.textContent === 'SLAP!')?.disabled).toBe(false);
+    expect(buttons.find((button) => button.textContent === 'رو کردن')?.disabled).toBe(false);
+    expect(buttons.find((button) => button.textContent === 'سیلی!')?.disabled).toBe(false);
   });
 
   it('reveals an explicit flip flight on its way to the center pile', () => {
@@ -192,8 +192,8 @@ describe('RatscrewTableScreen', () => {
       root.render(createElement(RatscrewTableScreen, { view: viewFor(2), fx, fxKey: 'flip' })),
     );
 
-    expect(container.querySelector('[data-fx-cue] [aria-label="5 of hearts"]')).not.toBeNull();
-    expect(container.querySelector('[data-fx-cue] [aria-label="Face-down card"]')).toBeNull();
+    expect(container.querySelector('[data-fx-cue] [aria-label="۵ دل"]')).not.toBeNull();
+    expect(container.querySelector('[data-fx-cue] [aria-label="کارت پشت‌رو"]')).toBeNull();
     expect(
       container
         .querySelector('[data-fx-cue] [data-card-chassis]')
@@ -237,8 +237,8 @@ describe('RatscrewTableScreen', () => {
     );
 
     const impact = container.querySelector('[data-slap-impact]');
-    expect(impact?.getAttribute('aria-label')).toBe('You slapped the double and won the pile');
-    expect(impact?.textContent).toContain('YOU SLAP!');
+    expect(impact?.getAttribute('aria-label')).toBe('شما با سیلی روی جفت، دسته را بردید');
+    expect(impact?.textContent).toContain('شما سیلی!');
     expect(impact?.querySelector(`.${ratscrewStyles.slapPalm}`)).not.toBeNull();
     const scoopedCards = [
       ...impact!.querySelectorAll('[data-slap-impact-card] [data-card-chassis]'),
@@ -249,7 +249,7 @@ describe('RatscrewTableScreen', () => {
     );
     expect(
       container
-        .querySelector('section[aria-label="Rat Screw table"]')
+        .querySelector('section[aria-label="میز رات‌اسکرو (سیلی)"]')
         ?.classList.contains(ratscrewStyles.tableSlapped!),
     ).toBe(true);
   });

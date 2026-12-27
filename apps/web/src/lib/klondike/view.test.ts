@@ -46,7 +46,7 @@ describe('Klondike table selection', () => {
 });
 
 describe('Klondike hint copy', () => {
-  it('shows the spoken reason without zone ids', () => {
+  it('describes the public move in Persian without exposing zone ids', () => {
     const table = view([]);
     expect(
       describeHint(
@@ -56,7 +56,7 @@ describe('Klondike hint copy', () => {
         },
         table,
       ),
-    ).toBe('Move the King of diamonds to an empty column to turn a hidden card.');
+    ).toBe('شاه خشت را از ستون ۱ میز به ستون ۲ میز ببرید.');
     expect(describeHint(null, table)).toBeNull();
   });
 });

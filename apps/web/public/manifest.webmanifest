@@ -1,15 +1,15 @@
 {
-  "name": "parlour — cozy card games",
-  "short_name": "parlour",
-  "description": "Pull up a chair for beautifully animated card games with friends or offline against bots.",
+  "name": "پارلور · بازی‌های ورق",
+  "short_name": "پارلور",
+  "description": "با دوستان یا آفلاین با بات‌ها ورق بازی کنید.",
   "id": "/",
   "scope": "/",
   "start_url": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "lang": "en-CA",
-  "dir": "ltr",
+  "lang": "fa-IR",
+  "dir": "rtl",
   "background_color": "#152833",
   "theme_color": "#152833",
   "categories": ["games", "entertainment"],
@@ -18,16 +18,16 @@
   },
   "shortcuts": [
     {
-      "name": "Choose a game",
-      "short_name": "Games",
-      "description": "Browse the parlour game shelf",
+      "name": "انتخاب بازی",
+      "short_name": "بازی‌ها",
+      "description": "قفسهٔ بازی‌های پارلور را ببینید",
       "url": "/games/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Join a table",
-      "short_name": "Join",
-      "description": "Enter a friend's room code",
+      "name": "پیوستن به میز",
+      "short_name": "پیوستن",
+      "description": "کد اتاق دوستتان را وارد کنید",
       "url": "/join/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }

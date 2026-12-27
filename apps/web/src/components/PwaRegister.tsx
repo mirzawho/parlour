@@ -172,7 +172,7 @@ export function PwaRegister() {
     <aside
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed left-[max(0.75rem,env(safe-area-inset-left))] top-[max(0.75rem,env(safe-area-inset-top))] z-[80] flex w-[min(calc(100vw-5.5rem),30rem)] flex-col gap-2"
+      className="pointer-events-none fixed start-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-[80] flex w-[min(calc(100vw-5.5rem),30rem)] flex-col gap-2"
     >
       {!online ? (
         <div

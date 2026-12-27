@@ -125,10 +125,7 @@ export function ScopaTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')}>
           <span className={styles.stock}>
             {t('table.stock')} <b>{view.stockCount}</b>
           </span>
@@ -201,8 +198,8 @@ export function ScopaTableScreen({
                 {options.length === 1
                   ? options[0]!.pose
                     ? t('table.nothingMatches')
-                    : 'One capture available.'
-                  : `${options.length} ways to play it.`}
+                    : t('table.oneCapture')
+                  : t('table.captureOptions', { count: options.length })}
               </p>
               <div className={styles.chooserButtons}>
                 {options.map((option) => (

@@ -18,7 +18,7 @@ import styles from '@/styles/table.module.css';
  * clock tick; the release is the turn-ready chime. Calm-motion players skip
  * it entirely — a full-screen numeral is exactly what they turned off.
  */
-const STEPS = ['3', '2', '1', 'Deal!'] as const;
+const STEPS = ['3', '2', '1', 'پخش!'] as const;
 /** Three beats fill the opening-fx hold exactly, so "Deal!" lands on card one. */
 const BEAT_MS = OPENING_COUNTDOWN_LEAD_MS / 3;
 const RELEASE_MS = 700;

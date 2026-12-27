@@ -125,10 +125,7 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
         menu={menu}
         hud={
           <section className={styles.hudCluster}>
-            <TableTitlePill
-              eyebrow={game.name}
-              status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
-            />
+            <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />
             <TeamScores view={view} />
           </section>
         }
@@ -145,10 +142,10 @@ export function EuchreTableScreen(props: EuchreTableScreenProps) {
           {view.alone && (
             <p className={styles.partnerNote}>
               {view.caller === view.localSeat
-                ? 'You are playing this hand alone'
+                ? t('table.alone')
                 : partner && view.sittingOut === partner.seat
-                  ? `${partner.name} is playing alone`
-                  : 'A lone hand is running'}
+                  ? t('table.partnerAlone', { name: partner.name })
+                  : t('table.loneHand')}
             </p>
           )}
           {view.players.map((player) => (
@@ -229,7 +226,7 @@ function TeamScores({ view }: { view: EuchreTableView }) {
         >
           <strong>{team.score}</strong>
           <small aria-hidden="true">
-            {t(teamLabelKey(team.label))} · {team.tricks} trick{team.tricks === 1 ? '' : 's'}
+            {t(teamLabelKey(team.label))} · {t.count('table.trickCount', team.tricks)}
           </small>
         </span>
       ))}

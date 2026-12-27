@@ -48,17 +48,17 @@ describe('PwaInstall', () => {
     await renderInstall();
 
     const install = container.querySelector<HTMLButtonElement>('[data-testid="pwa-install"]');
-    expect(install?.textContent).toContain('Add to Home Screen');
+    expect(install?.textContent).toContain('افزودن به صفحهٔ اصلی');
 
     act(() => install?.click());
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Tap Share in your browser toolbar',
+      'در نوار ابزار مرورگر، «هم‌رسانی» را بزنید',
     );
 
     const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
     act(() => window.dispatchEvent(tab));
     expect(tab.defaultPrevented).toBe(true);
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Close install instructions');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('بستن راهنمای نصب');
 
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -76,7 +76,7 @@ describe('PwaInstall', () => {
 
     act(() => window.dispatchEvent(installEvent));
     const install = container.querySelector<HTMLButtonElement>('[data-testid="pwa-install"]');
-    expect(install?.textContent).toContain('Install app');
+    expect(install?.textContent).toContain('نصب برنامه');
 
     await act(async () => install?.click());
     expect(prompt).toHaveBeenCalledOnce();

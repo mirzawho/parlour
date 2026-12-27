@@ -1,7 +1,7 @@
 'use client';
 
 import type { MultiplayerSecurity } from '@/app/_multiplayer/roomSession';
-import { LOCALE_META, useT, type MessageKey, type Translator } from '@/lib/i18n';
+import { PERSIAN_TAG, useT, type MessageKey, type Translator } from '@/lib/i18n';
 
 /**
  * What the room guarantees, stated plainly — and never asked as a question.
@@ -32,7 +32,7 @@ import { LOCALE_META, useT, type MessageKey, type Translator } from '@/lib/i18n'
  */
 export function SecurityBadge({ security }: { security: MultiplayerSecurity }) {
   const t = useT();
-  const recovered = new Intl.ListFormat(LOCALE_META[t.locale].tag, {
+  const recovered = new Intl.ListFormat(PERSIAN_TAG, {
     style: 'long',
     type: 'conjunction',
   }).format(security.recoveredSeats.map((seat) => t('security.seat', { seat: seat + 1 })));
@@ -77,5 +77,5 @@ function localizedPause(paused: string, t: Translator): string {
   if (paused === 'Waiting for more players before the round can continue.') {
     return t('security.waitingPlayers');
   }
-  return paused;
+  return t('table.waitingForTable');
 }

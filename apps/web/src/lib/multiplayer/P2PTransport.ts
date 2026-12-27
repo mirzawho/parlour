@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n';
 import {
   createRoomCode,
   resolveRoomShareOrigin,
@@ -159,7 +160,7 @@ export class P2PTransport implements Transport {
     this.profileId = options.profileId;
     this.profile = {
       profileId: options.profileId,
-      name: options.profileName?.trim().slice(0, 32) || 'Player',
+      name: options.profileName?.trim().slice(0, 32) || translate('common.player'),
       avatarId: options.profileAvatarId?.trim().slice(0, 128) || 'ember',
     };
     this.signaling = options.signaling ?? new NostrSignaling();
@@ -1300,7 +1301,7 @@ export class P2PTransport implements Transport {
     return (
       this.profiles.get(peerId) ?? {
         profileId,
-        name: 'Friend',
+        name: translate('common.friend'),
         avatarId: 'cobalt',
       }
     );

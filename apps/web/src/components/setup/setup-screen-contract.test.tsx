@@ -1,7 +1,7 @@
 import { act, createElement, type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useLocaleStore } from '@/stores/locale';
+
 import modeStyles from '@/styles/modes.module.css';
 import BlitzSetupPage from '@/app/play/page';
 import CribbageSetupPage from '@/app/cribbage/page';
@@ -85,7 +85,6 @@ describe('setup screen contract across every shipped game', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
-    useLocaleStore.setState({ locale: 'en', chosen: false });
   });
 
   const render = (Page: ComponentType) => act(() => root.render(createElement(Page)));
@@ -137,18 +136,16 @@ describe('setup screen contract across every shipped game', () => {
   });
 
   it('overlays the player language on the mode tiles, not just the shelf', () => {
-    useLocaleStore.setState({ locale: 'es', chosen: true });
-
     render(BlitzSetupPage);
-    expect(container.textContent).toContain('Clásico');
-    expect(container.textContent).toContain('elige tu modo');
-    expect(container.querySelector('a[href="/games"]')?.textContent).toBe('← Juegos');
+    expect(container.textContent).toContain('کلاسیک');
+    expect(container.textContent).toContain('حالت');
+    expect(container.querySelector('a[href="/games"]')?.textContent).toBe('→ بازی‌ها');
 
     act(() => root.unmount());
     root = createRoot(container);
     render(SpadesSetupPage);
-    expect(container.textContent).toContain('Rápida');
-    expect(container.textContent).toContain('Bazas limpias');
+    expect(container.textContent).toContain('سریع');
+    expect(container.textContent).toContain('دفتر پاک');
     expect(container.textContent).not.toContain('Clean Books');
   });
 
@@ -183,13 +180,13 @@ describe('setup screen contract across every shipped game', () => {
     render(Page);
 
     const copy = container.textContent ?? '';
-    expect(copy).toContain('Play solo');
-    expect(copy).toContain('Create friend room');
-    expect(copy).toContain('Join with a code');
-    expect(copy).not.toContain('Deal me in');
+    expect(copy).toContain('بازی تنهایی');
+    expect(copy).toContain('ساخت اتاق دوستان');
+    expect(copy).toContain('پیوستن با کد');
+    expect(copy).not.toContain('من را هم وارد کن');
     expect(copy).not.toContain('Create Room');
     expect(copy).not.toContain('Join Room');
-    expect(copy).not.toContain('Start solo match');
+    expect(copy).not.toContain('شروع مسابقهٔ تنهایی');
   });
 
   /**

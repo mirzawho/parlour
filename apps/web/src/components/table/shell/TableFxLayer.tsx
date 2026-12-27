@@ -66,7 +66,7 @@ export function TableFxLayer({
 
   return (
     <div className={styles.fxLayer} aria-hidden="true" data-presentation={presentation}>
-      {planned.error && <div className={styles.fxError}>Animation skipped: {planned.error}</div>}
+      {planned.error && <div className={styles.fxError}>{t('table.fxSkipped')}</div>}
       {planned.cues.map((cue) => (
         <Fragment key={`${fxKey}:${cue.id}`}>{renderCue(cue)}</Fragment>
       ))}

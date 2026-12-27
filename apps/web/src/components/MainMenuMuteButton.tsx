@@ -3,10 +3,6 @@
 import { useT } from '@/lib/i18n';
 import { useAudioManager, useAudioStore } from '@/stores/audio';
 
-/**
- * Positioning lives on the {@link MainMenuChrome} cluster rather than here, so
- * the language button can sit beside this one instead of over it.
- */
 export function MainMenuMuteButton() {
   const t = useT();
   useAudioManager();

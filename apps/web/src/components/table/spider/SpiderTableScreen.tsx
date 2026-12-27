@@ -10,7 +10,7 @@ import {
   type SetStateAction,
 } from 'react';
 import type { FxEvent } from '@parlour/engine';
-import { FOUNDATION_SLOTS, spiderCatalog } from '@parlour/game-spider';
+import { FOUNDATION_SLOTS } from '@parlour/game-spider';
 import { PlayingCard } from '@/components/table/PlayingCard';
 import { useT } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
@@ -179,9 +179,6 @@ function ReadySpiderTable({
   const hintTarget = showHint && view.hint ? targetOfMove(view.hint.move) : null;
   const runHeads = useMemo(() => movableRunHeads(view), [view]);
   const ready = !busy && !deal.dealing && view.stage === 'playing';
-  const suitLabel =
-    view.suitCount === 1 ? 'one suit' : view.suitCount === 4 ? 'four suits' : 'two suits';
-
   const actOnTarget = (target: SpiderZone): boolean => {
     if (!selection || !ready) return false;
     const move = moveForTarget(view, selection, target);
@@ -209,24 +206,14 @@ function ReadySpiderTable({
       dealState={deal.sequence ? (deal.dealing ? 'dealing' : 'complete') : undefined}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={
-            t.locale === 'en'
-              ? view.mode === 'daily'
-                ? `Daily · ${view.dailyKey}`
-                : `${view.mode} · ${suitLabel}`
-              : t('table.inPlay')
-          }
-          className={styles.titlePill}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} className={styles.titlePill}>
           <span className={styles.metrics}>
             <b>{view.moves}</b> {t('table.moves')} · <b>{formatTime(elapsedMs)}</b>
           </span>
         </TableTitlePill>
       }
       howToPlay={{
-        doc: spiderCatalog.howToPlay,
+        doc: game.howToPlay,
         title: game.name,
         subtitle: game.subtitle,
       }}

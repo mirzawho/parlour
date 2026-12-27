@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for klondike. Untranslated fields fall back to the pack's English. */
+/** Persian copy for klondike. */
 export const klondikeFa: GameCopy = {
   name: 'کلوندایک',
   subtitle: 'سولیتر کلاسیک',

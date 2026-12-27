@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo } from 'react';
 import type { FxEvent } from '@parlour/engine';
-import { useT, type MessageKey, type Translator } from '@/lib/i18n';
+import { useT, type Translator } from '@/lib/i18n';
 import { useTableAnnouncer } from './TableShell';
 
-export type SolitaireNarrationGame =
-  'klondike' | 'freecell' | 'spider' | 'pyramid' | 'golf' | 'tripeaks';
+import { cardName, zoneName, type SolitaireNarrationGame } from '@/lib/i18n/solitaire';
+export type { SolitaireNarrationGame } from '@/lib/i18n/solitaire';
 
 /** Summarises one solitaire action instead of reading every card flight. */
 export function useSolitaireNarration(
@@ -129,71 +129,6 @@ function movedCards(
   return cards.length === 1
     ? t('solitaire.narration.moved', { card: cardName(cards[0]!, t), ...zones })
     : t('solitaire.narration.movedRun', { count: cards.length, ...zones });
-}
-
-const SUIT_KEYS: Readonly<Record<string, MessageKey>> = {
-  S: 'solitaire.suit.spades',
-  H: 'solitaire.suit.hearts',
-  D: 'solitaire.suit.diamonds',
-  C: 'solitaire.suit.clubs',
-};
-
-const SUIT_IDS: Readonly<Record<string, string>> = {
-  spades: 'S',
-  hearts: 'H',
-  diamonds: 'D',
-  clubs: 'C',
-};
-
-const RANK_KEYS: Readonly<Record<number, MessageKey>> = {
-  1: 'solitaire.rank.ace',
-  11: 'solitaire.rank.jack',
-  12: 'solitaire.rank.queen',
-  13: 'solitaire.rank.king',
-};
-
-function cardName(card: string, t: Translator): string {
-  const match = /^([SHDC])(\d{1,2})[a-z]?$/.exec(card);
-  if (!match) return t('narration.card');
-  const rank = Number(match[2]);
-  const suitKey = SUIT_KEYS[match[1]!];
-  if (!suitKey || rank < 1 || rank > 13) return t('narration.card');
-  return t('solitaire.card', {
-    rank: RANK_KEYS[rank] ? t(RANK_KEYS[rank]) : rank,
-    suit: t(suitKey),
-  });
-}
-
-function zoneName(game: SolitaireNarrationGame, zone: string, t: Translator): string {
-  if (zone === 'stock') return t('solitaire.zone.stock');
-  if (zone === 'waste') {
-    return t(game === 'golf' ? 'solitaire.zone.hole' : 'solitaire.zone.waste');
-  }
-  if (zone === 'hole') return t('solitaire.zone.hole');
-
-  const tableau = /^tableau:(\d+)$/.exec(zone);
-  if (tableau) return t('solitaire.zone.tableau', { column: Number(tableau[1]) + 1 });
-
-  const foundation = /^foundation:(.+)$/.exec(zone);
-  if (foundation) {
-    const suit = foundation[1];
-    const suitKey = suit ? SUIT_KEYS[SUIT_IDS[suit] ?? ''] : undefined;
-    return suitKey
-      ? t('solitaire.zone.suitFoundation', { suit: t(suitKey) })
-      : t('solitaire.zone.foundation', { foundation: Number(suit) + 1 });
-  }
-
-  const cell = /^cell:(\d+)$/.exec(zone);
-  if (cell) return t('solitaire.zone.cell', { cell: Number(cell[1]) + 1 });
-
-  const pyramid = /^pyramid:(\d+):(\d+)$/.exec(zone);
-  if (pyramid) {
-    return t('solitaire.zone.pyramid', {
-      row: Number(pyramid[1]) + 1,
-      card: Number(pyramid[2]) + 1,
-    });
-  }
-  return t('solitaire.zone.table');
 }
 
 function record(value: unknown): Record<string, unknown> | null {

@@ -31,7 +31,7 @@ export const WILD_DROP_EFFECTS: DropEffectPack = {
       case 'draw-two':
         return { shape: 'sparks', color: tint, intensity: 0.85, glyph: '+2' };
       case 'discard-all':
-        return { shape: 'shockwave', color: tint, intensity: 1, glyph: 'ALL' };
+        return { shape: 'shockwave', color: tint, intensity: 1, glyph: 'همه' };
       case 'wild-draw-four':
         return { shape: 'sparks', color: WILD_TINT, intensity: 1, glyph: '+4' };
       case 'wild':

@@ -1,8 +1,9 @@
 'use client';
 
+import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useRef, type CSSProperties } from 'react';
 import { orderedHand, type FxEvent } from '@parlour/engine';
-import { blitzCatalog, blitzHowToPlay } from '@parlour/game-blitz';
+import { blitzCatalog } from '@parlour/game-blitz';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
 import { BLITZ_SFX_PACK } from '@/lib/audio/sfx';
@@ -86,6 +87,7 @@ export type TableScreenProps = {
 
 export function TableScreen(props: TableScreenProps) {
   const t = useT();
+  const game = useLocalizedGame('blitz');
   const { view, error } = props;
   const rootRef = useRef<HTMLElement>(null);
   const menu = useTableMenu(props.onQuit);
@@ -127,14 +129,9 @@ export function TableScreen(props: TableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={
-          <TableTitlePill
-            eyebrow={t('table.blitzName')}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-          />
-        }
+        hud={<TableTitlePill eyebrow={t('table.blitzName')} status={t('table.inPlay')} />}
         howToPlay={{
-          doc: blitzHowToPlay,
+          doc: game.howToPlay,
           title: t('table.blitzName'),
           subtitle: t('table.blitzSubtitle'),
         }}

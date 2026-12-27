@@ -1,3 +1,15 @@
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-display: 'Vazirmatn';
+  --font-body: 'Vazirmatn';
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -267,27 +279,4 @@ html.reduce-motion *::after {
 /* Table controls own the scarce mobile edges; playback continues without the global transport pill. */
 body:has([data-table-screen]) [data-testid='music-player'] {
   display: none;
-}
-
-/*
- * Persian type. Unlayered so it outranks the Tailwind utility layer: the Latin
- * display face has no Persian glyphs, `font-display` would pull it back in, and
- * Latin tracking breaks the cursive joins Persian relies on. Vazirmatn also
- * carries Latin glyphs, so the room codes and URLs inside a Persian UI keep
- * their conventional shape.
- */
-html[lang='fa-IR'] body,
-html[lang='fa-IR'] button,
-html[lang='fa-IR'] .font-display,
-html[lang='fa-IR'] .font-sans {
-  font-family: var(--font-persian), var(--font-body), sans-serif;
-}
-
-/*
- * Reset inherited tracking on prose only. Utility classes still win where a
- * technical value deliberately asks for wide tracking (the room-code heading),
- * which a blanket `* { letter-spacing: normal }` used to strip.
- */
-html[lang='fa-IR'] body {
-  letter-spacing: normal;
 }

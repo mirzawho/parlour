@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for cribbage. Untranslated fields fall back to the pack's English. */
+/** Persian copy for cribbage. */
 export const cribbageFa: GameCopy = {
   name: 'کریبیج (Cribbage)',
   subtitle: 'مسابقهٔ میخ‌کوبی',

@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for ratscrew. Untranslated fields fall back to the pack's English. */
+/** Persian copy for ratscrew. */
 export const ratscrewFa: GameCopy = {
   name: 'رات‌اسکرو (سیلی)',
   subtitle: 'بازیِ سیلی‌زدن',

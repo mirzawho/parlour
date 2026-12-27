@@ -1,206 +1,50 @@
 import { describe, expect, it } from 'vitest';
-import { interpolate, interpolateParts, translatorFor } from './index';
-import { LOCALES, LOCALE_META, preferredLocale, isLocale, type Locale } from './locales';
-import { en, type MessageKey, type Messages } from './messages/en';
-import { es } from './messages/es';
-import { fa } from './messages/fa';
-import { fr } from './messages/fr';
-import { pt } from './messages/pt';
-import { zh } from './messages/zh';
+import { interpolate, interpolateParts, translate, PERSIAN_TAG } from './index';
+import { fa, type MessageKey } from './messages/fa';
 import { ALL_ROOM_GAMES } from '@/lib/rooms/gameRegistry';
 
-const CATALOGUES: Readonly<Record<Locale, Messages>> = { en, es, fa, fr, pt, zh };
-const PLACEHOLDER = /\{(\w+)\}/g;
-
-function placeholdersOf(template: string): string[] {
-  return [...template.matchAll(PLACEHOLDER)].map((match) => match[1] as string).sort();
-}
-
-describe('catalogue completeness', () => {
-  // The type system already refuses an incomplete locale. This is the runtime
-  // half of the same promise: a key present but left as the English string is
-  // something the compiler cannot see and a player very much can.
-  it.each(LOCALES)('%s has every key English has', (locale) => {
-    const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-    const missing = Object.keys(en).filter((key) => !(key in catalogue));
-    expect(missing).toEqual([]);
+describe('Persian catalogue', () => {
+  it('keeps the complete message and placeholder contract', () => {
+    const signatures = Object.entries(fa).map(([key, text]) => {
+      const fields = [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+      return [key, ...fields].join(' ');
+    });
+    expect(signatures.sort().join('\n')).toMatchSnapshot();
   });
 
-  it.each(LOCALES)('%s has no keys English does not', (locale) => {
-    const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-    const extra = Object.keys(catalogue).filter((key) => !(key in en));
-    expect(extra).toEqual([]);
+  it('contains no blank or untranslated player-facing strings', () => {
+    const untranslated = Object.entries(fa).filter(
+      ([, text]) => !text.trim() || /[a-z]{3,}/i.test(text.replace(/\{\w+\}/g, '')),
+    );
+    expect(untranslated).toEqual([]);
   });
 
-  /**
-   * Words that are the same in English and the target language — a brand, a
-   * loanword, a number. Everything else has to differ, which is what stops a
-   * catalogue that was stubbed from English being mistaken for a finished one.
-   */
-  const SHARED_WITH_ENGLISH: Readonly<Record<string, readonly string[]>> = {
-    es: [
-      'Casino',
-      'Blitz',
-      'Blitzes',
-      '{action} {card}',
-      'all in',
-      'pts',
-      '{points} pts',
-      '{hand} · {wins}',
-      '{direction}',
-      '{cards} · {points} pts',
-    ],
-    fa: ['{action} {card}', '{hand} · {wins}', '{direction}'],
-    fr: [
-      'Casino',
-      'Blitz',
-      'Profile',
-      'Options',
-      '{action} {card}',
-      'pts',
-      '{points} pts',
-      'Scores',
-      'Blinds',
-      'Tableau',
-      '{points} points',
-      '+1 point',
-      '−{points} points',
-      '{hand} · {wins}',
-      '{direction}',
-      '{cards} · {points} pts',
-      'Score {score}',
-    ],
-    pt: [
-      'Casino',
-      'Blitz',
-      'Blitz!',
-      'BLITZ!',
-      '{action} {card}',
-      'pts',
-      '{points} pts',
-      'Muggins!',
-      'Blinds',
-      'EUCHRED!',
-      'MARCH!',
-      'scopa!',
-      '{hand} · {wins}',
-      '{direction}',
-      '{cards} · {points} pts',
-    ],
-    zh: ['{action} {card}', '{hand} · {wins}', '{direction}'],
-  };
-
-  it.each(LOCALES.filter((locale) => locale !== 'en'))(
-    '%s is actually translated, not copied from English',
-    (locale) => {
-      const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-      const shared = new Set(SHARED_WITH_ENGLISH[locale] ?? []);
-      const untranslated = Object.entries(en)
-        .filter(([key, english]) => {
-          if (shared.has(english)) return false;
-          // Very short strings can legitimately coincide; a sentence cannot.
-          if (english.trim().length < 6) return false;
-          return catalogue[key] === english;
-        })
-        .map(([key]) => key);
-      expect(untranslated).toEqual([]);
-    },
-  );
-
-  it.each(LOCALES.filter((locale) => locale !== 'en'))(
-    '%s translates every live table-chrome message',
-    (locale) => {
-      const catalogue = CATALOGUES[locale] as unknown as Record<MessageKey, string>;
-      const liveKeys = (Object.keys(en) as MessageKey[]).filter(
-        (key) =>
-          key.startsWith('tableMenu.') ||
-          key.startsWith('security.') ||
-          key.startsWith('narration.') ||
-          key.startsWith('solitaire.') ||
-          key.startsWith('pwa.') ||
-          key === 'room.share' ||
-          key === 'room.shareFailed' ||
-          key === 'room.bot',
-      );
-      const sharedTerms = new Set<MessageKey>(
-        locale === 'es' || locale === 'fr' || locale === 'pt' ? ['room.bot'] : [],
-      );
-      if (locale === 'fr') sharedTerms.add('solitaire.tableau');
-      const untranslated = liveKeys.filter(
-        (key) => !sharedTerms.has(key) && catalogue[key] === en[key],
-      );
-      expect(untranslated).toEqual([]);
-    },
-  );
-
-  it.each(LOCALES)('%s has no empty messages', (locale) => {
-    const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-    const blank = Object.entries(catalogue)
-      .filter(([, value]) => value.trim().length === 0)
-      .map(([key]) => key);
-    expect(blank).toEqual([]);
-  });
-
-  /**
-   * Veil runs in every room now, so no game refuses it and nothing explains it
-   * to a player. The concept used to reach the catalogues as a per-game reason
-   * — and Scopa's survived in five languages for months after its pack grew
-   * real support, telling players about a limitation the game no longer had.
-   * A translation nobody can reach is exactly how that happens twice.
-   */
-  it('carries no refusal copy, because no game refuses Veil', () => {
-    for (const locale of LOCALES) {
-      const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-      const refusals = Object.keys(catalogue).filter((key) => key.startsWith('security.refusal'));
-      expect(refusals).toEqual([]);
+  it('pairs each singular and plural form with the same placeholders', () => {
+    const keys = Object.keys(fa) as MessageKey[];
+    const forms = keys.filter((key) => /_(one|other)$/.test(key));
+    expect(forms.length).toBeGreaterThan(0);
+    for (const key of forms) {
+      const other = key.replace(/_(one|other)$/, (_, form) =>
+        form === 'one' ? '_other' : '_one',
+      ) as MessageKey;
+      expect(fa[other], key).toBeTruthy();
+      const names = (value: string) => value.match(/\{\w+\}/g)?.sort();
+      expect(names(fa[key]), key).toEqual(names(fa[other]));
     }
+  });
+
+  it('carries no refusal copy because every room supports Veil', () => {
+    expect(Object.keys(fa).filter((key) => key.startsWith('security.refusal'))).toEqual([]);
     expect(ALL_ROOM_GAMES.every((game) => game.veilSupport() !== null)).toBe(true);
   });
 
-  /**
-   * A translation that drops `{code}` renders a sentence with a hole in it, and
-   * one that invents `{name}` renders the braces verbatim. Neither is a type
-   * error, so both are checked here.
-   */
-  it.each(LOCALES.filter((locale) => locale !== 'en'))(
-    '%s uses exactly the placeholders English does',
-    (locale) => {
-      const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-      const mismatched = Object.entries(en)
-        .filter(([key, english]) => {
-          const translated = catalogue[key] ?? '';
-          return placeholdersOf(english).join() !== placeholdersOf(translated).join();
-        })
-        .map(([key]) => key);
-      expect(mismatched).toEqual([]);
-    },
-  );
-
-  it('gives every plural key both an _one and an _other form in every locale', () => {
-    const pluralBases = new Set(
-      Object.keys(en)
-        .filter((key) => key.endsWith('_other'))
-        .map((key) => key.slice(0, -'_other'.length)),
-    );
-    expect(pluralBases.size).toBeGreaterThan(0);
-    for (const locale of LOCALES) {
-      const catalogue = CATALOGUES[locale] as unknown as Record<string, string>;
-      for (const base of pluralBases) {
-        expect(catalogue[`${base}_one`], `${locale}:${base}_one`).toBeTruthy();
-        expect(catalogue[`${base}_other`], `${locale}:${base}_other`).toBeTruthy();
-      }
-    }
-  });
-
-  it('lists metadata for every locale it offers', () => {
-    for (const locale of LOCALES) {
-      const meta = LOCALE_META[locale];
-      expect(meta.id).toBe(locale);
-      expect(meta.nativeName.length).toBeGreaterThan(0);
-      // Short enough for the compact button, in whatever script its readers use.
-      expect(meta.short.length).toBeGreaterThan(0);
-      expect(meta.short.length).toBeLessThanOrEqual(3);
-    }
+  it('formats Persian numbers and uses the Persian plural rules', () => {
+    expect(PERSIAN_TAG).toBe('fa-IR');
+    expect(translate('home.play')).toBe('بازی');
+    expect(translate.count('setup.seatCount', 0)).toBe('۰ صندلی');
+    expect(translate.count('setup.seatCount', 1)).toBe('۱ صندلی');
+    expect(translate.count('setup.seatCount', 4)).toBe('۴ صندلی');
+    expect(translate('room.shareText', { code: 'A4BC' })).toBe('اتاق A4BC');
   });
 });
 
@@ -238,64 +82,5 @@ describe('interpolateParts', () => {
       1,
       '.',
     ]);
-  });
-});
-
-describe('translatorFor', () => {
-  it('reads the requested locale', () => {
-    expect(translatorFor('es')('home.play')).toBe('Jugar');
-    expect(translatorFor('en')('home.play')).toBe('Play');
-  });
-
-  it('picks the plural form the locale asks for', () => {
-    const t = translatorFor('es');
-    expect(t.count('setup.seatCount', 1)).toBe('1 silla');
-    expect(t.count('setup.seatCount', 4)).toBe('4 sillas');
-    expect(t.count('setup.seatCount', 0)).toBe('0 sillas');
-  });
-
-  it('uses Persian plural rules for zero, one and many', () => {
-    const t = translatorFor('fa');
-    expect(t.count('setup.seatCount', 0)).toBe('۰ صندلی');
-    expect(t.count('setup.seatCount', 1)).toBe('۱ صندلی');
-    expect(t.count('setup.seatCount', 4)).toBe('۴ صندلی');
-  });
-
-  it('falls back to English for a locale it does not carry', () => {
-    // Not reachable through the typed API; this is the guard for a persisted
-    // locale from a build that offered a language this one no longer does.
-    const t = translatorFor('de' as never);
-    expect(t('home.play')).toBe('Play');
-  });
-});
-
-describe('preferredLocale', () => {
-  it('matches on the primary subtag so regional Spanish still lands on Spanish', () => {
-    expect(preferredLocale(['es-419'])).toBe('es');
-    expect(preferredLocale(['es-MX', 'en-US'])).toBe('es');
-  });
-
-  it('takes the first language it actually offers', () => {
-    expect(preferredLocale(['sv', 'da', 'fr'])).toBe('fr');
-  });
-
-  it('lands a Persian browser on Persian, including regional tags', () => {
-    expect(preferredLocale(['fa-IR'])).toBe('fa');
-    expect(preferredLocale(['fa'])).toBe('fa');
-    expect(preferredLocale(['fa-AF'])).toBe('fa');
-  });
-
-  it('falls back when nothing matches', () => {
-    expect(preferredLocale(['sv', 'da'])).toBe('en');
-    expect(preferredLocale(undefined)).toBe('en');
-  });
-});
-
-describe('isLocale', () => {
-  it('accepts what the app offers and nothing else', () => {
-    expect(isLocale('es')).toBe(true);
-    expect(isLocale('fa')).toBe(true);
-    expect(isLocale('de')).toBe(false);
-    expect(isLocale(null)).toBe(false);
   });
 });

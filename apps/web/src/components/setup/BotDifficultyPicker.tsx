@@ -3,14 +3,6 @@
 import { useT, type MessageKey } from '@/lib/i18n';
 import type { BotTier } from '@/stores/setup';
 
-/**
- * The tiers, keyed rather than labelled.
- *
- * The label used to live on this constant, which meant it was resolved once at
- * module load — before any language was known, and never again. Holding the
- * message key instead lets the component read the label at render time, which
- * is the only moment the player's language is a fact.
- */
 export const BOT_DIFFICULTIES: readonly { tier: BotTier; labelKey: MessageKey }[] = [
   { tier: 1, labelKey: 'setup.easy' },
   { tier: 2, labelKey: 'setup.medium' },

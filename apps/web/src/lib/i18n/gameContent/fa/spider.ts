@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for spider. Untranslated fields fall back to the pack's English. */
+/** Persian copy for spider. */
 export const spiderFa: GameCopy = {
   name: 'اسپایدر',
   subtitle: 'سولیترِ دو دسته',

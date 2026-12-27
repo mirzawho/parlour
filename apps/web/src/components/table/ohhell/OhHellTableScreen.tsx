@@ -112,10 +112,7 @@ export function OhHellTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')}>
           <span className={styles.contract} data-testid="ohhell-contract">
             {t('table.bidOf', { bid: view.bidTotal, hand: view.handSize })}
             {view.bidTotal === view.handSize ? (

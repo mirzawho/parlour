@@ -7,7 +7,7 @@ import { knockSuccessRate, winRate, useProfileStore } from '@/stores/profile';
 import { useAudioStore } from '@/stores/audio';
 import type { AudioChannel } from '@/lib/audio/AudioManager';
 import { AvatarBadge } from '@/components/AvatarBadge';
-import { LOCALES, LOCALE_META, useLocale, useT } from '@/lib/i18n';
+import { formatNumber, useT } from '@/lib/i18n';
 import { headToHead, useHistoryStore, type HeadToHead } from '@/stores/history';
 
 export default function ProfilePage() {
@@ -129,9 +129,9 @@ export default function ProfilePage() {
         <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Stat label={t('stats.games')} value={stats.games} />
           <Stat label={t('stats.wins')} value={stats.wins} />
-          <Stat label={t('stats.winRate')} value={`${rate}%`} />
+          <Stat label={t('stats.winRate')} value={`${formatNumber(rate)}٪`} />
           <Stat label={t('stats.blitzes')} value={stats.blitzes} />
-          <Stat label={t('stats.knockSuccess')} value={`${knockRate}%`} />
+          <Stat label={t('stats.knockSuccess')} value={`${formatNumber(knockRate)}٪`} />
           <Stat label={t('stats.bestStreak')} value={stats.bestStreak} />
         </dl>
       </section>
@@ -201,8 +201,6 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      <LanguageSection />
-
       <section aria-label={t('profile.comfortLabel')} className="panel-soft p-5">
         <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
           {t('profile.comfort')}
@@ -218,52 +216,8 @@ export default function ProfilePage() {
   );
 }
 
-/**
- * The language picker in the options menu.
- *
- * The home screen carries a quick switch for the common case; this is where
- * someone goes looking when they have already left the title screen, and it
- * says out loud that the choice is stored on this device rather than synced.
- */
-function LanguageSection() {
-  const t = useT();
-  const { locale, setLocale } = useLocale();
-
-  return (
-    <section aria-label={t('language.heading')} className="panel-soft p-5">
-      <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-        {t('language.heading')}
-      </h2>
-      <p className="mt-1 text-xs text-dusk-200/75">{t('language.hint')}</p>
-      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t('language.label')}>
-        {LOCALES.map((id) => {
-          const meta = LOCALE_META[id];
-          const active = id === locale;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              lang={meta.tag}
-              data-testid={`language-choice-${id}`}
-              onClick={() => setLocale(id)}
-              className={`rounded-pill border-2 px-4 py-2 text-sm font-bold transition-colors ${
-                active
-                  ? 'border-hearth-300 bg-hearth-400/15 text-hearth-50'
-                  : 'border-dusk-700/60 text-dusk-100 hover:text-hearth-200'
-              }`}
-            >
-              {meta.nativeName}
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 function Standing({ standing }: { standing: HeadToHead }) {
+  const t = useT();
   const decided = standing.wins + standing.losses;
   const rate = decided === 0 ? 0 : Math.round((standing.wins / decided) * 100);
   return (
@@ -271,16 +225,23 @@ function Standing({ standing }: { standing: HeadToHead }) {
       <AvatarBadge avatarId={standing.avatarId} size={44} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate font-display font-bold text-hearth-50">{standing.name}</span>
+          <span className="truncate font-display font-bold text-hearth-50">
+            <bdi>{standing.name}</bdi>
+          </span>
           <span className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-dusk-300">
-            {standing.kind === 'friend' ? 'friend' : 'house bot'}
+            {t(standing.kind === 'friend' ? 'profile.friend' : 'profile.houseBot')}
           </span>
         </div>
         <p className="mt-0.5 text-sm font-bold text-dusk-100">
-          {standing.wins} W · {standing.losses} L · {standing.ties} T
+          {t('profile.record', {
+            wins: formatNumber(standing.wins),
+            losses: formatNumber(standing.losses),
+            ties: formatNumber(standing.ties),
+          })}
         </p>
         <p className="text-xs text-dusk-200/75">
-          {standing.games} {standing.games === 1 ? 'match' : 'matches'} · {rate}% head-to-head
+          {t.count('profile.matches', standing.games)} ·{' '}
+          {t('profile.headToHead', { rate: formatNumber(rate) })}
         </p>
       </div>
     </li>
@@ -300,7 +261,8 @@ function AudioControl({
   onVolume: (volume: number) => void;
   onToggle: () => void;
 }) {
-  const label = channel === 'sfx' ? 'Effects' : `${channel[0]!.toUpperCase()}${channel.slice(1)}`;
+  const t = useT();
+  const label = t(`sound.${channel}`);
   return (
     <div className="rounded-chunky border border-dusk-700/40 bg-dusk-950/60 p-3">
       <div className="flex items-center justify-between gap-2">
@@ -311,9 +273,10 @@ function AudioControl({
           type="button"
           onClick={onToggle}
           aria-pressed={muted}
+          aria-label={t('sound.toggle', { label })}
           className="rounded-pill border border-dusk-700 px-2.5 py-1 text-xs font-bold text-dusk-100 hover:text-hearth-200"
         >
-          {muted ? 'Muted' : 'On'}
+          {t(muted ? 'sound.muted' : 'sound.enabled')}
         </button>
       </div>
       <input
@@ -324,7 +287,7 @@ function AudioControl({
         step="0.05"
         value={volume}
         onChange={(event) => onVolume(event.currentTarget.valueAsNumber)}
-        aria-label={`${label} volume`}
+        aria-label={t('sound.volume', { label })}
         className="mt-3 w-full accent-hearth-400"
       />
     </div>
@@ -337,7 +300,9 @@ function Stat({ label, value }: { label: string; value: number | string }) {
       <dt className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-dusk-200">
         {label}
       </dt>
-      <dd className="font-display text-xl font-extrabold text-hearth-100">{value}</dd>
+      <dd className="font-display text-xl font-extrabold text-hearth-100">
+        {typeof value === 'number' ? formatNumber(value) : value}
+      </dd>
     </div>
   );
 }

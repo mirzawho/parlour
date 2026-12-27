@@ -1,3 +1,4 @@
+import { describeHint } from '@/lib/freecell/view';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, createElement } from 'react';
@@ -77,10 +78,10 @@ describe('FreecellTableScreen', () => {
     render(view);
     expect(container.querySelectorAll('[data-zone^="tableau:"]')).toHaveLength(8);
     expect(container.querySelectorAll('[data-testid^="freecell-cell-"]')).toHaveLength(4);
-    expect(container.querySelector('[aria-label="FreeCell table"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="میز فریسل"]')).not.toBeNull();
     expect(container.querySelector('[data-face-down]')).toBeNull();
     expect(container.querySelector('[data-testid="freecell-undo"]')?.textContent).toBe(
-      'Undo · 0 moves',
+      'بازگرداندن · ۰ حرکت',
     );
     expect(textSurface()).toMatchObject({
       game: 'freecell',
@@ -120,8 +121,11 @@ describe('FreecellTableScreen', () => {
     render(view);
     if (!view.hint) return;
     act(() => container.querySelector<HTMLButtonElement>('[data-testid="freecell-hint"]')!.click());
-    expect(container.querySelector('[role="status"]')?.textContent).toContain(view.hint.reason);
-    expect(textSurface().hint).toContain(view.hint.reason);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+      describeHint(view.hint, view)!,
+    );
+    expect(textSurface().hint).toMatch(/[آ-ی]/);
+    expect(textSurface().hint).toContain(describeHint(view.hint, view)!);
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(textSurface().hint).toBeNull();
   });
@@ -206,7 +210,7 @@ describe('FreecellTableScreen', () => {
     expect(container.querySelector('[data-testid="freecell-rotate-notice"]')).toBeNull();
     expect(container.querySelector('[data-testid="freecell-board"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="freecell-win"]')!.textContent).toContain(
-      'Table cleared',
+      'میز پاک شد',
     );
     expect(container.textContent).toContain('01:32');
     expect(textSurface()).toMatchObject({ status: 'won', won: true });

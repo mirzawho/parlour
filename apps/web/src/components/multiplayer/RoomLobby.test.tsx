@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MultiplayerRoomSnapshot, MultiplayerSecurity } from '@/app/_multiplayer/roomSession';
 import { recoveryPolicyFor } from '@/lib/multiplayer/veil';
-import { useLocaleStore } from '@/stores/locale';
+
 import { RoomLobby } from './RoomLobby';
 
 type LobbySnapshot = Pick<
@@ -71,7 +71,6 @@ describe('RoomLobby localisation', () => {
   let root: Root;
 
   beforeEach(() => {
-    useLocaleStore.setState({ locale: 'es', chosen: true });
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) },
@@ -103,20 +102,16 @@ describe('RoomLobby localisation', () => {
       ),
     );
 
-    expect(container.textContent).toContain('Río (bot)');
+    expect(container.textContent).toContain('Río (بات)');
     expect(
-      [...container.querySelectorAll('button')].some(
-        (button) => button.textContent === 'Compartir',
-      ),
+      [...container.querySelectorAll('button')].some((button) => button.textContent === 'هم‌رسانی'),
     ).toBe(true);
 
     const copy = [...container.querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('Copiar enlace'),
+      button.textContent?.includes('کپی پیوند'),
     );
     await act(async () => copy?.click());
-    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
-      'No se pudo abrir la opción de compartir',
-    );
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('هم‌رسانی باز نشد');
   });
 
   /**
@@ -124,7 +119,6 @@ describe('RoomLobby localisation', () => {
    * moderates. A guest cannot do it at all, and a host has to ask.
    */
   it('offers the public listing box to the host only, unticked', () => {
-    useLocaleStore.setState({ locale: 'en', chosen: true });
     const seats = [{ seat: 0, name: 'Luz', avatar: '🔥', bot: false, connected: true }];
 
     act(() =>
@@ -159,14 +153,13 @@ describe('RoomLobby localisation', () => {
       '[data-testid="list-publicly"] input[type="checkbox"]',
     );
     expect(box?.checked).toBe(false);
-    expect(container.textContent).toContain('List this table publicly');
+    expect(container.textContent).toContain('این میز را عمومی کنید');
 
     act(() => box?.click());
     expect(changes).toEqual([true]);
   });
 
   it('says what a listed table is telling strangers', () => {
-    useLocaleStore.setState({ locale: 'en', chosen: true });
     act(() =>
       root.render(
         <RoomLobby
@@ -182,6 +175,6 @@ describe('RoomLobby localisation', () => {
 
     const toggle = container.querySelector('[data-testid="list-publicly"]');
     expect(toggle?.querySelector('input')?.checked).toBe(true);
-    expect(toggle?.textContent).toContain('Listed until the last chair fills');
+    expect(toggle?.textContent).toContain('تا پر شدن آخرین صندلی');
   });
 });

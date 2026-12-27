@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for scopa. Untranslated fields fall back to the pack's English. */
+/** Persian copy for scopa. */
 export const scopaFa: GameCopy = {
   name: 'اسکوپا',
   subtitle: 'بازی ماهی‌گیری',

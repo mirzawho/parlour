@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for spades. Untranslated fields fall back to the pack's English. */
+/** Persian copy for spades. */
 export const spadesFa: GameCopy = {
   name: 'پیک (اسپیدز)',
   subtitle: 'بازی هم‌تیمی',

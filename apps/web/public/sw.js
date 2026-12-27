@@ -114,6 +114,14 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // The HTTP server decodes escaped separators before routing.
+  let pathname;
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    return;
+  }
+  if (pathname === '/api' || pathname.startsWith('/api/')) return;
 
   // Never serve a worker entrypoint.
   //

@@ -2,12 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { orderedHand, type FxEvent } from '@parlour/engine';
-import {
-  WILDPILE_COLORS,
-  wildpileCatalog,
-  wildpileHowToPlay,
-  type WildpileColor,
-} from '@parlour/game-wildpile';
+import { WILDPILE_COLORS, wildpileCatalog, type WildpileColor } from '@parlour/game-wildpile';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAvatar } from '@/lib/avatars';
 import { useT, type MessageKey } from '@/lib/i18n';
@@ -28,6 +23,7 @@ import {
 } from '@/lib/table/deal-presentation';
 import { type FxCue } from '@/lib/table/fx-motion';
 import {
+  COLOR_KEY,
   wildAnnouncements,
   type WildAnnouncement,
   type WildSeatView,
@@ -62,13 +58,6 @@ import { WildCard } from './WildCard';
 import { AvatarBadge } from '@/components/AvatarBadge';
 import tableStyles from '@/styles/table.module.css';
 import wildStyles from '@/styles/wild.module.css';
-
-const COLOR_KEY: Record<WildpileColor, MessageKey> = {
-  red: 'color.red',
-  yellow: 'color.yellow',
-  green: 'color.green',
-  blue: 'color.blue',
-};
 
 const COLOR_SWATCH: Record<WildpileColor, string> = {
   red: '#c94b40',
@@ -195,7 +184,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
   }
 
   if (!view) {
-    return <TableLoadingScreen copy={props.loadingCopy ?? 'Shuffling the pile…'} />;
+    return <TableLoadingScreen copy={props.loadingCopy ?? t('setup.busy.shufflingPile')} />;
   }
 
   const localBusy = (props.busy ?? false) || deal.dealing;
@@ -208,14 +197,11 @@ function WildTableScreenView(props: WildTableScreenProps) {
         menu={menu}
         hud={
           <>
-            <TableTitlePill
-              eyebrow={game.name}
-              status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-            />
+            <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />
             {props.matchEndsAt !== undefined && <MatchClock endsAt={props.matchEndsAt} />}
           </>
         }
-        howToPlay={{ doc: wildpileHowToPlay, title: game.name, subtitle: view.phaseLabel }}
+        howToPlay={{ doc: game.howToPlay, title: game.name, subtitle: game.subtitle }}
       >
         <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="W">
           {view.players.map((player) => (
@@ -307,7 +293,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
                   transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
                   onClick={props.onDraw}
                 >
-                  Take +{view.pendingDraw}
+                  {t('table.takeAmount', { amount: view.pendingDraw })}
                 </motion.button>
               )}
             {view.catchable && view.legal.catchLastCard && !deal.dealing && (
@@ -322,7 +308,7 @@ function WildTableScreenView(props: WildTableScreenProps) {
                 transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
                 onClick={props.onCatchLastCard}
               >
-                Catch {view.catchable.name}!
+                {t('table.catchLast', { name: view.catchable.name })}
               </motion.button>
             )}
             {view.legal.pass && view.drawnCard !== null && !localBusy && (

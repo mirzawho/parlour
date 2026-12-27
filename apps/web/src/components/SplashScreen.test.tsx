@@ -33,7 +33,7 @@ describe('SplashScreen', () => {
     const button = container.querySelector<HTMLButtonElement>(
       '[data-testid="splash-screen-dismiss"]',
     );
-    expect(button?.getAttribute('aria-label')).toBe('Continue to Parlour');
+    expect(button?.getAttribute('aria-label')).toBe('ادامه به پارلور');
 
     act(() => button?.click());
     expect(container.querySelector('[data-testid="splash-screen"]')?.className).toContain(

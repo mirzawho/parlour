@@ -17,7 +17,7 @@ import {
  */
 export const WILD_MUSIC_PACK: MusicPack = {
   id: 'wild',
-  label: 'Wild — Tropical House',
+  label: 'وایلد · هاوس استوایی',
   playlists: {
     campfire: BEACH_PLAYLIST,
     casino: BEACH_PLAYLIST,

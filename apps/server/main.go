@@ -15,12 +15,14 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/mirzawho/parlour/apps/server/internal/catbot"
 	"github.com/mirzawho/parlour/apps/server/internal/users"
 )
 
 type config struct {
 	address  string
 	database string
+	bot      *catbot.Client
 }
 
 func loadConfig() (config, error) {
@@ -35,7 +37,19 @@ func loadConfig() (config, error) {
 	if strings.TrimSpace(path) == "" || path == ":memory:" || strings.HasSuffix(path, string(os.PathSeparator)) || base == "." || base == ".." {
 		return config{}, errors.New("invalid DATABASE_PATH")
 	}
-	return cfg, nil
+	mode := os.Getenv("CAT_BOT_MODE")
+	if mode == "" && os.Getenv("BOT_TOKEN") == "" {
+		return cfg, nil
+	}
+	if mode != "telegram-compatible" {
+		return config{}, errors.New("invalid CAT_BOT_MODE")
+	}
+	origin := os.Getenv("BOT_API_BASE_URL")
+	if origin == "" {
+		origin = "https://cr0.ir"
+	}
+	cfg.bot, err = catbot.New(origin, os.Getenv("BOT_TOKEN"), os.Getenv("MINI_APP_URL"))
+	return cfg, err
 }
 
 func main() {
@@ -58,21 +72,37 @@ func run(ctx context.Context) error {
 		return errors.New("HTTP listen failed")
 	}
 	defer listener.Close()
-	return serve(ctx, listener, cfg.database)
+	return serve(ctx, listener, cfg)
 }
 
-func serve(ctx context.Context, listener net.Listener, path string) error {
-	repo, err := users.Open(ctx, path)
+func serve(ctx context.Context, listener net.Listener, cfg config) error {
+	files, closeFiles, err := webFiles()
+	if err != nil {
+		return errors.New("frontend initialization failed")
+	}
+	defer closeFiles()
+	repo, err := users.Open(ctx, cfg.database)
 	if err != nil {
 		return errors.New("database initialization failed")
 	}
 	mux := http.NewServeMux()
+	mux.Handle("/", frontend(files))
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		io.WriteString(w, "ok\n")
 	})
 	server := &http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
+	botCtx, stopBot := context.WithCancel(ctx)
+	botDone := make(chan struct{})
+	if cfg.bot != nil {
+		go func() {
+			defer close(botDone)
+			cfg.bot.Run(botCtx)
+		}()
+	} else {
+		close(botDone)
+	}
 	slog.Info("HTTP service started")
 	select {
 	case <-done:
@@ -86,6 +116,8 @@ func serve(ctx context.Context, listener net.Listener, path string) error {
 		}
 		<-done
 	}
+	stopBot()
+	<-botDone
 	if repo.Close() != nil {
 		return errors.New("database close failed")
 	}

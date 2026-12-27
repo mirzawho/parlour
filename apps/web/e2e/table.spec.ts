@@ -12,7 +12,7 @@ import { expect, test } from '@playwright/test';
 test('the title screen boots and offers a game', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('play')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'parlour' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'پارلور' })).toBeVisible();
 });
 
 test('the shelf lists the games the registry knows', async ({ page }) => {
@@ -25,14 +25,14 @@ test('the shelf lists the games the registry knows', async ({ page }) => {
 
 test('searching the shelf narrows it and can be cleared', async ({ page }) => {
   await page.goto('/games/');
-  const search = page.getByPlaceholder(/search games/i);
+  const search = page.getByPlaceholder('جستجوی بازی‌ها…');
   await expect(search).toBeEditable();
   await search.fill('hearts');
   await expect(search).toHaveValue('hearts');
   await expect(page.getByTestId('game-hearts')).toBeVisible();
   await expect(page.getByTestId('game-spades')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /clear game search/i }).click();
+  await page.getByRole('button', { name: 'پاک کردن جستجوی بازی' }).click();
   await expect(search).toHaveValue('');
   await expect(page.getByTestId('game-spades')).toBeVisible();
 });
@@ -61,7 +61,7 @@ test('leaving a table returns to its shelf without orphaning keyboard focus', as
   await expect(page.locator('[role="list"][data-zone] [role="listitem"]').first()).toBeVisible({
     timeout: 15_000,
   });
-  await page.getByRole('button', { name: /table menu/i }).click();
+  await page.getByRole('button', { name: 'منوی میز' }).click();
   // Quitting is deliberately two taps — the menu asks before it drops a match.
   await page.getByTestId('quit-to-menu').click();
   await page.getByTestId('confirm-quit').click();

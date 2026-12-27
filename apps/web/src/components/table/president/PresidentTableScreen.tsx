@@ -40,8 +40,8 @@ import styles from '@/styles/president.module.css';
 
 const ROLE_LABELS: Record<string, string> = {
   president: 'President',
-  vice: 'Vice President',
-  'vice-scum': 'Vice Scum',
+  vice: 'معاون رئیس',
+  'vice-scum': 'معاون بازنده',
   scum: 'Scum',
   neutral: '',
 };
@@ -110,9 +110,9 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
   })();
 
   const confirmLabel = (() => {
-    if (view?.decision === 'give') return `Give ${requiredCount}`;
-    if (view?.decision === 'return') return `Return ${requiredCount}`;
-    return 'Play set';
+    if (view?.decision === 'give') return t('table.give', { count: requiredCount });
+    if (view?.decision === 'return') return t('table.return', { count: requiredCount });
+    return t('table.playSet');
   })();
 
   useGameTextSurface(() => ({
@@ -161,12 +161,7 @@ export function PresidentTableScreen(props: PresidentTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-          />
-        }
+        hud={<TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />}
       >
         <TablePlayfield
           label={t('table.playfield', { game: game.name })}

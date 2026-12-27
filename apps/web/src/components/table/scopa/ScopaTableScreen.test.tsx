@@ -74,7 +74,7 @@ afterEach(() => {
 describe('ScopaTableScreen', () => {
   it('shows a loading table before the deal', () => {
     act(() => root.render(createElement(ScopaTableScreen, { view: null, fx: [], fxKey: 'x' })));
-    expect(container.textContent).toContain('Laying out the cards…');
+    expect(container.textContent).toContain('در حال چیدن کارت‌ها…');
   });
 
   it('draws the four opening table cards and a hand of three', () => {
@@ -157,7 +157,7 @@ describe('ScopaTableScreen', () => {
     expect(board).toContain('grid-template-rows');
     const transport = table();
     render(transport);
-    const playfield = container.querySelector('section[aria-label="Scopa table"]')!;
+    const playfield = container.querySelector('section[aria-label="میز اسکوپا"]')!;
     expect(playfield.querySelector('[data-testid="scopa-board"]')).not.toBeNull();
     expect(playfield.querySelector('[data-zone^="hand:"]')).not.toBeNull();
   });

@@ -1,3 +1,5 @@
+import { translate as t } from '@/lib/i18n';
+import { localizedGame } from '@/lib/i18n/gameContent';
 import { applyPreset, type RuleValues } from '@parlour/engine';
 import { euchreConfig } from '@parlour/game-euchre';
 import { ohhellConfig } from '@parlour/game-ohhell';
@@ -76,40 +78,25 @@ export type CreateScreen = {
    * and cost a re-render on every keystroke of a setup screen left mounted.
    */
   room(): { seats: number; config: RuleValues };
-  /**
-   * The line under the lobby, or null for a game that has none.
-   *
-   * Poker has none. That is not an omission to tidy up — it is what the screen
-   * looks like today, and this table's job is to say so.
-   *
-   * Still English in every language, exactly as all fourteen pages were.
-   * Translating it is a deliberate change to what these screens render and
-   * belongs in its own commit, not smuggled into a refactor that promised to
-   * change nothing.
-   */
+  /** Optional Persian copy below the lobby. */
   blurb: ((capacity: number) => ReactNode) | null;
 };
 
 export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> = {
   blitz: {
     backHref: '/play',
-    backLabel: 'Back to Blitz',
-    loading: 'Lighting the table…',
+    backLabel: t('room.backToGame', { game: localizedGame('blitz').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '♠',
     humanGlyph: '♣',
     hydrate: useSetupStore,
     room: () => ({ seats: useSetupStore.getState().seats, config: {} }),
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat table starts when every chair is filled. Share the code with friends,
-        or fill empty chairs with bots.
-      </>
-    ),
+    blurb: (capacity) => t('room.fullTable', { capacity }),
   },
   cribbage: {
     backHref: '/cribbage',
-    backLabel: 'Back to Cribbage',
-    loading: 'Drilling a friend board…',
+    backLabel: t('room.backToGame', { game: localizedGame('cribbage').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'P',
     humanGlyph: '◆',
     hydrate: null,
@@ -119,17 +106,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       // so a forged announcement cannot imply a match.
       return { seats: 2, config: { ...cribbageRulesFor(mode, overrides), gamesToWin: 1 } };
     },
-    blurb: () => (
-      <>
-        Share the code with one friend. This room plays a complete race to 121 with deterministic
-        host and guest replays.
-      </>
-    ),
+    blurb: () => t('room.cribbage'),
   },
   eights: {
     backHref: '/eights',
-    backLabel: 'Back to Crazy Eights',
-    loading: 'Shuffling the pack…',
+    backLabel: t('room.backToGame', { game: localizedGame('eights').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '8',
     humanGlyph: '◆',
     hydrate: useEightsSetupStore,
@@ -137,17 +119,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats, overrides } = useEightsSetupStore.getState();
       return { seats, config: eightsRulesFor(mode, overrides) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat table deals as soon as every chair fills. Share the code with{' '}
-        {capacity - 1} friend{capacity === 2 ? '' : 's'} — the pack seats up to six.
-      </>
-    ),
+    blurb: (capacity) => t('room.invite', { capacity, friends: capacity - 1, max: 6 }),
   },
   euchre: {
     backHref: '/euchre',
-    backLabel: 'Back to Euchre',
-    loading: 'Marking a euchre table…',
+    backLabel: t('room.backToGame', { game: localizedGame('euchre').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: null,
@@ -155,17 +132,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       seats: 4,
       config: applyPreset(euchreConfig, useEuchreSetupStore.getState().mode),
     }),
-    blurb: () => (
-      <>
-        You sit across from your partner. Share the code with three friends — empty chairs play as
-        bots until their owners reclaim them.
-      </>
-    ),
+    blurb: () => t('room.euchre'),
   },
   gin: {
     backHref: '/gin',
-    backLabel: 'Back to Gin',
-    loading: 'Marking a Gin table…',
+    backLabel: t('room.backToGame', { game: localizedGame('gin').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '♣',
     humanGlyph: '◆',
     hydrate: null,
@@ -173,17 +145,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, overrides } = useGinSetupStore.getState();
       return { seats: 2, config: ginRulesFor(mode, overrides) };
     },
-    blurb: () => (
-      <>
-        This head-to-head table starts when your opponent pulls up a chair. Share the code — first
-        past the target takes the match.
-      </>
-    ),
+    blurb: () => t('room.gin'),
   },
   hearts: {
     backHref: '/hearts',
-    backLabel: 'Back to Hearts',
-    loading: 'Marking a Hearts table…',
+    backLabel: t('room.backToGame', { game: localizedGame('hearts').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '♥',
     humanGlyph: '◆',
     hydrate: null,
@@ -191,16 +158,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, overrides } = useHeartsSetupStore.getState();
       return { seats: 4, config: heartsRulesFor(mode, overrides) };
     },
-    blurb: () => (
-      <>
-        This table seats exactly four. Share the code with friends, or fill empty chairs with bots.
-      </>
-    ),
+    blurb: () => t('room.hearts'),
   },
   ohhell: {
     backHref: '/ohhell',
-    backLabel: 'Back to Oh Hell!',
-    loading: 'Turning a card for trump…',
+    backLabel: t('room.backToGame', { game: localizedGame('ohhell').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: useOhHellSetupStore,
@@ -208,17 +171,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats } = useOhHellSetupStore.getState();
       return { seats, config: applyPreset(ohhellConfig, mode) };
     },
-    blurb: () => (
-      <>
-        Share the code until every seat is filled, then deal. A friend room plays one round at the
-        size you picked — the full arc is a solo match for now.
-      </>
-    ),
+    blurb: () => t('room.ohhell'),
   },
   poker: {
     backHref: '/poker',
-    backLabel: 'Back to Poker',
-    loading: 'Setting out the chips…',
+    backLabel: t('room.backToGame', { game: localizedGame('poker').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: usePokerSetupStore,
@@ -230,8 +188,8 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
   },
   president: {
     backHref: '/president',
-    backLabel: 'Back to President',
-    loading: 'Setting the ladder…',
+    backLabel: t('room.backToGame', { game: localizedGame('president').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '♛',
     humanGlyph: '◆',
     hydrate: usePresidentSetupStore,
@@ -239,17 +197,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats, overrides } = usePresidentSetupStore.getState();
       return { seats, config: presidentRulesFor(mode, overrides) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat ladder starts when every chair fills. Share the code with{' '}
-        {capacity - 1} friends — the table seats up to eight.
-      </>
-    ),
+    blurb: (capacity) => t('room.invite', { capacity, friends: capacity - 1, max: 8 }),
   },
   ratscrew: {
     backHref: '/ratscrew',
-    backLabel: 'Back to Rat Screw',
-    loading: 'Marking a Rat Screw table…',
+    backLabel: t('room.backToGame', { game: localizedGame('ratscrew').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: useRatscrewSetupStore,
@@ -257,17 +210,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats, overrides } = useRatscrewSetupStore.getState();
       return { seats, config: ratscrewRulesFor(mode, overrides) };
     },
-    blurb: (capacity) => (
-      <>
-        Slaps resolve in arrival order on the host — first palm on the pile takes it. This{' '}
-        {capacity}-seat table starts when every chair is filled.
-      </>
-    ),
+    blurb: (capacity) => t('room.ratscrew', { capacity }),
   },
   scopa: {
     backHref: '/scopa',
-    backLabel: 'Back to Scopa',
-    loading: 'Laying out the table…',
+    backLabel: t('room.backToGame', { game: localizedGame('scopa').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '●',
     humanGlyph: '◆',
     hydrate: useScopaSetupStore,
@@ -275,19 +223,13 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats } = useScopaSetupStore.getState();
       return { seats, config: applyPreset(scopaConfig, scopaPresetFor(mode)) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat table starts when every chair is filled.
-        {capacity === 4 || capacity === 6
-          ? ' Four and six play as partnerships, seats alternating around the table.'
-          : ' Share the code with friends, or fill empty chairs with bots.'}
-      </>
-    ),
+    blurb: (capacity) =>
+      t(capacity === 4 || capacity === 6 ? 'room.scopa' : 'room.fullTable', { capacity }),
   },
   spades: {
     backHref: '/spades',
-    backLabel: 'Back to Spades',
-    loading: 'Marking a spades table…',
+    backLabel: t('room.backToGame', { game: localizedGame('spades').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: null,
@@ -295,17 +237,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       seats: 4,
       config: applyPreset(spadesConfig, useSpadesSetupStore.getState().mode),
     }),
-    blurb: () => (
-      <>
-        You sit across from your partner, and Spades needs all four seats filled — share the code
-        with three friends before starting.
-      </>
-    ),
+    blurb: () => t('room.spades'),
   },
   spite: {
     backHref: '/spite',
-    backLabel: 'Back to Spite & Malice',
-    loading: 'Stacking the piles…',
+    backLabel: t('room.backToGame', { game: localizedGame('spite').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '★',
     humanGlyph: '◆',
     hydrate: useSpiteSetupStore,
@@ -313,17 +250,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats } = useSpiteSetupStore.getState();
       return { seats, config: applyPreset(spiteConfig, mode) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat table starts when every chair is filled. Share the code with friends,
-        or fill empty chairs with bots.
-      </>
-    ),
+    blurb: (capacity) => t('room.fullTable', { capacity }),
   },
   durak: {
     backHref: '/durak',
-    backLabel: 'Back to Durak',
-    loading: 'Turning up the trump…',
+    backLabel: t('room.backToGame', { game: localizedGame('durak').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'D',
     humanGlyph: '◆',
     hydrate: useDurakSetupStore,
@@ -331,17 +263,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats, overrides } = useDurakSetupStore.getState();
       return { seats, config: durakRulesFor(mode, overrides) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat table deals as soon as every chair fills. Share the code with{' '}
-        {capacity - 1} friend{capacity === 2 ? '' : 's'} — the pack seats up to six.
-      </>
-    ),
+    blurb: (capacity) => t('room.invite', { capacity, friends: capacity - 1, max: 6 }),
   },
   palace: {
     backHref: '/palace',
-    backLabel: 'Back to Palace',
-    loading: 'Dealing the layers…',
+    backLabel: t('room.backToGame', { game: localizedGame('palace').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: '2',
     humanGlyph: '◆',
     hydrate: usePalaceSetupStore,
@@ -349,18 +276,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats, overrides } = usePalaceSetupStore.getState();
       return { seats, config: palaceRulesFor(mode, overrides) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat table deals as soon as every chair fills. Share the code with{' '}
-        {capacity - 1} friend{capacity === 2 ? '' : 's'} — clear hand, face-up and face-down to win
-        the round.
-      </>
-    ),
+    blurb: (capacity) => t('room.invite', { capacity, friends: capacity - 1, max: 6 }),
   },
   pinochle: {
     backHref: '/pinochle',
-    backLabel: 'Back to Pinochle',
-    loading: 'Dealing a pinochle table…',
+    backLabel: t('room.backToGame', { game: localizedGame('pinochle').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: null,
@@ -368,17 +289,12 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       seats: 4,
       config: applyPreset(pinochleConfig, usePinochleSetupStore.getState().mode),
     }),
-    blurb: () => (
-      <>
-        You sit across from your partner. Share the code with three friends — bid, name trump, and
-        meld before the tricks fall.
-      </>
-    ),
+    blurb: () => t('room.pinochle'),
   },
   wildpile: {
     backHref: '/wild',
-    backLabel: 'Back to Wild',
-    loading: 'Marking a Wild table…',
+    backLabel: t('room.backToGame', { game: localizedGame('wild').name }),
+    loading: t('setup.busy.settingTable'),
     botGlyph: 'W',
     humanGlyph: '◆',
     hydrate: useWildSetupStore,
@@ -386,12 +302,7 @@ export const CREATE_SCREENS: Readonly<Record<MultiplayerGameId, CreateScreen>> =
       const { mode, seats, overrides } = useWildSetupStore.getState();
       return { seats, config: wildRulesFor(mode, overrides) };
     },
-    blurb: (capacity) => (
-      <>
-        This {capacity}-seat pile starts when every chair is filled. Share the code with friends, or
-        fill empty chairs with bots.
-      </>
-    ),
+    blurb: (capacity) => t('room.fullTable', { capacity }),
   },
 };
 

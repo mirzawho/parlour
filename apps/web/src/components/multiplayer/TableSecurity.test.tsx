@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MultiplayerSecurity } from '@/app/_multiplayer/roomSession';
 import { recoveryPolicyFor } from '@/lib/multiplayer/veil';
-import { useLocaleStore } from '@/stores/locale';
+
 import { SecurityBadge } from './TableSecurity';
 
 function security(tier: MultiplayerSecurity['tier'], seats: number): MultiplayerSecurity {
@@ -24,7 +24,6 @@ describe('SecurityBadge localisation', () => {
   let root: Root;
 
   beforeEach(() => {
-    useLocaleStore.setState({ locale: 'es', chosen: true });
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
@@ -46,7 +45,7 @@ describe('SecurityBadge localisation', () => {
     act(() => root.render(<SecurityBadge security={security('veil', 4)} />));
 
     expect(container.querySelector('[data-testid="table-security"]')?.textContent).toContain(
-      'Oculto',
+      'پوشیده',
     );
   });
 
@@ -57,7 +56,7 @@ describe('SecurityBadge localisation', () => {
 
     expect(
       container.querySelector('[data-testid="table-security-recovered"]')?.textContent,
-    ).toContain('Asiento 2');
+    ).toContain('صندلی ۲');
   });
 
   it('localises a round that has stopped for a dropped seat', () => {
@@ -69,7 +68,7 @@ describe('SecurityBadge localisation', () => {
     act(() => root.render(<SecurityBadge security={paused} />));
 
     expect(container.querySelector('[data-testid="table-security-paused"]')?.textContent).toContain(
-      'El asiento 2 se desconectó',
+      'صندلی 2 افتاد',
     );
   });
 });

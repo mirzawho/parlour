@@ -25,7 +25,7 @@ describe('PlayingCard', () => {
     });
     expect(container.textContent).toContain('Q');
     expect(container.textContent).toContain('♠');
-    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Q of spades');
+    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('بی‌بی پیک');
   });
 
   it('prints a pinochle copy id as rank and suit, not the copy suffix', () => {
@@ -35,7 +35,7 @@ describe('PlayingCard', () => {
     expect(container.textContent).not.toContain('Q-1');
     expect(container.textContent).toContain('Q');
     expect(container.textContent).toContain('♠');
-    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Q of spades');
+    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('بی‌بی پیک');
   });
 
   it('prints a pinochle ten without eating the rank', () => {
@@ -44,9 +44,7 @@ describe('PlayingCard', () => {
     });
     expect(container.textContent).toContain('10');
     expect(container.textContent).toContain('♥');
-    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
-      '10 of hearts',
-    );
+    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('۱۰ دل');
   });
 
   // A veiled handle is the card in the air on a draw, before this client has
@@ -57,8 +55,6 @@ describe('PlayingCard', () => {
       root.render(createElement(PlayingCard, { card: 'v#42' }));
     });
     expect(container.textContent).not.toContain('42');
-    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
-      'Face-down card',
-    );
+    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('کارت پشت‌رو');
   });
 });

@@ -104,7 +104,7 @@ describe('HowToPlay', () => {
     const trigger = container.querySelector<HTMLButtonElement>(
       '[data-testid="how-to-play-demo-game"]',
     );
-    expect(trigger?.getAttribute('aria-label')).toBe('How to play Demo Game');
+    expect(trigger?.getAttribute('aria-label')).toBe('چطور Demo Game بازی کنیم');
     act(() => trigger?.click());
 
     expect(overlay()).not.toBeNull();

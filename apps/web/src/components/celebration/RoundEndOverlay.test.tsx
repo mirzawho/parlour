@@ -66,13 +66,13 @@ describe('RoundEndOverlay next hand', () => {
     render(onNextRound);
 
     const button = container.querySelector<HTMLButtonElement>('[data-testid="next-hand"]');
-    expect(button?.textContent).toContain('Ready for next hand');
+    expect(button?.textContent).toContain('آمادهٔ دست بعد');
 
     act(() => button?.click());
 
     expect(onNextRound).toHaveBeenCalledOnce();
     expect(button?.disabled).toBe(true);
-    expect(button?.textContent).toContain('waiting for table');
+    expect(button?.textContent).toContain('منتظر میز');
 
     act(() => vi.advanceTimersByTime(1_000));
     expect(onNextRound).toHaveBeenCalledOnce();

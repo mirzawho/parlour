@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for pinochle. Untranslated fields fall back to the pack's English. */
+/** Persian copy for pinochle. */
 export const pinochleFa: GameCopy = {
   name: 'پینوکل (Pinochle)',
   subtitle: 'بازی هم‌تیمی',

@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for ohhell. Untranslated fields fall back to the pack's English. */
+/** Persian copy for ohhell. */
 export const ohhellFa: GameCopy = {
   name: 'او هل',
   subtitle: 'بازی اعلام تعداد دست',

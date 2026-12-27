@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for blitz. Untranslated fields fall back to the pack's English. */
+/** Persian copy for blitz. */
 export const blitzFa: GameCopy = {
   name: 'بلیتز',
   subtitle: 'بازی ۳۱',

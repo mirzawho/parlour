@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n';
 import type { GameSession, RuleValues } from '@parlour/engine';
 
 /**
@@ -34,14 +35,14 @@ export interface HousePlayer {
  * `personaId` in two of them — so it is left where it belongs rather than
  * forced through a shared abstraction that would need a callback per game.
  *
- * A blank or whitespace-only display name falls back to "You" rather than
+ * A blank or whitespace-only display name falls back to the localized player label rather than
  * rendering an empty plaque: the profile store permits an empty name, and the
  * table has to survive it.
  */
 export function localSeat(player: { name: string; avatarId: string }): SoloSeat {
   return {
     seat: 0,
-    name: player.name.trim() || 'You',
+    name: player.name.trim() || translate('common.you'),
     avatarId: player.avatarId,
     isBot: false,
   };

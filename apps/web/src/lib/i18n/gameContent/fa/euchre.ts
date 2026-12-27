@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for euchre. Untranslated fields fall back to the pack's English. */
+/** Persian copy for euchre. */
 export const euchreFa: GameCopy = {
   name: 'اوکر (Euchre)',
   subtitle: 'بازیِ هم‌تیمی',

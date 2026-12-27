@@ -56,41 +56,41 @@ function track(id: string, title: string, src: string, volume?: number): MusicTr
 }
 
 const CAMPFIRE_PLAYLIST: readonly MusicTrack[] = [
-  track('campfire-1', 'Ember Watch', '/audio/music/music-campfire-1.m4a'),
-  track('campfire-2', 'Crickets & Coals', '/audio/music/music-campfire-2.m4a', 0.95),
-  track('campfire-3', 'Smoke Signals', '/audio/music/music-campfire-3.m4a'),
+  track('campfire-1', 'نگهبان اخگر', '/audio/music/music-campfire-1.m4a'),
+  track('campfire-2', 'جیرجیرک‌ها و زغال‌ها', '/audio/music/music-campfire-2.m4a', 0.95),
+  track('campfire-3', 'نشانه‌های دود', '/audio/music/music-campfire-3.m4a'),
 ];
 
 const CASINO_PLAYLIST: readonly MusicTrack[] = [
-  track('casino-1', 'Velvet Hour', '/audio/music/music-casino-1.m4a'),
-  track('casino-2', 'Midnight Chip Lead', '/audio/music/music-casino-2.m4a', 0.95),
-  track('casino-3', 'House Whiskey', '/audio/music/music-casino-3.m4a'),
+  track('casino-1', 'ساعت مخملی', '/audio/music/music-casino-1.m4a'),
+  track('casino-2', 'پیشتاز ژتون‌ها در نیمه‌شب', '/audio/music/music-casino-2.m4a', 0.95),
+  track('casino-3', 'ویسکی خانه', '/audio/music/music-casino-3.m4a'),
 ];
 
 const SNUG_PLAYLIST: readonly MusicTrack[] = [
-  track('snug-1', 'Turf & Timber', '/audio/music/music-snug-1.m4a'),
-  track('snug-2', 'Last Bus Home', '/audio/music/music-snug-2.m4a', 0.95),
-  track('snug-3', 'The Quiet Round', '/audio/music/music-snug-3.m4a'),
+  track('snug-1', 'چمن و چوب', '/audio/music/music-snug-1.m4a'),
+  track('snug-2', 'آخرین اتوبوس به خانه', '/audio/music/music-snug-2.m4a', 0.95),
+  track('snug-3', 'دور آرام', '/audio/music/music-snug-3.m4a'),
 ];
 
 /** Tropical house for the sunset beach — also borrowed wholesale by Wild's pack. */
 export const BEACH_PLAYLIST: readonly MusicTrack[] = [
-  track('beach-1', 'Palm Court Shuffle', '/audio/music/music-beach-1.m4a'),
-  track('beach-2', 'Cabana Stack', '/audio/music/music-beach-2.m4a', 0.95),
-  track('beach-3', 'Reverse Into Sunset', '/audio/music/music-beach-3.m4a'),
+  track('beach-1', 'بر زدن زیر نخل‌ها', '/audio/music/music-beach-1.m4a'),
+  track('beach-2', 'دستهٔ ساحلی', '/audio/music/music-beach-2.m4a', 0.95),
+  track('beach-3', 'برگشت به غروب', '/audio/music/music-beach-3.m4a'),
 ];
 
 /** Title-screen theme, played on menu routes instead of a scene playlist. */
 export const MENU_PLAYLIST: readonly MusicTrack[] = [
-  track('title-1', 'Pull Up a Chair', '/audio/music/music-title.m4a'),
+  track('title-1', 'صندلی‌تان را جلو بکشید', '/audio/music/music-title.m4a'),
 ];
 
 /** Background-native `tense` cues — armed by game state, never shown in settings. */
 export const TENSE_PLAYLISTS: Readonly<Record<SceneId, readonly MusicTrack[]>> = {
-  campfire: [track('tense-campfire', 'Ember Rush', '/audio/music/music-tense-campfire.m4a')],
-  casino: [track('tense-casino', 'House Edge', '/audio/music/music-tense-casino.m4a')],
-  snug: [track('tense-snug', 'Last Orders', '/audio/music/music-tense-snug.m4a')],
-  beach: [track('tense-beach', 'Last Card Tide', '/audio/music/music-tense-beach.m4a')],
+  campfire: [track('tense-campfire', 'تب اخگر', '/audio/music/music-tense-campfire.m4a')],
+  casino: [track('tense-casino', 'برتری خانه', '/audio/music/music-tense-casino.m4a')],
+  snug: [track('tense-snug', 'آخرین سفارش‌ها', '/audio/music/music-tense-snug.m4a')],
+  beach: [track('tense-beach', 'موج آخرین کارت', '/audio/music/music-tense-beach.m4a')],
 };
 
 /** Flat view of every shipped track — handy for validation and tooling. */
@@ -107,7 +107,7 @@ export const BASE_PACK_ID = 'parlour';
 
 export const PARLOUR_PACK: MusicPack = {
   id: BASE_PACK_ID,
-  label: 'Parlour',
+  label: 'پارلور',
   playlists: {
     campfire: CAMPFIRE_PLAYLIST,
     casino: CASINO_PLAYLIST,
@@ -127,7 +127,7 @@ export const PARLOUR_PACK: MusicPack = {
 /** Plays when a playlist has no working songs (e.g. before Suno files land). */
 export const FALLBACK_TRACK: MusicTrack = {
   id: 'hearth',
-  title: 'Hearth Ambience',
+  title: 'صدای شومینه',
   src: '/audio/parlour-ambience.wav',
   volume: 0.6,
   loop: true,

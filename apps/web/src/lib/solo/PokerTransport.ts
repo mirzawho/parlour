@@ -1,3 +1,4 @@
+import { localSeat } from './seating';
 import { applyPreset, createSession, type GameSession, type LegalMove } from '@parlour/engine';
 import {
   PERSONAS,
@@ -125,12 +126,7 @@ export class PokerTransport {
 
   private players(): PokerSoloPlayer[] {
     return [
-      {
-        seat: 0,
-        name: this.options.player.name.trim() || 'You',
-        avatarId: this.options.player.avatarId,
-        isBot: false,
-      },
+      localSeat(this.options.player),
       ...this.cast.map((member, index) => ({
         seat: index + 1,
         name: member.name,

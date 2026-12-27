@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n';
 import { getAvatar } from '@/lib/avatars';
 
 /** Presentation identity for a seat — the engine knows numbers, people know faces. */
@@ -14,13 +15,11 @@ export interface SeatView {
   shade: string;
 }
 
-const FALLBACK_NAME = 'Player';
-
 function displayName(info: SeatInfo, seatCount: number): string {
   const name = info.name.trim();
   if (name) return name;
   const avatar = getAvatar(info.avatarId);
-  return avatar ? avatar.name : `${FALLBACK_NAME} ${info.seat + 1}/${seatCount}`;
+  return avatar ? avatar.name : `${translate('common.player')} ${info.seat + 1}/${seatCount}`;
 }
 
 export function toSeatView(info: SeatInfo): SeatView {

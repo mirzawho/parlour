@@ -1,3 +1,4 @@
+import { localSeat } from './seating';
 import {
   createSession,
   makeRng,
@@ -85,7 +86,7 @@ export class RatscrewTransport {
   constructor(options: RatscrewTransportOptions) {
     this.seed = options.seed | 0;
     this.clock = createAuthorityClock({ now: options.now ?? (() => Date.now()), step: 'tick' });
-    this.playerName = options.player.name.trim() || 'You';
+    this.playerName = localSeat(options.player).name;
     this.playerAvatarId = options.player.avatarId;
     this.seatCount = options.seats;
     const session = createSession(ratscrewGame, {

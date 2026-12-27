@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa-IR" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#172936" />
-    <title>Repair Parlour</title>
+    <title>تعمیر پارلور</title>
     <style>
       @font-face {
         font-family: 'Vazirmatn';
@@ -23,7 +23,7 @@
         padding: 24px;
         color: #fff8e8;
         background: radial-gradient(circle at top, #315a62, #101b29 68%);
-        font-family: system-ui, sans-serif;
+        font-family: 'Vazirmatn', sans-serif;
       }
       main {
         max-width: 440px;
@@ -57,61 +57,27 @@
       button:disabled {
         opacity: 0.65;
       }
-      html[dir='rtl'] body {
-        font-family: 'Vazirmatn', system-ui, sans-serif;
-      }
     </style>
   </head>
   <body>
     <main>
-      <p class="eyebrow" id="eyebrow">Fresh cards needed</p>
-      <h1 id="title">Repairing Parlour…</h1>
+      <p class="eyebrow" id="eyebrow">کارت‌های تازه لازم است</p>
+      <h1 id="title">در حال تعمیر پارلور…</h1>
       <p id="status" role="status">
-        Clearing the stuck app version. Your profile stays on this phone.
+        نسخهٔ گیرکردهٔ برنامه پاک می‌شود. پروفایل شما روی همین دستگاه می‌ماند.
       </p>
-      <button id="repair" type="button" disabled>Repair again</button>
+      <button id="repair" type="button" disabled>تعمیر دوباره</button>
     </main>
     <script>
       const status = document.querySelector('#status');
       const button = document.querySelector('#repair');
 
-      /*
-       * Standalone fallback, same contract as offline.html: read the persisted
-       * locale and swap the copy, with English when it is absent or invalid.
-       */
-      const PERSIAN = (() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem('parlour.locale.v1') || 'null');
-          return Boolean(saved && saved.state && saved.state.locale === 'fa');
-        } catch {
-          return false;
-        }
-      })();
-
       const copy = {
-        eyebrow: PERSIAN ? 'کارت‌های تازه لازم است' : 'Fresh cards needed',
-        title: PERSIAN ? 'در حال تعمیر پارلور…' : 'Repairing Parlour…',
-        clearing: PERSIAN
-          ? 'نسخهٔ گیرکردهٔ برنامه پاک می‌شود. پروفایل شما روی همین گوشی می‌ماند.'
-          : 'Clearing the stuck app version. Your profile stays on this phone.',
-        ready: PERSIAN
-          ? 'نسخهٔ تازه آماده است. پارلور باز می‌شود…'
-          : 'Clean copy ready. Reopening Parlour…',
-        blocked: PERSIAN
-          ? 'تعمیر خودکار مسدود شد. پارلور را ببندید، این صفحه را دوباره باز کنید و باز تلاش کنید.'
-          : 'The automatic repair was blocked. Close Parlour, reopen this page, and try again.',
-        repairAgain: PERSIAN ? 'تعمیر دوباره' : 'Repair again',
+        clearing: status.textContent.trim(),
+        ready: 'نسخهٔ تازه آماده است. پارلور باز می‌شود…',
+        blocked:
+          'تعمیر خودکار مسدود شد. پارلور را ببندید، این صفحه را دوباره باز کنید و باز تلاش کنید.',
       };
-
-      if (PERSIAN) {
-        document.documentElement.lang = 'fa-IR';
-        document.documentElement.dir = 'rtl';
-        document.title = 'تعمیر پارلور';
-        document.getElementById('eyebrow').textContent = copy.eyebrow;
-        document.getElementById('title').textContent = copy.title;
-        status.textContent = copy.clearing;
-        button.textContent = copy.repairAgain;
-      }
 
       function returnPath() {
         const requested = new URLSearchParams(location.search).get('next') || '/';

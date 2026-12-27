@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for crazy eights. Untranslated fields fall back to the pack's English. */
+/** Persian copy for crazy eights. */
 export const eightsFa: GameCopy = {
   name: 'هشت‌های دیوانه (کرِیزی ایتس)',
   subtitle: 'دورانداختن با کارت وحشی',

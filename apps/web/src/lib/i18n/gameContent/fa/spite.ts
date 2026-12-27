@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for spite. Untranslated fields fall back to the pack's English. */
+/** Persian copy for spite. */
 export const spiteFa: GameCopy = {
   name: 'اسپایت و مالیس',
   subtitle: 'مسابقهٔ تسویه حساب',

@@ -74,7 +74,7 @@ describe('eightsTableView', () => {
     expect(end.handValues).toHaveLength(3);
     expect(end.handCounts).toHaveLength(3);
     // Whoever won, the local seat is addressed in the second person.
-    expect(end.winner === 0 ? end.winnerName : 'other').toBe(end.winner === 0 ? 'You' : 'other');
+    expect(end.winner === 0 ? end.winnerName : 'other').toBe(end.winner === 0 ? 'شما' : 'other');
     expect(end.points).toBeGreaterThanOrEqual(0);
   });
 
@@ -127,7 +127,7 @@ describe('eightsAnnouncements', () => {
     );
 
     expect(calls.map((call) => call.kind)).toEqual(['reverse', 'skip', 'draw-stack', 'suit']);
-    expect(calls.find((call) => call.kind === 'skip')?.detail).toBe('Juniper loses a turn');
+    expect(calls.find((call) => call.kind === 'skip')?.detail).toBe('نوبت Juniper رد شد');
     expect(calls.find((call) => call.kind === 'suit')?.text).toBe('♥');
     expect(calls.find((call) => call.kind === 'draw-stack')?.text).toBe('+4');
   });

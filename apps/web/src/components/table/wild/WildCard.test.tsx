@@ -23,7 +23,7 @@ describe('WildCard', () => {
       root.render(createElement(WildCard, { card: 'red-5-0' }));
     });
     expect(container.textContent).toContain('5');
-    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('red 5');
+    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('قرمز ۵');
   });
 
   /*
@@ -35,9 +35,7 @@ describe('WildCard', () => {
     act(() => {
       root.render(createElement(WildCard, { card: 'v#42' }));
     });
-    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(
-      'Face-down card',
-    );
+    expect(container.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('کارت پشت‌رو');
     expect(container.textContent).not.toContain('?');
   });
 });

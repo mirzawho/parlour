@@ -80,8 +80,8 @@ describe('the poker table view', () => {
     const seat = session.state.turn as number;
     const view = pokerTableView(snapshotOf(session), legalFor(session, seat), seat);
     const labels = view.action!.raiseOptions.map((option) => option.label);
-    expect(labels[0]).toBe('Min');
-    expect(labels[labels.length - 1]).toBe('All in');
+    expect(labels[0]).toBe('حداقل');
+    expect(labels[labels.length - 1]).toBe('تمام‌قد');
     // Every offered amount sits inside the legal band.
     for (const option of view.action!.raiseOptions) {
       expect(option.to).toBeGreaterThanOrEqual(view.action!.minRaiseTo);
@@ -94,11 +94,11 @@ describe('the poker table view', () => {
     const seat = session.state.turn as number;
     session = sessionApply(def, session, seat, 'call').session;
     const afterCall = pokerTableView(snapshotOf(session), [], 0);
-    expect(afterCall.players[seat]!.lastAction).toBe('Call 20');
+    expect(afterCall.players[seat]!.lastAction).toBe('کال ۲۰');
 
     // Blinds are still this street's news; a preflop call is not, once the
     // flop is out.
-    expect(afterCall.players[2]!.lastAction).toBe('Blind 20');
+    expect(afterCall.players[2]!.lastAction).toBe('بلایند ۲۰');
   });
 
   it('counts the pot as everything in the middle', () => {
@@ -111,7 +111,7 @@ describe('the poker table view', () => {
   it('shows the street and an empty board before the flop', () => {
     const view = pokerTableView(snapshotOf(openSession()), [], 0);
     expect(view.street).toBe('preflop');
-    expect(view.streetLabel).toBe('Before the flop');
+    expect(view.streetLabel).toBe('پیش از فلاپ');
     expect(view.board).toEqual([]);
     expect(view.handLabel).toBeNull();
     expect(view.bestFive).toEqual([]);

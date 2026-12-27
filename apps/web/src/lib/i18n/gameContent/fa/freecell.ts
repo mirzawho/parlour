@@ -1,6 +1,6 @@
 import type { GameCopy } from '../types';
 
-/** Persian copy for freecell. Untranslated fields fall back to the pack's English. */
+/** Persian copy for freecell. */
 export const freecellFa: GameCopy = {
   name: 'فریسل',
   subtitle: 'سولیتر همه‌رو',

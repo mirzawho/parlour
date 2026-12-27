@@ -170,9 +170,6 @@ export default function JoinPage() {
       <JoinStatus session={roomSession} fallbackError={error} />
       <button
         type="button"
-        // Addressed by test id rather than by label: this button says "Pull up a
-        // chair" in five languages and "Knocking…" while it works, and a browser
-        // suite that matched on the copy silently found nothing at all.
         data-testid="join-submit"
         onClick={() => void submit(code, typed === null ? linkHost || undefined : undefined)}
         disabled={code.length !== ROOM_CODE_LENGTH || checking}
@@ -219,7 +216,7 @@ function GuestLobby({
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center">
         <p className="panel-soft max-w-md p-5 text-dusk-50" role="alert">
-          {snapshot.error}
+          {t('room.connectionFailed')}
         </p>
         <Link
           href="/"
@@ -274,7 +271,7 @@ function JoinStatus({
 }) {
   const t = useT();
   const snapshot = useRoomSnapshot(session);
-  const message = fallbackError ?? snapshot?.error;
+  const message = fallbackError ?? (snapshot?.error ? t('room.connectionFailed') : null);
   return (
     <div aria-live="assertive" className="min-h-14 max-w-md">
       {session && !message && (

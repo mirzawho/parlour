@@ -94,14 +94,14 @@ export default function MatchEndPage() {
       try {
         void Promise.resolve(start()).then(
           () => setRematching(false),
-          (error: unknown) => {
+          () => {
             setRematching(false);
-            setRematchError(error instanceof Error ? error.message : 'The rematch could not start');
+            setRematchError(t('room.rematchFailed'));
           },
         );
-      } catch (error) {
+      } catch {
         setRematching(false);
-        setRematchError(error instanceof Error ? error.message : 'The rematch could not start');
+        setRematchError(t('room.rematchFailed'));
       }
       return;
     }
@@ -110,7 +110,7 @@ export default function MatchEndPage() {
     // closure: depending on `snapshot?.game` while the body reads `snapshot`
     // makes the compiler infer a broader dependency than the one declared, and
     // it then declines to memoize the component at all.
-  }, [activeRoom, fallbackRoute, playAgainHandler, rematching, router]);
+  }, [activeRoom, fallbackRoute, playAgainHandler, rematching, router, t]);
 
   const leaveRoom = useCallback(() => {
     activeRoom?.close();

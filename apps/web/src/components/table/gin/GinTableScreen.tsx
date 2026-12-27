@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from 'react';
 import { orderedHand, type FxEvent } from '@parlour/engine';
 import { AnimatePresence, motion } from 'motion/react';
-import { ginCatalog, ginHowToPlay } from '@parlour/game-gin';
+import { ginCatalog } from '@parlour/game-gin';
 import { getAvatar } from '@/lib/avatars';
 import { useT } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
@@ -44,17 +44,17 @@ import {
 import { AvatarBadge } from '@/components/AvatarBadge';
 
 const BURST_LABEL: Record<string, string> = {
-  gin: 'GIN!',
-  'big-gin': 'BIG GIN!',
-  undercut: 'UNDERCUT!',
+  gin: 'گین!',
+  'big-gin': 'گین بزرگ!',
+  undercut: 'زیر کردن!',
 };
 
 const REASON_STAMP: Record<string, string> = {
-  knock: 'KNOCKED',
-  gin: 'GIN',
-  'big-gin': 'BIG GIN',
-  undercut: 'UNDERCUT',
-  'dead-hand': 'DEAD HAND',
+  knock: 'بستن دست',
+  gin: 'گین',
+  'big-gin': 'گین بزرگ',
+  undercut: 'زیر کردن',
+  'dead-hand': 'دست مرده',
 };
 
 export type GinTableScreenProps = {
@@ -137,7 +137,7 @@ export function GinTableScreen(props: GinTableScreenProps) {
         hud={
           <TableTitlePill
             eyebrow={game.name}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
+            status={t('table.inPlay')}
             className="flex items-center gap-2"
           >
             <span aria-label={t('table.scores')} className="text-xs font-bold text-dusk-100/80">
@@ -146,7 +146,7 @@ export function GinTableScreen(props: GinTableScreenProps) {
             </span>
           </TableTitlePill>
         }
-        howToPlay={{ doc: ginHowToPlay, title: game.name, subtitle: game.subtitle }}
+        howToPlay={{ doc: game.howToPlay, title: game.name, subtitle: game.subtitle }}
       >
         <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="♣">
           {opponent && (
@@ -415,10 +415,10 @@ function HandEndSheet({
       >
         <div className={ginStyles.stampRow}>
           <span className={ginStyles.stamp} data-reason={end.reason}>
-            {REASON_STAMP[end.reason] ?? end.reason.toUpperCase()}
+            {REASON_STAMP[end.reason] ?? t('table.handResult')}
           </span>
           <span className={ginStyles.points}>
-            {end.scorer !== null ? `+${end.points} ${scorerName}` : 'no score'}
+            {end.scorer !== null ? `+${end.points} ${scorerName}` : t('table.noScore')}
           </span>
         </div>
 
@@ -437,7 +437,7 @@ function HandEndSheet({
 
         {end.layoffs.length > 0 && (
           <p className={ginStyles.layoffNote}>
-            Laid off: {end.layoffs.map((layoff) => layoff.card).join(', ')}
+            کارت‌های اضافه‌شده: {end.layoffs.map((layoff) => layoff.card).join(', ')}
           </p>
         )}
 

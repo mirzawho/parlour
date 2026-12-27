@@ -1,3 +1,5 @@
+import { moveHint } from '@/lib/i18n/solitaire';
+import { translate as t } from '@/lib/i18n';
 import type { LegalMove } from '@parlour/engine';
 import { leftoverOf, type GolfHint, type GolfPlayerView } from '@parlour/game-golf';
 import type { GolfSnapshot } from '@/lib/solo/GolfTransport';
@@ -76,9 +78,9 @@ export function cardOfMove(move: LegalMove, view: GolfTableView): string | null 
 
 export function describeHint(hint: GolfHint | null, view: GolfTableView): string | null {
   if (!hint) return null;
-  const from = sourceOfMove(hint.move);
-  const card = cardOfMove(hint.move, view);
-  return [hint.reason, card && `${card}:`, from, '→ hole'].filter(Boolean).join(' ');
+  const { move } = hint;
+  if (move.id === 'stock.draw') return t('solitaire.stockHint');
+  return moveHint('golf', cardOfMove(move, view), sourceOfMove(move), targetOfMove(move));
 }
 
 export function playableColumns(view: GolfTableView): readonly number[] {

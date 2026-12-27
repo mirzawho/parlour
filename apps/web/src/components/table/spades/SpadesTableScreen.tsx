@@ -129,10 +129,7 @@ export function SpadesTableScreen(props: SpadesTableScreenProps) {
       menu={menu}
       hud={
         <section className={styles.hudCluster}>
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
-          />
+          <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />
           <TeamScores view={view} />
         </section>
       }
@@ -284,8 +281,12 @@ function Seat({
           player.bid === null
             ? t('table.notBid', { name: player.name })
             : player.bid.nil
-              ? `${player.name} bid nil, ${player.tricksWon} taken`
-              : `${player.name} bid ${player.bid.tricks}, ${player.tricksWon} taken`
+              ? t('table.nilTaken', { name: player.name, count: player.tricksWon })
+              : t('table.bidTaken', {
+                  name: player.name,
+                  bid: player.bid.tricks,
+                  taken: player.tricksWon,
+                })
         }
       >
         <b aria-hidden="true">{bidLabel(player.bid)}</b>
@@ -370,7 +371,7 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
         </button>
         {view.overtime && (
           <em className={styles.overtimeFlag} data-testid="spades-overtime">
-            level at {view.targetScore} — playing on
+            level at {view.targetScore} — ادامهٔ بازی
           </em>
         )}
       </header>
@@ -415,9 +416,7 @@ function LastHandSummary({ view }: { view: SpadesTableView }) {
               </div>
               <div>
                 <dt>{t('table.bagsLabel')}</dt>
-                <dd>
-                  {team.bagsTaken} this hand · {team.bagsAfter} on the card
-                </dd>
+                <dd>{t('table.bagsThisHand', { taken: team.bagsTaken, total: team.bagsAfter })}</dd>
               </div>
               {team.bagPenalty > 0 && (
                 <div data-testid="spades-bag-penalty">

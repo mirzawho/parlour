@@ -31,7 +31,7 @@ describe('Oh Hell setup page', () => {
     container.remove();
   });
 
-  it('routes solo play to the Oh Hell table', () => {
+  it('routes solo play to the میز او هل', () => {
     act(() => root.render(createElement(OhHellSetupPage)));
     const deal = container.querySelector<HTMLButtonElement>('[data-testid="deal-me-in"]')!;
     act(() => deal.click());

@@ -47,11 +47,7 @@ const DEAL_SETTLE_MS = 3_000;
 const ROOM_HEADING = '#room-heading';
 
 /** The join input is the text field on the join page. */
-// Case-insensitive on purpose. The label is localised — English renders "Room
-// code, 0 of 4 entered", Persian renders "کد اتاق…" — and CSS attribute
-// matching is case-sensitive by default, so the lowercase form silently
-// matched nothing at all.
-const JOIN_INPUT = 'input[aria-label*="room code" i], input[aria-label*="کد اتاق"]';
+const JOIN_INPUT = 'input[aria-label*="کد اتاق"]';
 
 /** A real Nostr pubkey is 64 hex chars, and host-bound invites validate that. */
 function peerKey(label: string): string {
@@ -240,23 +236,19 @@ async function closeSeat(seat: Seat, broker: HermeticSignalingBroker): Promise<v
 
 /** True when the seat named by `data-seat` is showing the "bot" marker. */
 function seatIsBot(page: Page, seat: number) {
-  return page.locator(`[data-seat="${seat}"] small`).filter({ hasText: 'bot' });
+  return page.locator(`[data-seat="${seat}"] small`).filter({ hasText: 'بات' });
 }
 
 /**
  * True when a hand card is one of Wild's colour-choosing cards.
  *
- * Wild cards render `<button aria-label="Play wild …">` — the word "wild"
- * appears only on the four cards that open the colour picker (plain wild,
- * draw four, swap, shuffle). A normal number or action card never carries it,
- * so the aria-label is the reliable signal. There is no `data-kind` attribute
- * to read; the deck's `meta.kind` does not reach the DOM.
+ * Persian labels identify the four wild cards that open the picker.
  */
 function isWildCard(card: import('@playwright/test').Locator): Promise<boolean> {
   return card
     .evaluate((el) => {
       const label = el.getAttribute('aria-label') ?? '';
-      return /\bwild\b/i.test(label);
+      return label.startsWith('بازی وایلد');
     })
     .catch(() => false);
 }
@@ -372,16 +364,19 @@ test.describe('multi-context friend room (hermetic)', () => {
     roomCode = await createRoom(host.page);
   });
 
-  test('D1b — join from a second context by code, then switch the guest to Persian', async () => {
+  test('D1b — join from a second context by code, with an obsolete guest preference', async () => {
+    await guest.page.addInitScript(() => {
+      localStorage.setItem(
+        'parlour.locale.v1',
+        JSON.stringify({ state: { locale: 'en', chosen: true }, version: 1 }),
+      );
+    });
     await joinRoomByCode(guest.page, roomCode);
     await expect(host.page.locator(ROOM_HEADING)).toContainText(roomCode);
     await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
 
-    // The room code and game state are shared; language is the guest's local
-    // presentation. Switching after the seat exists proves the same room
-    // survives it, and the deal/move tests below then run across two locales.
-    await guest.page.getByTestId('language-button').click();
-    await guest.page.getByTestId('language-option-fa').click();
+    await expect(guest.page.getByTestId('language-button')).toHaveCount(0);
+    await expect(host.page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(guest.page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(guest.page.locator('html')).toHaveAttribute('lang', 'fa-IR');
     await expect(guest.page.locator(ROOM_HEADING)).toContainText(roomCode);
@@ -505,7 +500,7 @@ test.describe('multiplayer resilience (hermetic)', () => {
           bot: s0?.bot ?? null,
           connected: s0?.connected ?? null,
           domHtml: el?.innerHTML?.slice(0, 200) ?? null,
-          hasBotSmall: el?.querySelector('small')?.textContent?.includes('bot') ?? false,
+          hasBotSmall: el?.querySelector('small')?.textContent?.includes('بات') ?? false,
         };
       });
       console.warn(`[diag] ${label} seat-0:`, JSON.stringify(snap));
@@ -846,7 +841,7 @@ async function playFromHand(page: Page, attempts = 4): Promise<string | null> {
 
     // Only wilds open this, and they are filtered out above — but a pack may
     // add another chooser later, and a modal left open would block the rest.
-    const picker = page.locator('[role="dialog"][aria-label="Choose a color"]');
+    const picker = page.locator('[role="dialog"][aria-label="یک رنگ انتخاب کنید"]');
     if (await picker.isVisible().catch(() => false)) {
       await picker.getByRole('button').first().click();
     }

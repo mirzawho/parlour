@@ -1,9 +1,12 @@
+import { translate as t } from '@/lib/i18n';
 import type { GameSession, LegalMove } from '@parlour/engine';
 import {
   bigBlindSeat,
   blindsForLevel,
   anteForLevel,
-  handLabel,
+  Category,
+  rankSymbol,
+  type HandRank,
   minRaiseTo,
   rankHand,
   smallBlindSeat,
@@ -104,13 +107,38 @@ export interface PokerSnapshot {
   won: boolean | null;
 }
 
+export function pokerHandLabel({ category, kickers }: HandRank): string {
+  const first = rankSymbol(kickers[0]!);
+  const second = rankSymbol(kickers[1] ?? 0);
+  switch (category) {
+    case Category.StraightFlush:
+      return kickers[0] === 14 ? t('poker.royal') : t('poker.straightFlush', { first });
+    case Category.Quads:
+      return t('poker.quads', { first });
+    case Category.FullHouse:
+      return t('poker.fullHouse', { first, second });
+    case Category.Flush:
+      return t('poker.flush', { first });
+    case Category.Straight:
+      return t('poker.straight', { first });
+    case Category.Trips:
+      return t('poker.trips', { first });
+    case Category.TwoPair:
+      return t('poker.twoPair', { first, second });
+    case Category.Pair:
+      return t('poker.pair', { first });
+    case Category.HighCard:
+      return t('poker.highCard', { first });
+  }
+}
+
 const STREET_LABELS: Readonly<Record<Street, string>> = {
-  preflop: 'Before the flop',
-  flop: 'The flop',
-  turn: 'The turn',
-  river: 'The river',
-  showdown: 'Showdown',
-  'hand-over': 'Hand over',
+  preflop: t('poker.preflop'),
+  flop: t('poker.flop'),
+  turn: t('poker.turn'),
+  river: t('poker.river'),
+  showdown: t('poker.showdown'),
+  'hand-over': t('poker.handOver'),
 };
 
 function payloadOf(move: LegalMove): Record<string, unknown> {
@@ -131,15 +159,15 @@ function amountOf(move: LegalMove): number {
  */
 function labelRaise(to: number, state: PokerState, seat: number, isMin: boolean): string {
   const stack = (state.stacks[seat] ?? 0) + (state.streetBet[seat] ?? 0);
-  if (to >= stack) return 'All in';
-  if (isMin) return 'Min';
+  if (to >= stack) return t('table.allIn');
+  if (isMin) return t('poker.min');
   const call = toCall(state, seat);
   const potAfterCall = state.committed.reduce((sum, chips) => sum + chips, 0) + call;
   const over = to - state.currentBet;
   const ratio = potAfterCall > 0 ? over / potAfterCall : 0;
-  if (ratio <= 0.6) return 'Half pot';
-  if (ratio <= 0.85) return '¾ pot';
-  return 'Pot';
+  if (ratio <= 0.6) return t('poker.halfPot');
+  if (ratio <= 0.85) return t('poker.threeQuarters');
+  return t('table.pot');
 }
 
 function describeAction(state: PokerState, seat: number): string | null {
@@ -150,19 +178,19 @@ function describeAction(state: PokerState, seat: number): string | null {
   if (mine.street !== state.street) return null;
   switch (mine.kind) {
     case 'fold':
-      return 'Fold';
+      return t('table.fold');
     case 'check':
-      return 'Check';
+      return t('table.check');
     case 'call':
-      return mine.allIn ? 'All in' : `Call ${mine.amount}`;
+      return mine.allIn ? t('table.allIn') : t('table.callAmount', { amount: mine.amount });
     case 'bet':
-      return mine.allIn ? 'All in' : `Bet ${mine.to}`;
+      return mine.allIn ? t('table.allIn') : t('poker.bet', { amount: mine.to });
     case 'raise':
-      return mine.allIn ? 'All in' : `Raise to ${mine.to}`;
+      return mine.allIn ? t('table.allIn') : t('table.raiseTo', { amount: mine.to });
     case 'blind':
-      return `Blind ${mine.amount}`;
+      return t('poker.blind', { amount: mine.amount });
     case 'ante':
-      return `Ante ${mine.amount}`;
+      return t('poker.ante', { amount: mine.amount });
   }
 }
 
@@ -207,7 +235,10 @@ export function pokerTableView(
       isTurn: state.turn === seat,
       hole: readable ? hole : hole.map(() => '??'),
       holeFaceUp: readable,
-      handLabel: readable && state.board.length >= 3 ? handLabel([...hole, ...state.board]) : null,
+      handLabel:
+        readable && state.board.length >= 3
+          ? pokerHandLabel(rankHand([...hole, ...state.board]))
+          : null,
       lastAction: describeAction(state, seat),
       place: state.out[seat] ? state.seats - state.bustOrder.indexOf(seat) : null,
     };
@@ -241,6 +272,7 @@ export function pokerTableView(
   const readableOwn = own.filter((card) => card !== '??');
   const showdownReady = readableOwn.length === 2 && state.board.length >= 3;
 
+  const best = showdownReady ? rankHand([...readableOwn, ...state.board]) : null;
   const pot = state.committed.reduce((sum, chips) => sum + chips, 0);
 
   return {
@@ -262,8 +294,8 @@ export function pokerTableView(
     button: state.button,
     action,
     hand: readableOwn,
-    bestFive: showdownReady ? [...rankHand([...readableOwn, ...state.board]).cards] : [],
-    handLabel: showdownReady ? handLabel([...readableOwn, ...state.board]) : null,
+    bestFive: best ? [...best.cards] : [],
+    handLabel: best ? pokerHandLabel(best) : null,
     lastHand: state.lastHand,
     matchOver: session.status !== 'playing',
     won: snapshot.won,

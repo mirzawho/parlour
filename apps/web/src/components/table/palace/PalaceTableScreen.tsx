@@ -174,12 +174,7 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-          />
-        }
+        hud={<TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />}
       >
         <TablePlayfield
           label={t('table.playfield', { game: game.name })}
@@ -229,8 +224,8 @@ export function PalaceTableScreen(props: PalaceTableScreenProps) {
               <strong>{t('table.swapReady')}</strong>
               <span className={styles.swapHint}>
                 {pendingSwaps.length > 0
-                  ? `${pendingSwaps.length} swap${pendingSwaps.length === 1 ? '' : 's'} planned`
-                  : 'Tap a hand card, then a face-up card to trade them.'}
+                  ? t('table.swapsPlanned', { count: pendingSwaps.length })
+                  : t('table.tradeCards')}
               </span>
             </div>
           )}

@@ -20,13 +20,13 @@ describe('SpadesTransport', () => {
     expect(players[2]!.seat % 2).toBe(0);
   });
 
-  it('falls back to "You" for a blank profile name', () => {
+  it('falls back to the Persian player label for a blank profile name', () => {
     const transport = new SpadesTransport({
       mode: 'classic',
       seed: 1,
       player: { name: '   ', avatarId: 'ember' },
     });
-    expect(transport.getSnapshot().players[0]!.name).toBe('You');
+    expect(transport.getSnapshot().players[0]!.name).toBe('شما');
   });
 
   it('opens in bidding with the human offered 1..13 plus nil', () => {

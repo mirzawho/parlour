@@ -37,7 +37,7 @@ function click(testId: string) {
 describe('Spider setup', () => {
   it('offers daily, relaxed, classic and hard without multiplayer copy', () => {
     expect(container.querySelectorAll('[data-testid^="spider-"][role="radio"]')).toHaveLength(4);
-    expect(container.textContent).not.toMatch(/friend room|join|bot/i);
+    expect(container.textContent).not.toMatch(/اتاق دوستان|پیوستن|بات/i);
   });
 
   it('starts the selected fresh mode and routes to the solo table', () => {

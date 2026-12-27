@@ -138,12 +138,7 @@ export function HeartsTableScreen(props: HeartsTableScreenProps) {
         rootRef={rootRef}
         dealState={dealStateAttr(deal)}
         menu={menu}
-        hud={
-          <TableTitlePill
-            eyebrow={game.name}
-            status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-          />
-        }
+        hud={<TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />}
       >
         <TablePlayfield label={t('table.playfield', { game: game.name })} feltMark="♥">
           {view.players.map((player) => (
@@ -205,8 +200,13 @@ export function HeartsTableScreen(props: HeartsTableScreenProps) {
               }}
             >
               {passReady
-                ? `Pass ${PASS_SIZE} ${view.passDirection ?? ''}`.trim()
-                : `Pick ${PASS_SIZE - selectedPass.length} more`}
+                ? t('table.passCards', {
+                    count: PASS_SIZE,
+                    direction: t(
+                      PASS_KEY[view.passDirection as keyof typeof PASS_KEY] ?? 'direction.hold',
+                    ),
+                  })
+                : t('table.pickMore', { count: PASS_SIZE - selectedPass.length })}
             </button>
           </TableActionRail>
         )}

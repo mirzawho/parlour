@@ -145,11 +145,11 @@ describe('EuchreTableScreen', () => {
 
     const scoreRail = container.querySelector('[data-team-scores]');
     expect(scoreRail?.closest(`.${styles.hudCluster}`)).not.toBeNull();
-    expect(scoreRail?.textContent).toContain('First to 10');
-    expect(scoreRail?.textContent).toContain('North–South · 0 tricks');
-    expect(scoreRail?.textContent).toContain('East–West · 0 tricks');
+    expect(scoreRail?.textContent).toContain('اول تا ۱۰');
+    expect(scoreRail?.textContent).toContain('شمال–جنوب · ۰ دست');
+    expect(scoreRail?.textContent).toContain('شرق–غرب · ۰ دست');
 
-    const actions = ['Order it up', 'Go alone?', 'Pass'].map((label) =>
+    const actions = ['حکمش کنید', 'تنها می‌روید؟', 'پاس'].map((label) =>
       [...container.querySelectorAll('button')].find(
         (button) => button.textContent?.trim() === label,
       ),
@@ -170,29 +170,29 @@ describe('EuchreTableScreen', () => {
     );
 
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(0);
-    expect(
-      container.querySelectorAll('[data-seat="1"] [aria-label="Face-down card"]'),
-    ).toHaveLength(0);
+    expect(container.querySelectorAll('[data-seat="1"] [aria-label="کارت پشت‌رو"]')).toHaveLength(
+      0,
+    );
     expect(container.querySelector('[data-table-screen]')?.getAttribute('data-deal-state')).toBe(
       'dealing',
     );
 
     act(() => vi.advanceTimersByTime(221));
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(1);
-    expect(
-      container.querySelectorAll('[data-seat="1"] [aria-label="Face-down card"]'),
-    ).toHaveLength(0);
+    expect(container.querySelectorAll('[data-seat="1"] [aria-label="کارت پشت‌رو"]')).toHaveLength(
+      0,
+    );
 
     act(() => vi.advanceTimersByTime(65));
-    expect(
-      container.querySelectorAll('[data-seat="1"] [aria-label="Face-down card"]'),
-    ).toHaveLength(1);
+    expect(container.querySelectorAll('[data-seat="1"] [aria-label="کارت پشت‌رو"]')).toHaveLength(
+      1,
+    );
 
     act(() => vi.advanceTimersByTime(2_000));
     expect(container.querySelectorAll('[data-hand-card]')).toHaveLength(5);
-    expect(
-      container.querySelectorAll('[data-seat="1"] [aria-label="Face-down card"]'),
-    ).toHaveLength(5);
+    expect(container.querySelectorAll('[data-seat="1"] [aria-label="کارت پشت‌رو"]')).toHaveLength(
+      5,
+    );
     expect(container.querySelector('[data-table-screen]')?.getAttribute('data-deal-state')).toBe(
       'complete',
     );
@@ -219,6 +219,6 @@ describe('EuchreTableScreen', () => {
     const layers = [...container.querySelectorAll(`.${tableStyles.fxLayer}`)];
     expect(layers).toHaveLength(2);
     expect(layers[0]?.querySelector('[data-flight-card]')).not.toBeNull();
-    expect(layers[1]?.textContent).toContain('MARCH!');
+    expect(layers[1]?.textContent).toContain('مارش!');
   });
 });

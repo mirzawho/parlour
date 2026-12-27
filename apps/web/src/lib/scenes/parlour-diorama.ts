@@ -718,18 +718,18 @@ export function mountParlourDiorama(
     c.stroke();
     c.fillStyle = red ? '#bd3f24' : '#20475c';
     c.textAlign = 'center';
-    c.font = '800 11px "Baloo 2", sans-serif';
+    c.font = '800 11px "Vazirmatn", sans-serif';
     c.fillText(rank, -13, -15);
-    c.font = '700 9px "Baloo 2", sans-serif';
+    c.font = '700 9px "Vazirmatn", sans-serif';
     c.fillText(suit, -13, -6);
     c.save();
     c.rotate(Math.PI);
-    c.font = '800 11px "Baloo 2", sans-serif';
+    c.font = '800 11px "Vazirmatn", sans-serif';
     c.fillText(rank, -13, -15);
-    c.font = '700 9px "Baloo 2", sans-serif';
+    c.font = '700 9px "Vazirmatn", sans-serif';
     c.fillText(suit, -13, -6);
     c.restore();
-    c.font = '700 22px "Baloo 2", sans-serif';
+    c.font = '700 22px "Vazirmatn", sans-serif';
     c.fillText(suit, 0, 8);
     c.restore();
   }
@@ -1996,7 +1996,7 @@ export function mountParlourDiorama(
       g.fillStyle = pg;
       g.fillRect(-aw / 2 + 9 * k, -ah / 2 + 9 * k, aw - 18 * k, ah - 18 * k);
       g.fillStyle = '#e2c289';
-      g.font = `700 ${26 * k}px "Baloo 2", sans-serif`;
+      g.font = `700 ${26 * k}px "Vazirmatn", sans-serif`;
       g.textAlign = 'center';
       g.fillText('♠', 0, 8 * k);
       g.strokeStyle = 'rgba(226,194,137,0.4)';
@@ -2009,7 +2009,7 @@ export function mountParlourDiorama(
       g.fillStyle = pg;
       g.fillRect(-aw / 2 + 9 * k, -ah / 2 + 9 * k, aw - 18 * k, ah - 18 * k);
       g.fillStyle = '#f2b06a';
-      g.font = `700 ${26 * k}px "Baloo 2", sans-serif`;
+      g.font = `700 ${26 * k}px "Vazirmatn", sans-serif`;
       g.textAlign = 'center';
       g.fillText('♥', 0, 8 * k);
       g.strokeStyle = 'rgba(226,194,137,0.4)';
@@ -2168,7 +2168,7 @@ export function mountParlourDiorama(
     n.lineWidth = 2.4;
     n.stroke();
     n.fillStyle = '#f3d7a4';
-    n.font = '800 17px "Baloo 2", sans-serif';
+    n.font = '800 17px "Vazirmatn", sans-serif';
     n.textAlign = 'center';
     n.fillText('LUCKY', 0, -252);
     /* face */
@@ -2179,7 +2179,7 @@ export function mountParlourDiorama(
     n.roundRect(-58, -222, 116, 66, 8);
     n.stroke();
     n.fillStyle = '#e2c289';
-    n.font = '800 24px "Baloo 2", sans-serif';
+    n.font = '800 24px "Vazirmatn", sans-serif';
     n.fillText('7 7 7', 0, -180);
     glow(n, 0, -190, 40, '#e29349', 0.2);
     /* reel window */
@@ -2355,7 +2355,7 @@ export function mountParlourDiorama(
         f.fillRect(TXc - RXr, TB - RYr * 0.9, RXr * 2, 60);
         /* faint watermark */
         f.fillStyle = 'rgba(253,246,236,0.05)';
-        f.font = `800 ${Math.round(H * 0.16)}px "Baloo 2", sans-serif`;
+        f.font = `800 ${Math.round(H * 0.16)}px "Vazirmatn", sans-serif`;
         f.textAlign = 'center';
         f.fillText('♠', TXc, H * 1.02);
       },
@@ -2422,7 +2422,7 @@ export function mountParlourDiorama(
     withDepth(DEPTHS[0], () => {
       const s = ex.sign;
       const fsz = Math.round(clamp(s.w * 0.19, 34, 76));
-      ctx.font = `800 ${fsz}px "Baloo 2", sans-serif`;
+      ctx.font = `800 ${fsz}px "Vazirmatn", sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const word = 'parlour';
@@ -2451,7 +2451,7 @@ export function mountParlourDiorama(
       ctx.restore();
       ctx.globalAlpha = 1;
       ctx.textAlign = 'center';
-      ctx.font = `700 ${Math.round(fsz * 0.34)}px "Baloo 2", sans-serif`;
+      ctx.font = `700 ${Math.round(fsz * 0.34)}px "Vazirmatn", sans-serif`;
       (
         [
           ['♠', '#9fdcef', -3],
@@ -2554,7 +2554,7 @@ export function mountParlourDiorama(
         const pos = t * speed;
         const idx = Math.floor(pos);
         const frac = pos - idx;
-        ctx.font = `800 ${Math.round(r0.h * 0.44)}px "Baloo 2", sans-serif`;
+        ctx.font = `800 ${Math.round(r0.h * 0.44)}px "Vazirmatn", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let kk = -1; kk <= 1; kk += 1) {
@@ -3153,7 +3153,7 @@ export function mountParlourDiorama(
     rr(n, -12, -15, 24, 30, 3, '#6d4a2c');
     rr(n, -9, -12, 18, 24, 2, '#fdf6ec');
     n.fillStyle = '#bd3f24';
-    n.font = '700 13px "Baloo 2", sans-serif';
+    n.font = '700 13px "Vazirmatn", sans-serif';
     n.textAlign = 'center';
     n.fillText('♥', 0, 5);
     n.restore();
@@ -3805,7 +3805,7 @@ export function mountParlourDiorama(
       ctx.stroke();
       ellipse(ctx, v.x + v.r * 0.3, v.y + v.r * 0.16, 2.6, 2, '#e2c289');
       ctx.restore();
-      ctx.font = '700 16px "Baloo 2", sans-serif';
+      ctx.font = '700 16px "Vazirmatn", sans-serif';
       ctx.textAlign = 'center';
       for (let i = 0; i < 3; i += 1) {
         const u = (t * 0.17 + i * 0.31) % 1;
@@ -3909,7 +3909,7 @@ export function mountParlourDiorama(
       for (let i = 0; i < 2; i += 1) {
         const u = (t * 0.24 + i * 0.5) % 1;
         ctx.globalAlpha = u < 0.2 ? u * 5 : 1 - u;
-        ctx.font = `700 ${(13 + i * 5) * cs * 0.55}px "Baloo 2", sans-serif`;
+        ctx.font = `700 ${(13 + i * 5) * cs * 0.55}px "Vazirmatn", sans-serif`;
         ctx.fillStyle = 'rgba(190,226,236,0.85)';
         ctx.fillText(
           'z',

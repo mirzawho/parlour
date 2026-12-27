@@ -134,10 +134,7 @@ export function SpiteTableScreen({
       className={styles.screen}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={t.locale === 'en' ? view.stageLabel : t('table.inPlay')}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')}>
           <span className={styles.stock}>
             {t('table.stock')} <b>{view.stockCount}</b>
           </span>
@@ -293,7 +290,7 @@ export function SpiteTableScreen({
                 disabled={busy || !liftable.has(card.card)}
                 onClick={() => lift(card.card)}
                 aria-label={`${selected === card.card ? t('table.putBack') : t('table.pickUp')} ${
-                  card.wild ? 'wild' : card.label
+                  card.wild ? t('card.wild') : card.label
                 }`}
               >
                 <SpiteCard card={card} placeholder="" />
@@ -331,6 +328,7 @@ export function SpiteTableScreen({
  * either end of a fan, and the rank large in the middle.
  */
 function SpiteCard({ card, placeholder }: { card: SpiteCardView | null; placeholder: string }) {
+  const t = useT();
   if (!card) {
     return (
       <span className={styles.emptySlot} aria-hidden="true">
@@ -347,7 +345,7 @@ function SpiteCard({ card, placeholder }: { card: SpiteCardView | null; placehol
         <span className={styles.wildMark}>
           <span className={styles.wildBurst} aria-hidden="true" />
           {card.standsFor === null ? (
-            <b className={styles.wildWord}>WILD</b>
+            <b className={styles.wildWord}>{t('card.wild')}</b>
           ) : (
             <>
               <b className={styles.centreRank}>{card.standsFor}</b>

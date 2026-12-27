@@ -18,7 +18,6 @@ import {
 import { useT } from '@/lib/i18n';
 import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { useProfileStore } from '@/stores/profile';
-import { golfCatalog } from '@parlour/game-golf';
 import { useGolfDealPresentation, type GolfDealPresentation } from '@/lib/golf/deal-presentation';
 import {
   describeHint,
@@ -158,19 +157,7 @@ function ReadyGolfTable({
       dealState={deal.sequence ? (deal.dealing ? 'dealing' : 'complete') : undefined}
       menu={menu}
       hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={
-            t.locale === 'en'
-              ? view.mode === 'daily'
-                ? `Daily · ${view.dailyKey}`
-                : view.wrap
-                  ? 'Fairway · wraps A–K'
-                  : 'Classic · no wrap'
-              : t('table.inPlay')
-          }
-          className={styles.titlePill}
-        >
+        <TableTitlePill eyebrow={game.name} status={t('table.inPlay')} className={styles.titlePill}>
           <span className={styles.metrics}>
             <b>{view.leftover}</b> {t('table.left')} · <b>{view.moves}</b> {t('table.moves')} ·{' '}
             <b>{formatTime(elapsedMs)}</b>
@@ -178,7 +165,7 @@ function ReadyGolfTable({
         </TableTitlePill>
       }
       howToPlay={{
-        doc: golfCatalog.howToPlay,
+        doc: game.howToPlay,
         title: game.name,
         subtitle: game.subtitle,
       }}
@@ -266,12 +253,16 @@ function ReadyGolfTable({
             role="status"
           >
             <span aria-hidden="true">♠ ♥ ♦ ♣</span>
-            <h2>{view.stage === 'won' ? 'Hole in one' : 'Hole complete'}</h2>
+            <h2>{view.stage === 'won' ? t('solitaire.holeInOne') : t('solitaire.holeComplete')}</h2>
             <p>
               {view.leftover} {t('table.left')} · {view.moves} {t('table.moves')} ·{' '}
               {formatTime(elapsedMs)}
             </p>
-            {view.mode === 'daily' ? <strong>Daily complete · {view.dailyKey}</strong> : null}
+            {view.mode === 'daily' ? (
+              <strong>
+                {t('solitaire.dailyComplete')} · {view.dailyKey}
+              </strong>
+            ) : null}
             <button type="button" className="btn-fat" onClick={onRestart}>
               {t('solitaire.playHoleAgain')}
             </button>

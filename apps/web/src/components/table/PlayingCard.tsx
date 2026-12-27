@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { isVeilHandle } from '@parlour/engine';
-import { useT, type MessageKey, type Translator } from '@/lib/i18n';
+import { formatNumber, useT, type MessageKey, type Translator } from '@/lib/i18n';
 import styles from '@/styles/table.module.css';
 
 const SUITS: Record<string, { glyph: string; key: MessageKey }> = {
@@ -139,7 +139,11 @@ type ParsedCard = {
 function cardLabel(parsed: ParsedCard, t: Translator): string {
   if (parsed.label !== undefined) return parsed.label;
   if (!parsed.suit) return parsed.rank;
-  const rank = RANK_KEYS[parsed.rank] ? t(RANK_KEYS[parsed.rank]!) : parsed.rank;
+  const rank = RANK_KEYS[parsed.rank]
+    ? t(RANK_KEYS[parsed.rank]!)
+    : /^\d+$/.test(parsed.rank)
+      ? formatNumber(Number(parsed.rank))
+      : parsed.rank;
   return t('card.label', { rank, suit: t(parsed.suit) });
 }
 

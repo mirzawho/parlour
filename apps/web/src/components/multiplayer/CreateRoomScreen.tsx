@@ -104,7 +104,7 @@ function ActiveLobby({
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center">
         <p className="panel-soft max-w-md p-5 text-dusk-50" role="alert">
-          {snapshot.error}
+          {t('room.createFailed')}
         </p>
         <Link href={screen.backHref} onClick={leave} className="btn-fat btn-fat--ghost">
           {screen.backLabel}

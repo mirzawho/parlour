@@ -9,7 +9,7 @@ import { useLocalizedGame } from '@/lib/i18n/gameContent';
 import { RATSCREW_SFX_PACK } from '@/lib/audio/sfx';
 import { useMatchTension } from '@/lib/audio/tension';
 import { RATSCREW_MATCH_PACE_MS } from '@/lib/ratscrew/modes';
-import { slapPatternLabel, type RatscrewTableView } from '@/lib/ratscrew/view';
+import { type RatscrewTableView } from '@/lib/ratscrew/view';
 import { useMusicMood } from '@/stores/audio';
 import { type FxCue } from '@/lib/table/fx-motion';
 import { useDealPresentation } from '@/lib/table/deal-presentation';
@@ -91,12 +91,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
     <TableScreenFrame
       rootRef={rootRef}
       menu={menu}
-      hud={
-        <TableTitlePill
-          eyebrow={game.name}
-          status={t.locale === 'en' ? view.phaseLabel : t('table.inPlay')}
-        />
-      }
+      hud={<TableTitlePill eyebrow={game.name} status={t('table.inPlay')} />}
     >
       <TablePlayfield
         label={t('table.playfield', { game: game.name })}
@@ -136,7 +131,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
               </strong>
               <span
                 className={styles.challengePips}
-                aria-label={`${view.challenge.chancesLeft} chances left`}
+                aria-label={t('table.chancesLeft', { count: view.challenge.chancesLeft })}
               >
                 {Array.from({ length: Math.min(4, view.challenge.chancesLeft) }, (_, index) => (
                   <i key={index} className={styles.challengePip} data-spent="false" />
@@ -150,7 +145,7 @@ export function RatscrewTableScreen(props: RatscrewTableScreenProps) {
           <div className={styles.slapBanner} role="alertdialog" aria-label={t('table.slapWindow')}>
             <span className={styles.slapReadyRing} aria-hidden="true" />
             <div className={styles.slapCard}>
-              <span className={styles.slapWord}>{slapPatternLabel(view.window.pattern)}</span>
+              <span className={styles.slapWord}>{t(`slap.${view.window.pattern}`)}</span>
               <span className={styles.windowBar} aria-hidden="true">
                 <i
                   className={styles.windowBarFill}
@@ -339,7 +334,6 @@ function renderRatscrewCue(cue: FxCue) {
 interface Burst {
   id: string;
   seat: number;
-  label: string;
   tone: 'win' | 'burn' | 'comeback';
 }
 
@@ -369,6 +363,7 @@ function BurstLayer({
   rootRef: RefObject<HTMLElement | null>;
   view: RatscrewTableView;
 }) {
+  const t = useT();
   const { seatBursts, slapImpact } = useMemo<{
     seatBursts: readonly Burst[];
     slapImpact: SlapImpactBurst | null;
@@ -394,10 +389,10 @@ function BurstLayer({
           };
           break;
         case 'ratscrew.misslap':
-          out.push({ id: 'misslap', seat, label: 'MIS-SLAP', tone: 'burn' });
+          out.push({ id: 'misslap', seat, tone: 'burn' });
           break;
         case 'ratscrew.comeback':
-          out.push({ id: 'comeback', seat, label: 'BACK IN!', tone: 'comeback' });
+          out.push({ id: 'comeback', seat, tone: 'comeback' });
           break;
         default:
           break;
@@ -442,8 +437,10 @@ function BurstLayer({
   const winner = slapImpact
     ? view.players.find((player) => player.seat === slapImpact.seat)
     : undefined;
-  const winnerName = winner?.isLocal ? 'You' : (winner?.name ?? 'Player');
-  const winnerCallout = winner?.isLocal ? 'YOU SLAP!' : `${winnerName.toUpperCase()} SLAPS!`;
+  const winnerName = winner?.isLocal ? t('common.you') : (winner?.name ?? t('roundEnd.someone'));
+  const winnerCallout = winner?.isLocal
+    ? `${t('common.you')} ${t('table.slap')}`
+    : `${winnerName} ${t('table.slap')}`;
   const cards = slapImpact?.cards ?? [];
 
   return (
@@ -467,7 +464,10 @@ function BurstLayer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.08 }}
             role="status"
-            aria-label={`${winnerName} slapped the ${slapImpact.pattern} and won the pile`}
+            aria-label={t('table.slapWon', {
+              name: winnerName,
+              pattern: t(`slap.${slapImpact.pattern}`),
+            })}
           >
             <span className={styles.impactCards} aria-hidden="true">
               {cards.map((card, index) => (
@@ -539,7 +539,9 @@ function BurstLayer({
             </svg>
             <span className={styles.slapImpactCopy}>
               <strong>{winnerCallout}</strong>
-              <span>{slapPatternLabel(slapImpact.pattern)} · pile won</span>
+              <span>
+                {t(`slap.${slapImpact.pattern}`)} · {t('table.pileWon')}
+              </span>
             </span>
           </motion.div>
         )}
@@ -559,7 +561,7 @@ function BurstLayer({
             >
               <i className={styles.burstRing} />
               <span className={styles.burstLabel} data-tone={burst.tone}>
-                {burst.label}
+                {t(burst.id === 'misslap' ? 'table.missedSlap' : 'table.backIn')}
               </span>
             </motion.span>
           );
