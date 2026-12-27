@@ -5,8 +5,14 @@ Build from the repository root with Node 26+, pnpm 10.30.3 and Go 1.25+.
 ```sh
 pnpm install --frozen-lockfile
 sh apps/server/build.sh
-HTTP_ADDR=127.0.0.1:8080 DATABASE_PATH=./data/users.db ./apps/server/parlour
+cp -n apps/server/.env.example apps/server/.env
+./apps/server/parlour
 ```
+
+The executable uses `apps/server/.env` from the repository root, falling back
+to `.env` in the working directory. Use literal assignments, one per line.
+Environment variables override file values. Relative database paths in the file
+resolve from the file's directory. Keep the private file out of version control.
 
 The script builds the web export and PWA manifest, replaces the generated
 `apps/server/dist` with the complete export and compiles the production binary.
@@ -57,7 +63,46 @@ The local HTTPS fixtures exercise these assumptions:
   acknowledgement or restart can repeat a welcome. Failed requests back off
   from one to thirty seconds. Logs omit request URLs and API error bodies.
 
-Live polling, sending and Mini App launch remain unverified. Cat's WebView
-bridge, signed launch fields, verification scheme, avatar and file endpoints
-are unknown. A controlled launch or authoritative documentation is needed
-before relying on them for account identity.
+The owner confirmed bot launch, automatic authentication, the account name
+and session reuse after reload in Cat through a temporary HTTPS tunnel.
+Photo display still needs a focused live check.
+
+## Cat account compatibility
+
+Set `CAT_AUTH_MODE=telegram-compatible` to enable the [account API](openapi.yaml).
+Supply the Cat `BOT_TOKEN`, the public HTTPS `MINI_APP_URL`, and a separate
+`CAT_SESSION_SECRET` containing 32 random bytes encoded as 64 hex characters.
+Keep the key private. Use one bot poller per token. The API can run without
+polling by leaving `CAT_BOT_MODE` unset.
+
+The client posts the original signed string as `text/plain` to
+`/api/v1/auth/cat`. The server checks the exact launch origin and the
+[Mini App HMAC contract](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
+before parsing identity or writing SQLite. The signed `auth_date` must be
+within the preceding five minutes. Future timestamps are rejected. An
+accepted launch replaces the cookie and returns the account. On reload,
+`GET /api/v1/me` reads only the account bound to the cookie.
+
+The HTTPS-only, host-scoped, HttpOnly session is signed and expires after
+eight hours. A captured launch can be replayed within its freshness window.
+Use HTTPS, avoid logging payloads and keep the launch window short. Stateless
+sessions cannot be individually revoked. Rotating the session secret
+invalidates all sessions. The service worker bypasses `/api/`.
+
+Direct photo references must be signed HTTPS URLs on the configured Cat
+origin. Explicit null or empty photo data clears the reference. If the field
+is omitted, the server can check [Cat's game API](https://catroom.ir/bots/api)
+with the verified user ID. Only authorized bots can use `getAppUser`.
+The returned ID must match, and `getFile` must confirm the candidate photo ID
+and safe file path. An unavailable lookup preserves the previous reference.
+
+Only the server constructs the authenticated download URL. The avatar route
+rejects redirects, oversized downloads and non-JPEG/PNG responses. Unavailable
+photos use the illustrated fallback. The account API returns neither external
+URLs nor bot credentials.
+
+To exercise the API locally, use the development server with `WEB_ROOT`
+pointing to the static export and the tunnel forwarding to that listener.
+Keep `MINI_APP_URL` aligned with the tunnel's current HTTPS origin. The
+controlled fixtures validate the compatibility contract only. Do not assume
+the real Cat client uses it until the owner verifies a fresh signed launch.

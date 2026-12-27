@@ -56,6 +56,16 @@ func (r *Repository) Upsert(ctx context.Context, u User) error {
 	return err
 }
 
+// SyncAccount preserves a prior photo when this launch has no authoritative photo field.
+func (r *Repository) SyncAccount(ctx context.Context, u User, photoPresent bool) (User, error) {
+	err := r.db.QueryRowContext(ctx, `
+    INSERT INTO users (user_id, fullname, avatar) VALUES (?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET fullname = excluded.fullname,
+        avatar = CASE WHEN ? THEN excluded.avatar ELSE users.avatar END
+    RETURNING avatar`, u.ID, u.Fullname, u.Avatar, photoPresent).Scan(&u.Avatar)
+	return u, err
+}
+
 func affected(result sql.Result, err, empty error) error {
 	if err != nil {
 		return err

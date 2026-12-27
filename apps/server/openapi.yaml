@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: Parlour Cat account API
+  version: 1.0.0
+  description: Same-origin API enabled only in explicit Cat compatibility mode. All responses use private, no-store.
+paths:
+  /api/v1/auth/cat:
+    post:
+      summary: Verify original Mini App launch data and replace the current session.
+      parameters:
+        - name: Origin
+          in: header
+          required: true
+          schema: { type: string, format: uri }
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, maxLength: 16384 }
+      responses:
+        '200':
+          description: Verified account. The secure HttpOnly session cookie expires in eight hours.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/v1/me:
+    get:
+      summary: Read the account identified by the session.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Current account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/v1/me/avatar:
+    get:
+      summary: Read the current account's verified photo if available.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Bounded raster image
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-parlour
+  schemas:
+    Account:
+      type: object
+      required: [user_id, fullname, avatar]
+      additionalProperties: false
+      properties:
+        user_id: { type: string, pattern: '^[1-9][0-9]*$' }
+        fullname: { type: string }
+        avatar: { type: [string, 'null'], enum: ['/api/v1/me/avatar', null] }
+  responses:
+    Error:
+      description: The error code contains no launch data or user details.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: string
+                enum:
+                  - invalid_request
+                  - origin_rejected
+                  - invalid_content_type
+                  - invalid_launch
+                  - expired_launch
+                  - session_required
+                  - account_unavailable
+                  - avatar_unavailable
+                  - method_not_allowed
+                  - not_found

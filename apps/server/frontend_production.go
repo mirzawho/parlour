@@ -11,7 +11,7 @@ import (
 //
 //go:embed all:dist
 //go:embed dist/index.html dist/games/index.html dist/play/index.html dist/profile/index.html
-//go:embed dist/klondike/table/index.html dist/_next/static/chunks/*.js dist/_next/static/media/*.woff2
+//go:embed dist/klondike/table/index.html dist/_next/static/chunks/*.js dist/fonts/Vazirmatn-Variable.woff2
 //go:embed dist/audio dist/manifest.webmanifest dist/sw.js dist/precache-manifest.js
 var assets embed.FS
 
