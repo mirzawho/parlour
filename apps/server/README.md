@@ -63,9 +63,9 @@ The local HTTPS fixtures exercise these assumptions:
   acknowledgement or restart can repeat a welcome. Failed requests back off
   from one to thirty seconds. Logs omit request URLs and API error bodies.
 
-The owner confirmed bot and Mini App launch in Cat through a temporary HTTPS
-tunnel. The signed launch fields, WebView bridge and photo origin still need
-live verification.
+The owner confirmed bot launch, automatic authentication, the account name
+and session reuse after reload in Cat through a temporary HTTPS tunnel.
+Photo display still needs a focused live check.
 
 ## Cat account compatibility
 
@@ -89,12 +89,17 @@ Use HTTPS, avoid logging payloads and keep the launch window short. Stateless
 sessions cannot be individually revoked. Rotating the session secret
 invalidates all sessions. The service worker bypasses `/api/`.
 
-An omitted photo preserves the previously verified reference. Explicit null
-or empty photo data clears it. Only signed HTTPS references on the configured
-Cat origin are eligible. The authenticated avatar route rejects redirects,
-query strings, bot paths, oversized downloads and non-JPEG/PNG responses.
-Unavailable photos use the frontend fallback. No external URL or bot token is
-returned by the account API.
+Direct photo references must be signed HTTPS URLs on the configured Cat
+origin. Explicit null or empty photo data clears the reference. If the field
+is omitted, the server can check [Cat's game API](https://catroom.ir/bots/api)
+with the verified user ID. Only authorized bots can use `getAppUser`.
+The returned ID must match, and `getFile` must confirm the candidate photo ID
+and safe file path. An unavailable lookup preserves the previous reference.
+
+Only the server constructs the authenticated download URL. The avatar route
+rejects redirects, oversized downloads and non-JPEG/PNG responses. Unavailable
+photos use the illustrated fallback. The account API returns neither external
+URLs nor bot credentials.
 
 To exercise the API locally, use the development server with `WEB_ROOT`
 pointing to the static export and the tunnel forwarding to that listener.

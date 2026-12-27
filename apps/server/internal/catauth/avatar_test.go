@@ -71,7 +71,11 @@ func TestAppPhoto(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			api, repo := testAPI(t)
+			allowLookup := false
 			api.client.Transport = roundTrip(func(req *http.Request) (*http.Response, error) {
+				if !allowLookup {
+					t.Fatal("unexpected lookup on forged launch or explicit removal")
+				}
 				if req.URL.Host != "cat.example" || req.Header.Get("Cookie") != "" {
 					t.Fatal("invalid outbound request")
 				}
@@ -103,6 +107,7 @@ func TestAppPhoto(t *testing.T) {
 				return w.Result(), nil
 			})
 			call(t, api, repo, "POST", loginPath, launch(fixtureUser, fixtureTime)+"&x=1", fixtureOrigin, nil, 401)
+			allowLookup = true
 			rec := call(t, api, repo, "POST", loginPath, launch(fixtureUser, fixtureTime), fixtureOrigin, nil, 200)
 			cookie := rec.Result().Cookies()[0]
 			if strings.Contains(rec.Body.String(), file) {
@@ -116,6 +121,7 @@ func TestAppPhoto(t *testing.T) {
 				}
 			}
 			call(t, api, repo, "GET", avatarPath, "", "", cookie, want)
+			allowLookup = false
 			replaced := call(t, api, repo, "POST", loginPath, launch(`{"id":42,"first_name":"B","photo_url":null}`, fixtureTime), fixtureOrigin, cookie, 200)
 			call(t, api, repo, "GET", avatarPath, "", "", replaced.Result().Cookies()[0], 404)
 		})
