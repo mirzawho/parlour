@@ -7,7 +7,9 @@ dist/
 .vercel
 .DS_Store
 coverage/
+.env
 .env*.local
+/data/*.db*
 *.log
 
 # local desktop release builds drop their artifacts in the repo root

@@ -5,8 +5,14 @@ Build from the repository root with Node 26+, pnpm 10.30.3 and Go 1.25+.
 ```sh
 pnpm install --frozen-lockfile
 sh apps/server/build.sh
-HTTP_ADDR=127.0.0.1:8080 DATABASE_PATH=./data/users.db ./apps/server/parlour
+cp -n apps/server/.env.example apps/server/.env
+./apps/server/parlour
 ```
+
+The executable uses `apps/server/.env` from the repository root, falling back
+to `.env` in the working directory. Use literal assignments, one per line.
+Environment variables override file values. Relative database paths in the file
+resolve from the file's directory. Keep the private file out of version control.
 
 The script builds the web export and PWA manifest, replaces the generated
 `apps/server/dist` with the complete export and compiles the production binary.

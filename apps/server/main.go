@@ -28,7 +28,17 @@ type config struct {
 }
 
 func loadConfig() (config, error) {
-	cfg := config{address: os.Getenv("HTTP_ADDR"), database: os.Getenv("DATABASE_PATH")}
+	settings, envDir, err := readEnvFile()
+	if err != nil {
+		return config{}, err
+	}
+	get := func(key string) string {
+		if value, ok := os.LookupEnv(key); ok {
+			return value
+		}
+		return settings[key]
+	}
+	cfg := config{address: get("HTTP_ADDR"), database: get("DATABASE_PATH")}
 	_, port, err := net.SplitHostPort(cfg.address)
 	number, portErr := strconv.ParseUint(port, 10, 16)
 	if err != nil || portErr != nil || number == 0 || strings.TrimSpace(cfg.address) != cfg.address {
@@ -39,8 +49,11 @@ func loadConfig() (config, error) {
 	if strings.TrimSpace(path) == "" || path == ":memory:" || strings.HasSuffix(path, string(os.PathSeparator)) || base == "." || base == ".." {
 		return config{}, errors.New("invalid DATABASE_PATH")
 	}
-	mode, authMode := os.Getenv("CAT_BOT_MODE"), os.Getenv("CAT_AUTH_MODE")
-	token := os.Getenv("BOT_TOKEN")
+	if _, overridden := os.LookupEnv("DATABASE_PATH"); !overridden && !filepath.IsAbs(path) {
+		cfg.database = filepath.Join(envDir, path)
+	}
+	mode, authMode := get("CAT_BOT_MODE"), get("CAT_AUTH_MODE")
+	token := get("BOT_TOKEN")
 	if mode == "" && authMode == "" && token == "" {
 		return cfg, nil
 	}
@@ -50,11 +63,11 @@ func loadConfig() (config, error) {
 	if authMode != "" && authMode != "telegram-compatible" {
 		return config{}, errors.New("invalid CAT_AUTH_MODE")
 	}
-	origin := os.Getenv("BOT_API_BASE_URL")
+	origin := get("BOT_API_BASE_URL")
 	if origin == "" {
 		origin = "https://cr0.ir"
 	}
-	app := os.Getenv("MINI_APP_URL")
+	app := get("MINI_APP_URL")
 	client, err := catbot.New(origin, token, app)
 	if err != nil {
 		return config{}, err
@@ -63,7 +76,7 @@ func loadConfig() (config, error) {
 		cfg.bot = client
 	}
 	if authMode != "" {
-		cfg.account, err = catauth.New(token, os.Getenv("CAT_SESSION_SECRET"), app, origin)
+		cfg.account, err = catauth.New(token, get("CAT_SESSION_SECRET"), app, origin)
 	}
 	return cfg, err
 }
