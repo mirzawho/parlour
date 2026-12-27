@@ -113,86 +113,85 @@ export default function ProfilePage() {
               ))}
             </div>
           </section>
+
+          <section aria-label={t('profile.lifetimeLabel')} className="panel-soft p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
+                {t('profile.lifetime')}
+              </h2>
+              <button
+                type="button"
+                data-testid="reset-stats"
+                onClick={() => {
+                  if (confirmingReset) {
+                    resetStats();
+                    setConfirmingReset(false);
+                  } else {
+                    setConfirmingReset(true);
+                  }
+                }}
+                className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
+                  confirmingReset
+                    ? 'border-rust bg-rust/30 text-hearth-100'
+                    : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
+                }`}
+              >
+                {confirmingReset ? t('profile.confirmReset') : t('profile.resetStats')}
+              </button>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <Stat label={t('stats.games')} value={stats.games} />
+              <Stat label={t('stats.wins')} value={stats.wins} />
+              <Stat label={t('stats.winRate')} value={`${formatNumber(rate)}٪`} />
+              <Stat label={t('stats.blitzes')} value={stats.blitzes} />
+              <Stat label={t('stats.knockSuccess')} value={`${formatNumber(knockRate)}٪`} />
+              <Stat label={t('stats.bestStreak')} value={stats.bestStreak} />
+            </dl>
+          </section>
+
+          <section aria-label={t('profile.regularsLabel')} className="panel-soft p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
+                  {t('profile.regulars')}
+                </h2>
+                <p className="mt-1 text-xs text-dusk-200/75">{t('profile.regularsHint')}</p>
+              </div>
+              {standings.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirmingHistoryReset) {
+                      clearHistory();
+                      setConfirmingHistoryReset(false);
+                    } else {
+                      setConfirmingHistoryReset(true);
+                    }
+                  }}
+                  className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
+                    confirmingHistoryReset
+                      ? 'border-rust bg-rust/30 text-hearth-100'
+                      : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
+                  }`}
+                >
+                  {confirmingHistoryReset ? t('profile.confirmForget') : t('profile.clearHistory')}
+                </button>
+              )}
+            </div>
+            {standings.length === 0 ? (
+              <p className="mt-4 rounded-chunky border border-dashed border-dusk-700/60 px-4 py-5 text-center text-sm text-dusk-200/80">
+                {t('profile.noRegulars')}
+              </p>
+            ) : (
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {standings.slice(0, 8).map((standing) => (
+                  <Standing key={standing.key} standing={standing} />
+                ))}
+              </ul>
+            )}
+          </section>
         </>
       )}
-
-      <section aria-label={t('profile.lifetimeLabel')} className="panel-soft p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-            {t('profile.lifetime')}
-          </h2>
-          <button
-            type="button"
-            data-testid="reset-stats"
-            onClick={() => {
-              if (confirmingReset) {
-                resetStats();
-                setConfirmingReset(false);
-              } else {
-                setConfirmingReset(true);
-              }
-            }}
-            className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
-              confirmingReset
-                ? 'border-rust bg-rust/30 text-hearth-100'
-                : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
-            }`}
-          >
-            {confirmingReset ? t('profile.confirmReset') : t('profile.resetStats')}
-          </button>
-        </div>
-        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Stat label={t('stats.games')} value={stats.games} />
-          <Stat label={t('stats.wins')} value={stats.wins} />
-          <Stat label={t('stats.winRate')} value={`${formatNumber(rate)}٪`} />
-          <Stat label={t('stats.blitzes')} value={stats.blitzes} />
-          <Stat label={t('stats.knockSuccess')} value={`${formatNumber(knockRate)}٪`} />
-          <Stat label={t('stats.bestStreak')} value={stats.bestStreak} />
-        </dl>
-      </section>
-
-      <section aria-label={t('profile.regularsLabel')} className="panel-soft p-5">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
-              {t('profile.regulars')}
-            </h2>
-            <p className="mt-1 text-xs text-dusk-200/75">{t('profile.regularsHint')}</p>
-          </div>
-          {standings.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                if (confirmingHistoryReset) {
-                  clearHistory();
-                  setConfirmingHistoryReset(false);
-                } else {
-                  setConfirmingHistoryReset(true);
-                }
-              }}
-              className={`rounded-pill border px-3 py-1 text-xs font-bold transition-colors ${
-                confirmingHistoryReset
-                  ? 'border-rust bg-rust/30 text-hearth-100'
-                  : 'border-dusk-700/60 text-dusk-200 hover:text-hearth-200'
-              }`}
-            >
-              {confirmingHistoryReset ? t('profile.confirmForget') : t('profile.clearHistory')}
-            </button>
-          )}
-        </div>
-        {standings.length === 0 ? (
-          <p className="mt-4 rounded-chunky border border-dashed border-dusk-700/60 px-4 py-5 text-center text-sm text-dusk-200/80">
-            {t('profile.noRegulars')}
-          </p>
-        ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {standings.slice(0, 8).map((standing) => (
-              <Standing key={standing.key} standing={standing} />
-            ))}
-          </ul>
-        )}
-      </section>
-
       <section aria-label={t('sound.heading')} className="panel-soft p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-dusk-200">
