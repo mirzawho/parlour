@@ -57,7 +57,41 @@ The local HTTPS fixtures exercise these assumptions:
   acknowledgement or restart can repeat a welcome. Failed requests back off
   from one to thirty seconds. Logs omit request URLs and API error bodies.
 
-Live polling, sending and Mini App launch remain unverified. Cat's WebView
-bridge, signed launch fields, verification scheme, avatar and file endpoints
-are unknown. A controlled launch or authoritative documentation is needed
-before relying on them for account identity.
+The owner confirmed bot and Mini App launch in Cat through a temporary HTTPS
+tunnel. The signed launch fields, WebView bridge and photo origin still need
+live verification.
+
+## Cat account compatibility
+
+Set `CAT_AUTH_MODE=telegram-compatible` to enable the [account API](openapi.yaml).
+Supply the Cat `BOT_TOKEN`, the public HTTPS `MINI_APP_URL`, and a separate
+`CAT_SESSION_SECRET` containing 32 random bytes encoded as 64 hex characters.
+Keep the key private. Use one bot poller per token. The API can run without
+polling by leaving `CAT_BOT_MODE` unset.
+
+The client posts the original signed string as `text/plain` to
+`/api/v1/auth/cat`. The server checks the exact launch origin and the
+[Mini App HMAC contract](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
+before parsing identity or writing SQLite. The signed `auth_date` must be
+within the preceding five minutes. Future timestamps are rejected. An
+accepted launch replaces the cookie and returns the account. On reload,
+`GET /api/v1/me` reads only the account bound to the cookie.
+
+The HTTPS-only, host-scoped, HttpOnly session is signed and expires after
+eight hours. A captured launch can be replayed within its freshness window.
+Use HTTPS, avoid logging payloads and keep the launch window short. Stateless
+sessions cannot be individually revoked. Rotating the session secret
+invalidates all sessions. The service worker bypasses `/api/`.
+
+An omitted photo preserves the previously verified reference. Explicit null
+or empty photo data clears it. Only signed HTTPS references on the configured
+Cat origin are eligible. The authenticated avatar route rejects redirects,
+query strings, bot paths, oversized downloads and non-JPEG/PNG responses.
+Unavailable photos use the frontend fallback. No external URL or bot token is
+returned by the account API.
+
+To exercise the API locally, use the development server with `WEB_ROOT`
+pointing to the static export and the tunnel forwarding to that listener.
+Keep `MINI_APP_URL` aligned with the tunnel's current HTTPS origin. The
+controlled fixtures validate the compatibility contract only. Do not assume
+the real Cat client uses it until the owner verifies a fresh signed launch.
